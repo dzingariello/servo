@@ -54,7 +54,7 @@ the file if another device changed it. If both devices changed it, you choose wh
 
 ## Look
 
-Pixel-art style throughout: Pixelify Sans and Silkscreen fonts (both bundled, SIL Open Font License), hand-drawn 12×12 pixel icons, and paint containers drawn from each paint's colour (`potSVG` in `www/index.html`). Amounts and points use the system font so numbers stay easy to read.
+Pixel-art graphics with a clean type face: Chakra Petch for titles and labels (bundled, SIL Open Font License), the system font for text, hand-drawn 12×12 pixel icons, and paint containers drawn from each paint's colour (`potSVG` in `www/index.html`). Amounts and points use the system font so numbers stay easy to read.
 
 ## Web version
 
