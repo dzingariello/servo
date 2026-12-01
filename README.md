@@ -62,7 +62,8 @@ Every push to `main` also publishes the app to GitHub Pages: **https://dzingarie
 
 - In the browser the collection, photos included, is stored on that device (IndexedDB). Use **More → Collection file → Download backup file** to keep a copy or to move it to the phone app, and **Open a backup file** to load one.
 - On iPhone: open it in Safari, then **Share → Add to Home Screen**. It then opens full screen, works offline and Safari keeps its data.
-- Checking Wahapedia for new points only works in the phone apps: Wahapedia doesn't allow browsers to read its pages from another site.
+- **Points update themselves.** Every Monday (and on every deploy) a GitHub job reads Wahapedia's official data export and publishes `points.json` next to the web app (`scripts/points-feed.mjs`). Every copy of Servo, phone or browser, checks it once a day and applies new points to your units (units with *Keep my own points* are skipped).
+- **One collection everywhere.** In Chrome or Edge on a computer, Servo can open and save the same collection file the phone app uses, e.g. in iCloud Drive or Google Drive (More → Collection file). Safari can't open files directly; there, backups move the collection between devices.
 
 ## Cabinet, pile of shame, painting log
 

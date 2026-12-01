@@ -349,6 +349,7 @@ h2 .hcount{float:right;color:var(--acc-ink)}
 .wbtn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--mute) 14%,transparent);clip-path:var(--ns);cursor:pointer}
 label.big-b.wbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:64px;color:var(--ink);background:var(--card);margin-top:10px}
 .onb .big-b+.big-b,.onb .big-b+label.big-b{margin-top:10px}
+.pnews .pnhead{display:flex;align-items:center;gap:8px;color:var(--acc-ink)}.pnews .pnhead .link{margin-left:auto;font:500 15px var(--px);min-height:30px;padding:0}
 </style>
 </head>
 <body>
@@ -517,7 +518,7 @@ function dash(){
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
-  ${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
+  ${pointsNews()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
   <h2>At a glance</h2><div class="kpis">${[['Spent',money(c.spent)],['Points per CHF',dec(ppc(c.pts,c.spent)),'new'],['Points',num(c.pts)],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Saved on discounts',money(c.saved)],['Boxes',num(c.boxes)]].map(([l,v,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
   <h2>Armies</h2><div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}"><span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts · ${money(s.spent)} · ${dec(ppc(s.pts,s.spent))} pts/CHF</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>
@@ -1912,6 +1913,7 @@ function featClick(t,d){
   if('seepile' in d){UI.st='On Sprue';UI.fac='';UI.q='';keepUI();location.hash='units';return true}
   if('wprev' in d){widgetPreview();return true}
   if('wdl' in d){webDownload();return true}
+  if('pnok' in d){UI.pnews=null;keepUI();render();return true}
   return false}
 function afterRender(v){webBoot();if(!STG&&S&&S.units)trackStages();const c=document.getElementById('calwrap');if(c)c.scrollLeft=c.scrollWidth;scheduleWidget()}
 let rsz=null;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(view()==='cabinet'&&!document.querySelector('.modal'))render()},250)});
@@ -1957,10 +1959,10 @@ function waitText(d){if(!d)return'';const n=Math.round((new Date(tkey()+'T12:00'
   return n<1?'since today':n<14?`waiting ${n} day${n==1?'':'s'}`:n<60?`waiting ${Math.round(n/7)} weeks`:n<730?`waiting ${Math.round(n/30.44)} months`:`waiting ${(n/365).toFixed(1)} years`}
 
 /* ---------- web version (GitHub Pages): browser storage, backups, home-screen install ---------- */
-function webTop(){return `<div class="card"><p style="margin:0 0 4px"><b>Saved in this browser</b></p>
+function webTop(){return `<div class="card"><p style="margin:0 0 4px"><b>${FI.mode==='file'?esc(FI.name||'Collection file'):'Saved in this browser'}</b></p>
   <p class="hint" style="margin:0">${FI.modified?'Last saved '+new Date(FI.modified).toLocaleString('de-CH'):''}${FI.error?' · <b style="color:#c0392b">'+esc(FI.error)+'</b>':''}</p>
-  <p class="hint">Your collection, photos included, lives only in this browser on this device. Download a backup now and then. To move to another device or the phone app, open the backup file there.${IOS?' Tip: in Safari tap <b>Share → Add to Home Screen</b>, so Servo opens like an app and Safari keeps your data.':''}</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-wdl>Download backup file</button><label class="wbtn">Open a backup file…<input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label></div><p class="hint" id="wmsg"></p></div>`}
+  ${FI.mode==='file'?'':`<p class="hint">Your collection, photos included, lives only in this browser on this device. Download a backup now and then. To move to another device or the phone app, open the backup file there.${IOS?' Tip: in Safari tap <b>Share → Add to Home Screen</b>, so Servo opens like an app and Safari keeps your data.':''}</p>`}
+  ${webFileBlock()}<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-wdl>Download backup file</button><label class="wbtn">Open a backup file…<input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label></div><p class="hint" id="wmsg"></p></div>`}
 function webDownload(){const b=new Blob([serialize()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Servo Collection ${tkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 async function webOpen(file){const say=t=>{const m=document.getElementById('wmsg')||document.getElementById('ob-msg');if(m)m.textContent=t};
   try{const txt=await file.text(),o=parseData(txt);
@@ -1969,7 +1971,39 @@ async function webOpen(file){const say=t=>{const m=document.getElementById('wmsg
   catch(e){say(e&&e.message||'That file couldn’t be opened.')}}
 root.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('wopen')&&t.files&&t.files[0])webOpen(t.files[0])});
 let swDone=false;
-function webBoot(){if(swDone||NATIVE)return;swDone=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function webBoot(){setTimeout(autoPoints,1200);if(swDone||NATIVE)return;swDone=true;if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* one collection: link the web app to the same file the phone app uses */
+function webFileBlock(){const can=!!window.showOpenFilePicker,file=FI.mode==='file';
+  if(!can)return `<p class="hint">To use the same collection file as the phone app (in iCloud Drive or Google Drive), open Servo in Chrome or Edge on a computer. Safari can’t open files directly, so here backups move your collection between devices.</p>`;
+  return file?`<p class="hint">Every change is saved straight into <b>${esc(FI.name||'your file')}</b>. Keep it in iCloud Drive or Google Drive and the phone app can open the same file.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button data-ob="open">Open a different file</button><button data-ob="tolocal">Keep in this browser only</button></div>`
+  :`<p class="hint">Want the same collection as the phone app? Save it as a file in iCloud Drive or Google Drive, or open the file the phone app already uses.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="pri" data-ob="move">Save to a file…</button><button data-ob="open">Open a file…</button></div>`}
+document.addEventListener('visibilitychange',async()=>{if(NATIVE||document.hidden||FI.mode!=='file'||dirty||saving||document.querySelector('.modal'))return;
+  try{const st=await FileP.status();if(st.modified&&Math.abs(st.modified-seen.modified)>1){const y=scrollY;if(await loadFromFile())scrollTo(0,y)}}catch(e){}});
+
+/* ---------- weekly points (published next to the web app by a GitHub job) ---------- */
+let FEED=null,FIDX=null,feedTried=false;
+const nk=s=>String(s||'').toLowerCase().replace(/[’`´]/g,"'").replace(/[^a-z0-9']+/g,' ').trim();
+async function loadFeed(){if(FEED)return FEED;const url=(NATIVE?'https://dzingariello.github.io/servo/':'')+'points.json?v='+tkey();
+  const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);FEED=await r.json();FIDX={};Object.entries(FEED.sheets||{}).forEach(([k,v])=>{FIDX[nk(k)]=v});return FEED}
+function feedEntry(ds,fac){const E=FIDX&&FIDX[nk(ds)];if(!E||!E.length)return null;const slug=FSLUG[fac];return E.find(e=>e.f===slug)||E[0]}
+function feedChanges(){const ch=[];S.units.forEach(u=>{if(!u.ds||u.lock)return;const e=feedEntry(u.ds,u.fac);if(!e)return;const p=pickPts(e.t,u.n);if(p!=null&&p!==u.pts)ch.push({id:u.id,name:u.name,from:u.pts,to:p})});return ch}
+async function autoPoints(){if(feedTried||!S||!S.units||!S.units.length||!FI.mode||FI.mode==='none')return;feedTried=true;
+  const day=tkey();if(localStorage.getItem('wh-feedday')===day)return;
+  try{await loadFeed()}catch(e){return}localStorage.setItem('wh-feedday',day);
+  if(!FEED.updated||S.feedVer===FEED.updated)return;
+  const ch=feedChanges();
+  S.units.forEach(u=>{if(!u.ds)return;const e=feedEntry(u.ds,u.fac);if(!e)return;const c=S.cat[u.ds]||{};S.cat[u.ds]={...c,url:c.url||e.u,t1:e.t,fac:c.fac||u.fac}});
+  ch.forEach(x=>{const u=S.units.find(y=>y.id===x.id);if(u)u.pts=x.to});
+  S.feedVer=FEED.updated;S.catChecked=today();S.catSrc='Wahapedia, weekly update';
+  if(ch.length){S.ptsLog.push({date:today(),src:'Weekly points update',ch});UI.pnews={date:FEED.updated,ch};keepUI()}
+  commit()}
+function pointsNews(){const n=UI.pnews;if(!n||!n.ch||!n.ch.length)return'';
+  return `<section class="card pnews"><div class="pnhead">${ic('arrow-up',18)}<b>New points from Wahapedia</b><button class="link" data-pnok>OK</button></div>
+  <p class="hint" style="margin:4px 0 8px">${n.ch.length} unit${n.ch.length==1?'':'s'} changed${n.date?' ('+esc(String(n.date).slice(0,10))+')':''}. Your totals and points per CHF are updated.</p>
+  <table class="pt"><tbody>${n.ch.slice(0,6).map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.from??'–'} → <b>${x.to}</b></td></tr>`).join('')}</tbody></table>${n.ch.length>6?`<p class="hint" style="margin:6px 0 0">and ${n.ch.length-6} more under More → Points.</p>`:''}</section>`}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
@@ -2156,12 +2190,31 @@ let FI={},seen={modified:0,rev:0};
 function webFile(){const K='wh-file',g=k=>localStorage.getItem(K+k),s=(k,v)=>localStorage.setItem(K+k,v);
   let dbp=null;const idb=()=>dbp||(dbp=new Promise((ok,bad)=>{const r=indexedDB.open('servo',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)}));
   const tx=async(mode,fn)=>{const db=await idb();return new Promise((ok,bad)=>{const t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>bad(t.error);t.onabort=()=>bad(t.error)})};
-  const get=async()=>{let c=await tx('readonly',st=>st.get('collection'));if(c==null&&g('')){c=g('');await tx('readwrite',st=>st.put(c,'collection'));s('-x','1');localStorage.removeItem(K)}return c};
-  const put=async c=>{await tx('readwrite',st=>st.put(c,'collection'));s('-x','1');s('-m',String(Date.now()));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
-  const info=()=>({mode:g('-mode')||'none',name:'Servo Collection.json',location:'This browser',modified:+g('-m')||0,exists:!!(g('-x')||g('')),platform:'web'});
-  return{status:async()=>info(),read:async()=>{const c=await get();if(c==null)throw{code:'NO_FILE',message:'No collection yet'};return{...info(),content:c}},
-    write:async({content})=>{await put(content);return info()},useLocal:async({content})=>{s('-mode','local');if(content&&(await get())==null)await put(content);return info()},
-    createFile:async({content})=>{s('-mode','local');await put(content);return info()},openFile:async()=>{s('-mode','local');return info()},forget:async()=>{localStorage.removeItem(K+'-mode')}}}
+  const idbGet=k=>tx('readonly',st=>st.get(k)),idbPut=(k,v)=>tx('readwrite',st=>st.put(v,k));
+  /* browser storage */
+  const get=async()=>{let c=await idbGet('collection');if(c==null&&g('')){c=g('');await idbPut('collection',c);s('-x','1');localStorage.removeItem(K)}return c};
+  const put=async c=>{await idbPut('collection',c);s('-x','1');s('-m',String(Date.now()));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
+  /* a real file (iCloud Drive, Google Drive …) where the browser allows it */
+  const TYPES=[{description:'Servo collection',accept:{'application/json':['.json']}}];
+  const handle=async(ask)=>{const h=await idbGet('handle');if(!h)throw new Error('The collection file isn’t linked any more. Pick it again.');
+    let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
+    if(p!=='granted')throw new Error(`Servo needs your OK to open “${h.name}” again. Tap Try again.`);return h};
+  const info=async()=>{const mode=g('-mode')||'none';
+    if(mode==='file'){let name=g('-name')||'collection file',modified=+g('-m')||0;try{const h=await handle(false);const f=await h.getFile();name=f.name;modified=f.lastModified}catch(e){}
+      return{mode,name,location:'A file on this computer',modified,exists:true,platform:'web'}}
+    return{mode,name:'Servo Collection.json',location:'This browser',modified:+g('-m')||0,exists:!!(g('-x')||g('')),platform:'web'}};
+  const pick=async(save,content)=>{if(!window.showOpenFilePicker)throw new Error('This browser can’t open files directly. Use Chrome or Edge on a computer, or download and open backups instead.');
+    let h;try{h=save?await showSaveFilePicker({suggestedName:'Servo Collection.json',types:TYPES}):(await showOpenFilePicker({types:TYPES}))[0]}catch(e){if(e&&e.name==='AbortError')throw{code:'CANCELLED'};throw e}
+    if(save){const w=await h.createWritable();await w.write(content);await w.close()}
+    await idbPut('handle',h);s('-mode','file');s('-name',h.name);return info()};
+  return{status:info,
+    read:async()=>{if(g('-mode')==='file'){const h=await handle(true),f=await h.getFile();return{...(await info()),modified:f.lastModified,content:await f.text()}}
+      const c=await get();if(c==null)throw{code:'NO_FILE',message:'No collection yet'};return{...(await info()),content:c}},
+    write:async({content})=>{if(g('-mode')==='file'){const h=await handle(false),w=await h.createWritable();await w.write(content);await w.close();const f=await h.getFile();s('-m',String(f.lastModified));await idbPut('collection',content).catch(()=>{});return info()}
+      await put(content);return info()},
+    useLocal:async({content})=>{s('-mode','local');if(content&&(await get())==null)await put(content);return info()},
+    createFile:async({content})=>pick(true,content),openFile:async()=>pick(false),
+    forget:async()=>{localStorage.removeItem(K+'-mode')},canFiles:!!window.showOpenFilePicker}}
 const serialize=()=>JSON.stringify(strip(S),null,1);
 function parseData(txt){const o=JSON.parse(txt);if(!o||!Array.isArray(o.units)||!Array.isArray(o.buys))throw new Error('This file isn’t a Servo collection file.');
   o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.rev=o.rev||0;return o}
@@ -2211,7 +2264,7 @@ function shell(inner){return `<header><h1>Servo</h1></header><main>${inner}</mai
 function fileError(e){root.innerHTML=shell(`<div class="onb"><h2>Can’t open your collection file</h2><p>${esc(e&&e.message||e)}</p>
   <p class="hint">If it’s in iCloud Drive or Google Drive, check that you’re online and signed in, then try again. You can also pick the file again.</p>
   <button class="pri big-b" data-ob="retry"><b>Try again</b></button><button class="big-b" data-ob="open"><b>Pick the file again</b></button><button class="big-b" data-ob="new"><b>Start a new file</b></button><p class="hint" id="ob-msg"></p></div>`)}
-function onboarding(){if(!NATIVE){root.innerHTML=shell(`<div class="onb"><h2>Welcome to Servo</h2><p>Your collection is saved right here in this browser. Nothing is uploaded anywhere.</p><button class="pri big-b" data-ob="local"><b>Start a new collection</b><span>Add your first box with + on the Overview.</span></button><label class="big-b wbtn"><b>Open a backup file</b><span>From the phone app or another browser.</span><input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label><p class="hint" id="ob-msg"></p></div>`);return}
+function onboarding(){if(!NATIVE){root.innerHTML=shell(`<div class="onb"><h2>Welcome to Servo</h2><p>Servo keeps your collection on your own devices. Nothing is uploaded anywhere.</p><button class="pri big-b" data-ob="local"><b>Start a new collection</b><span>Add your first box with + on the Overview.</span></button>${window.showOpenFilePicker?`<button class="big-b" data-ob="open"><b>Open your collection file</b><span>The file the phone app uses, e.g. in iCloud Drive or Google Drive.</span></button><button class="big-b" data-ob="new"><b>Create a collection file</b><span>Save it in iCloud Drive or Google Drive to share it with the phone app.</span></button>`:''}<label class="big-b wbtn"><b>Open a backup file</b><span>From the phone app or another browser.</span><input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label><p class="hint" id="ob-msg"></p></div>`);return}
   root.innerHTML=shell(`<div class="onb"><h2>Where should your collection live?</h2>
   <p>Everything is saved in one file that only you control. Put it in ${IOS?'iCloud Drive':'Google Drive or another cloud folder'} and every device that opens it sees the same collection.</p>
   <button class="pri big-b" data-ob="new"><b>Create a collection file</b><span>Pick a folder${IOS?' such as iCloud Drive':' such as Google Drive'}. Then bring over your collection from the web version.</span></button>
@@ -2252,14 +2305,14 @@ function parsePoints(html){
   return{t1:t1.sort((x,y)=>x[0]-y[0]),t3:t3.sort((x,y)=>x[0]-y[0])}}
 async function fetchPoints(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const t=parsePoints(await r.text());if(!t.t1.length)throw new Error('No points table found');return t}
 const guessUrl=u=>{const s=FSLUG[u.fac];return s?`https://wahapedia.ru/wh40k11ed/factions/${s}/${u.name.trim().replace(/[’']/g,'-').replace(/\s+/g,'-')}`:''};
-async function checkPoints(btn){if(!NATIVE){btn.textContent='Only in the phone app: Wahapedia blocks browsers';btn.disabled=true;return}
+async function checkPoints(btn){const viaFeed=!NATIVE;if(viaFeed){btn.disabled=true;btn.textContent='Loading the weekly points…';try{FEED=null;await loadFeed()}catch(e){btn.disabled=false;btn.textContent='Couldn’t load the weekly points. Try again';return}}
   const keys=Object.keys(S.cat).filter(k=>/^https:\/\/wahapedia\.ru\//.test(S.cat[k].url||'')&&S.units.some(u=>u.ds===k));
   const got={},fail=[];let i=0;btn.disabled=true;
-  for(const k of keys){btn.textContent=`Checking ${++i} of ${keys.length}…`;try{got[k]=await fetchPoints(S.cat[k].url)}catch(e){fail.push(k)}}
+  for(const k of keys){btn.textContent=`Checking ${++i} of ${keys.length}…`;try{if(viaFeed){const e=feedEntry(k,S.cat[k].fac);if(!e)throw 0;got[k]={t1:e.t,t3:S.cat[k].t3||[]}}else got[k]=await fetchPoints(S.cat[k].url)}catch(e){fail.push(k)}}
   btn.disabled=false;btn.textContent='Check for new points';
   const ch=[];S.units.forEach(u=>{if(u.ds&&got[u.ds]&&!u.lock){const p=pickPts(got[u.ds].t1,u.n);if(p!==u.pts)ch.push({id:u.id,name:u.name,from:u.pts,to:p})}});
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<form><h3>Points check</h3><p class="w" style="margin:0">Read ${Object.keys(got).length} of ${keys.length} datasheets from Wahapedia. ${ch.length?`${ch.length} unit${ch.length>1?'s':''} would change:`:'No points changed.'}</p>
+  m.innerHTML=`<form><h3>Points check</h3><p class="w" style="margin:0">Read ${Object.keys(got).length} of ${keys.length} datasheets from Wahapedia${viaFeed&&FEED&&FEED.updated?' (weekly update, '+esc(String(FEED.updated).slice(0,10))+')':''}. ${ch.length?`${ch.length} unit${ch.length>1?'s':''} would change:`:'No points changed.'}</p>
   ${ch.length?`<div class="w scroll" style="max-height:40vh"><table class="pt"><tbody>${ch.map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.from??'–'} → <b>${x.to}</b></td></tr>`).join('')}</tbody></table></div>`:''}
   ${fail.length?`<p class="w hint" style="margin:0">Couldn’t read: ${esc(fail.join(', '))}. Those keep their current points.</p>`:''}
   <div class="acts"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-apply>${ch.length?'Apply changes':'Save check date'}</button></div></form>`;

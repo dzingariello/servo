@@ -3,6 +3,8 @@ name: Web app (GitHub Pages)
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 4 * * 1'   # every Monday morning: fresh points from Wahapedia
   workflow_dispatch:
 
 permissions:
@@ -22,6 +24,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Weekly points from Wahapedia
+        run: |
+          node scripts/points-feed.mjs || {
+            echo "::warning::Couldn't build new points; keeping the last published ones."
+            curl -fsSL https://dzingariello.github.io/servo/points.json -o www/points.json || true
+          }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
