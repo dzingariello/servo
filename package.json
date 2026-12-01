@@ -1,0 +1,33 @@
+{
+  "name": "servo",
+  "version": "1.0.0",
+  "description": "Warhammer 40k collection, painting and spending tracker for iPhone and Android",
+  "scripts": {
+    "sync": "cap sync",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "assets": "capacitor-assets generate --iconBackgroundColor \"#123d2b\" --splashBackgroundColor \"#123d2b\" --splashBackgroundColorDark \"#0b1a14\""
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-semi-condensed": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/silkscreen": "^5.3.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@tabler/icons": "^3.54.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

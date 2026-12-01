@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Servo</string>
+    <string name="title_activity_main">Servo</string>
+    <string name="package_name">io.github.dzingariello.servo</string>
+    <string name="custom_url_scheme">io.github.dzingariello.servo</string>
+    <string name="widget_name">Painting progress</string>
+    <string name="widget_description">Painting progress, streak and painting log, in pixel art.</string>
+</resources>
