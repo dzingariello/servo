@@ -56,6 +56,14 @@ the file if another device changed it. If both devices changed it, you choose wh
 
 Pixel-art style throughout: Pixelify Sans and Silkscreen fonts (both bundled, SIL Open Font License), hand-drawn 12×12 pixel icons, and paint containers drawn from each paint's colour (`potSVG` in `www/index.html`). Amounts and points use the system font so numbers stay easy to read.
 
+## Web version
+
+Every push to `main` also publishes the app to GitHub Pages: **https://dzingariello.github.io/servo/**
+
+- In the browser the collection, photos included, is stored on that device (IndexedDB). Use **More → Collection file → Download backup file** to keep a copy or to move it to the phone app, and **Open a backup file** to load one.
+- On iPhone: open it in Safari, then **Share → Add to Home Screen**. It then opens full screen, works offline and Safari keeps its data.
+- Checking Wahapedia for new points only works in the phone apps: Wahapedia doesn't allow browsers to read its pages from another site.
+
 ## Cabinet, pile of shame, painting log
 
 - **Display cabinet** (tab): every unit that's no longer on the sprue stands on a shelf as a pixel figure. Size follows the base (25 mm to 170 mm ovals, hulls for tanks). Colour follows the stage: grey plastic, primed, then the colours of its painting recipes, with a coloured base once it's Based. Base size and figure are guessed from the name; change them under *Edit unit*.
