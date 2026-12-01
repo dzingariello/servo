@@ -2011,13 +2011,13 @@ async function loadFeed(){if(FEED)return FEED;const url=(NATIVE?'https://dzingar
 function feedEntry(ds,fac){const E=FIDX&&FIDX[nk(ds)];if(!E||!E.length)return null;const slug=FSLUG[fac];return E.find(e=>e.f===slug)||E[0]}
 function feedChanges(){const ch=[];S.units.forEach(u=>{if(!u.ds||u.lock)return;const e=feedEntry(u.ds,u.fac);if(!e)return;const p=pickPts(e.t,u.n);if(p!=null&&p!==u.pts)ch.push({id:u.id,name:u.name,from:u.pts,to:p})});return ch}
 async function autoPoints(){if(feedTried||!S||!S.units||!S.units.length||!FI.mode||FI.mode==='none')return;feedTried=true;
-  const day=tkey();if(localStorage.getItem('wh-feedday')===day)return;
-  try{await loadFeed()}catch(e){return}localStorage.setItem('wh-feedday',day);
-  if(!FEED.updated||S.feedVer===FEED.updated)return;
+  const day=tkey();if(localStorage.getItem('wh-feedday2')===day)return;
+  try{await loadFeed()}catch(e){return}localStorage.setItem('wh-feedday2',day);
+  const fv=FEED.ver||FEED.updated;if(!fv||S.feedVer===fv)return;
   const ch=feedChanges();
   S.units.forEach(u=>{if(!u.ds)return;const e=feedEntry(u.ds,u.fac);if(!e)return;const c=S.cat[u.ds]||{};S.cat[u.ds]={...c,url:c.url||e.u,t1:e.t,fac:c.fac||u.fac}});
   ch.forEach(x=>{const u=S.units.find(y=>y.id===x.id);if(u)u.pts=x.to});
-  S.feedVer=FEED.updated;S.catChecked=today();S.catSrc='Wahapedia, weekly update';
+  S.feedVer=fv;S.catChecked=today();S.catSrc='Wahapedia, weekly update';
   if(ch.length){S.ptsLog.push({date:today(),src:'Weekly points update',ch});UI.pnews={date:FEED.updated,ch};keepUI()}
   commit()}
 function pointsNews(){const n=UI.pnews;if(!n||!n.ch||!n.ch.length)return'';
