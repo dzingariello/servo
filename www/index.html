@@ -479,8 +479,8 @@ function emptyV(){return `<div class="onb"><h2>Bring over your collection</h2>
   <textarea id="imp" placeholder="Paste your backup here"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" data-import>Import</button><label class="link" style="cursor:pointer">Choose a backup file…<input id="impf" type="file" accept=".json,application/json,text/plain" hidden></label><span id="imsg" class="hint"></span></div>
   <p class="hint">Starting from scratch? Add your first box on the Bought tab with +.</p></div>`}
-function pickNext(){const order={'Primed':0,'Assembled':1,'On Sprue':2};
-  return S.units.filter(u=>u.st in order).sort((a,b)=>order[a.st]-order[b.st]||(+b.pts||0)-(+a.pts||0))[0]}
+function pickNext(){const order={'Primed':0,'Assembled':1,'On Sprue':2};let c=S.units.filter(u=>u.st==='Primed'||u.st==='Assembled');if(!c.length)c=S.units.filter(u=>u.st==='On Sprue');
+  return c.map(u=>({u,d:waitingSince(u)})).sort((a,b)=>a.d.localeCompare(b.d)||order[a.u.st]-order[b.u.st]||(+b.u.pts||0)-(+a.u.pts||0)).map(x=>x.u)[0]}
 function dash(){
   if(!S.units.length&&!S.buys.length)return emptyV();
   const c=stats(scope()),cS=stats(scope('st'));
@@ -513,7 +513,7 @@ function dash(){
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
-  ${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
+  ${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
   <h2>At a glance</h2><div class="kpis">${[['Spent',money(c.spent)],['Points per CHF',dec(ppc(c.pts,c.spent)),'new'],['Points',num(c.pts)],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Saved on discounts',money(c.saved)],['Boxes',num(c.boxes)]].map(([l,v,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
   <h2>Armies</h2><div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}"><span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts · ${money(s.spent)} · ${dec(ppc(s.pts,s.spent))} pts/CHF</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>
@@ -1338,7 +1338,7 @@ function skullLines(){const L=[],M=activity(),s=streaks(M),P=pileUnits(),pm=P.re
   else if(since!==null&&since>=7)L.push(`${since} days since your last brushstroke. My lens is gathering dust.`);
   if(bought>painted&&bought)L.push(`This month: ${bought} models bought, ${painted} painted. Bold strategy.`);
   if(pm)L.push(`Pile of shame: ${num(pm)} models, ${money(val)}. I am only counting. Silently.`);
-  if(next)L.push(`${next.name} is ${next.st.toLowerCase()} and waiting. Shall we?`);
+  if(next){const w=waitText(waitingSince(next));L.push(`${next.name} has been ${next.st.toLowerCase()} ${w?w.replace('waiting ','for ').replace('since today','since today'):'for a while'}. Its turn, surely?`)}
   if(low.length)L.push(`${low[0].name} is ${low[0].st==='empty'?'empty':'running low'}. Add it to the wishlist?`);
   if(h>=23||h<5)L.push('It’s late. Steady hands need sleep, battle-brother.');
   const done=S.units.filter(u=>u.st==='Painted'||u.st==='Based').reduce((t,u)=>t+(+u.n||0),0);if(done)L.push(`${num(done)} models in the cabinet, painted. Glorious.`);
@@ -1440,6 +1440,12 @@ async function widgetPreview(){try{await document.fonts.load('10px Silkscreen')}
   sheet(`<h3 class="w">Home-screen widget</h3><div class="w wprev">${img('small','light')}${img('medium','light')}${img('small','dark')}${img('medium','dark')}</div>
   <p class="w hint">${IOS?'Touch and hold an empty spot on your Home Screen, tap <b>Edit</b> → <b>Add Widget</b>, and pick <b>Servo</b>.':'Touch and hold an empty spot on your home screen, tap <b>Widgets</b>, and drag <b>Servo</b> to where you want it.'} It updates each time you open the app.</p>
   <div class="acts w"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`)}
+
+/* ---------- next up: the unit that has waited longest ---------- */
+function waitingSince(u){let d='';(S.log||[]).forEach(e=>{if(e.t==='st'&&e.u===u.id&&e.d>d)d=e.d});
+  if(!d)d=S.buys.filter(b=>b.box===u.box&&b.date).map(b=>b.date).sort()[0]||'';return d}
+function waitText(d){if(!d)return'';const n=Math.round((new Date(tkey()+'T12:00')-new Date(d+'T12:00'))/864e5);
+  return n<1?'since today':n<14?`waiting ${n} day${n==1?'':'s'}`:n<60?`waiting ${Math.round(n/7)} weeks`:n<730?`waiting ${Math.round(n/30.44)} months`:`waiting ${(n/365).toFixed(1)} years`}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
