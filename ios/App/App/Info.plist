@@ -52,6 +52,8 @@
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick a photo of a painted unit for your collection.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your year-in-review card to Photos.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of a painted unit for your collection.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

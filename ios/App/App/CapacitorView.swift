@@ -219,7 +219,8 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "HomeWidgetPlugin"
     public let jsName = "HomeWidget"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise)
     ]
     static let appGroup = "group.io.github.dzingariello.servo"
 
@@ -237,6 +238,25 @@ public class HomeWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve()
         } catch {
             call.reject(error.localizedDescription)
+        }
+    }
+
+    /// Opens the share sheet with a picture the app drew (the year-in-review card).
+    @objc func shareImage(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("png"), let data = Data(base64Encoded: b64), let image = UIImage(data: data) else {
+            call.reject("No picture to share")
+            return
+        }
+        DispatchQueue.main.async {
+            guard let host = self.bridge?.viewController else { call.reject("Nothing to show the share sheet on"); return }
+            let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+            if let pop = sheet.popoverPresentationController {
+                pop.sourceView = host.view
+                pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 0, height: 0)
+                pop.permittedArrowDirections = []
+            }
+            sheet.completionWithItemsHandler = { _, completed, _, _ in call.resolve(["shared": completed]) }
+            host.present(sheet, animated: true)
         }
     }
 }

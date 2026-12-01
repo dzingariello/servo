@@ -350,6 +350,23 @@ h2 .hcount{float:right;color:var(--acc-ink)}
 label.big-b.wbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:64px;color:var(--ink);background:var(--card);margin-top:10px}
 .onb .big-b+.big-b,.onb .big-b+label.big-b{margin-top:10px}
 .pnews .pnhead{display:flex;align-items:center;gap:8px;color:var(--acc-ink)}.pnews .pnhead .link{margin-left:auto;font:500 15px var(--px);min-height:30px;padding:0}
+/* v7: search, pile list, year in review */
+.csearch{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:0 12px;min-height:42px;background:var(--card);color:var(--mute);clip-path:var(--ns);border-bottom:3px solid var(--edge)}
+.csearch input{flex:1;border:0;background:none;font:16px var(--sys);color:var(--ink);min-width:0;outline:0;padding:8px 0;box-shadow:none}
+.csearch #cabn{font:500 12px var(--px);white-space:nowrap}
+.tray.hit{animation:wobble .6s steps(6) 3;position:relative}
+.tray.hit .plinth i{background:var(--acc)!important;box-shadow:0 0 0 1px #15110e,0 0 0 3px var(--acc)}
+.tray.hit .tlab{color:var(--acc-ink);font-weight:700}
+@keyframes wobble{0%,100%{transform:none}17%{transform:translateY(-3px) rotate(-2deg)}33%{transform:rotate(2deg)}50%{transform:translateY(-2px) rotate(-1.5deg)}67%{transform:rotate(1.5deg)}83%{transform:translateY(-1px)}}
+button.heapwrap{width:calc(100% + 32px);text-align:left;cursor:pointer;min-height:56px!important;border-radius:0;clip-path:none!important;font:inherit;color:inherit;border-top:0;border-left:0;border-right:0}
+button.heapwrap:active .heap{transform:translateY(1px)}
+.plist{display:flex;flex-direction:column;gap:8px}
+.pbox{background:var(--card);clip-path:var(--n);border-bottom:4px solid var(--edge);padding:10px 12px}
+.pbh{display:flex;justify-content:space-between;gap:10px;font-size:15px}.pbh span{font-weight:600;white-space:nowrap}
+.pbu{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pbu .chip{min-height:30px;padding:0 10px;font:500 13px var(--px);background:color-mix(in srgb,var(--mute) 12%,transparent);color:var(--ink)}
+.yrimg{width:100%;display:block;clip-path:var(--n);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.yteaser{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px!important;margin:14px 0 0;color:var(--ink)!important;background:var(--card)!important}
+.yteaser span{flex:1;display:flex;flex-direction:column}.yteaser small{color:var(--mute);font-size:13px}.yteaser .skull{flex:none}
 </style>
 </head>
 <body>
@@ -475,6 +492,7 @@ function moreV(){
   ${row('#points','var(--acc)','swords','Points',S.catChecked?`Wahapedia, checked ${fdate(S.catChecked)}`:'Wahapedia points')}
   ${row('#data','#5b6f94','cloud','Collection file',esc(where))}</div>
   ${NATIVE?'':'<!--'}<div class="glist" style="margin-top:14px"><button data-wprev><span class="ico" style="background:#6b5b94">${ic('widget',18)}</span><span class="tx">Home-screen widget<small>Painting progress and streak at a glance</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>${NATIVE?'':'-->'}
+  <div class="glist" style="margin-top:14px"><button data-yreview="${new Date().getFullYear()}"><span class="ico" style="background:#1f6b45">${ic('star',18)}</span><span class="tx">Year in review<small>A shareable card of your hobby year</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>
   <h2>About</h2><div class="card hint">Paint names and colours come from the open miniature paints list by Rick Fleuren (MIT licence). Points come from Wahapedia. Your collection lives only in your own file.</div>`;
 }
 
@@ -518,7 +536,7 @@ function dash(){
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
-  ${pointsNews()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
+  ${yearTeaser()}${pointsNews()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
   <h2>At a glance</h2><div class="kpis">${[['Spent',money(c.spent)],['Points per CHF',dec(ppc(c.pts,c.spent)),'new'],['Points',num(c.pts)],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Saved on discounts',money(c.saved)],['Boxes',num(c.boxes)]].map(([l,v,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
   <h2>Armies</h2><div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}"><span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts · ${money(s.spent)} · ${dec(ppc(s.pts,s.spent))} pts/CHF</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>
@@ -853,7 +871,7 @@ function editRecipe(r){const isNew=!r;const R=JSON.parse(JSON.stringify(r||{id:u
       if(t.dataset.sf)R.steps[+t.dataset.i][t.dataset.sf]=t.value});
   m.addEventListener('change',e=>{const t=e.target;if(t.dataset.sf)R.steps[+t.dataset.i][t.dataset.sf]=t.value});
 }
-function promptPainted(u){ensurePaintData();if(!S.recipes.length)return;
+function promptPaintedOld(u){ensurePaintData();if(!S.recipes.length)return;
   const cur=new Set(unitRecipes(u).map(r=>r.id));
   const h=`<h3>Painted with…</h3><p class="w hint" style="margin:0">${esc(u.name)} is ${u.st.toLowerCase()}. Which recipes did you use? This keeps a record you can repaint from later.</p>
   <div class="w glist">${S.recipes.map(r=>`<label class="chk"><input type="checkbox" value="${r.id}" ${cur.has(r.id)?'checked':''}><span class="strip">${r.steps.slice(0,5).map(s=>`<i style="background:#${esc(hx(s.hex))}"></i>`).join('')}</span><span class="tx">${esc(r.name)}</span></label>`).join('')}</div>
@@ -1720,7 +1738,7 @@ function trackStages(){S.log=S.log||[];S.photos=S.photos||{};
   const d=today();
   S.units.forEach(u=>{const was=STG.get(u.id);
     if(was!==undefined&&was!==u.st&&u.st in STO&&was in STO){
-      if(STO[u.st]>STO[was])S.log.push({d,t:'st',u:u.id,a:was,b:u.st,n:+u.n||0});
+      if(STO[u.st]>STO[was]){S.log.push({d,t:'st',u:u.id,a:was,b:u.st,n:+u.n||0});buzz(STO[u.st]>=3?'done':'')}
       else{const i=S.log.findIndex(e=>e.t==='st'&&e.u===u.id&&e.d===d&&e.b===was);if(i>=0){const e=S.log[i];if(STO[e.a]>=STO[u.st])S.log.splice(i,1);else e.b=u.st}}}
     STG.set(u.id,u.st)});
   const ids=new Set(S.units.map(u=>u.id));Object.keys(S.photos).forEach(k=>{if(!ids.has(k))delete S.photos[k]})}
@@ -1802,9 +1820,9 @@ function pileCard(){const P=pileUnits();if(!S.units.length)return'';
   const boxes=sprue.slice().sort((a,b)=>(+b.n||0)-(+a.n||0)).slice(0,30),minis=[];for(let r=0;minis.length<12&&r<40;r++)built.forEach(u=>{if(r<(+u.n||0)&&minis.length<12)minis.push(u)});
   const months=pace>0?models/pace:0,eta=pace>0?(months<1.5?'within a month':months<18?`in about ${Math.round(months)} months`:`in about ${(months/12).toFixed(1).replace(/\.0$/,'')} years`):'';
   return `<h2>Pile of shame</h2><section class="card pile">
-  <div class="heapwrap">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>16?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-16}</span>`:''}</div>${sprue.length>30?`<span class="more">+${sprue.length-30} boxes</span>`:''}</div>
+  <button class="heapwrap" data-pilelist aria-label="Show what’s in the pile">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>16?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-16}</span>`:''}</div>${sprue.length>30?`<span class="more">+${sprue.length-30} boxes</span>`:''}</button>
   <div class="pilenums"><div><b>${money(val)}</b><span>of unpainted plastic</span></div><div><b class="lnum">${num(models)}</b><span>models · ${pct(all?models/all:0)} of all</span></div></div>
-  <div class="pilerow"><span>${ic('receipt',15)} ${sprue.length} unit${sprue.length==1?'':'s'} still on sprue</span><span>${ic('brush',15)} ${built.reduce((t,u)=>t+(+u.n||0),0)} built, waiting for paint</span>${sprue.length?'<button class="link" data-seepile>See them →</button>':''}</div>
+  <div class="pilerow"><span>${ic('receipt',15)} ${sprue.length} unit${sprue.length==1?'':'s'} still on sprue</span><span>${ic('brush',15)} ${built.reduce((t,u)=>t+(+u.n||0),0)} built, waiting for paint</span>${sprue.length?'<button class="link" data-pilelist>See the list →</button>':''}</div>
   <p class="hint" style="margin:8px 0 0">${pace>0?`At your pace of about ${Math.round(pace)} model${Math.round(pace)==1?'':'s'} a month, the pile is gone ${eta}.`:'Paint a few models and I can estimate when the pile is gone.'}${added||gone?` This month: ${[added?`<b class="up">+${added} bought</b>`:'',gone?`<b class="down">−${gone} painted</b>`:''].filter(Boolean).join(' · ')}.`:''}</p></section>`}
 
 /* ---------- servo-skull ---------- */
@@ -1881,7 +1899,7 @@ function cabinetV(){UI.cseg=UI.cseg||'cab';const all=S.units.filter(onShow),facs
     return head+(list.length?`<div class="gal">${list.map(u=>`<button class="frame" data-ucard="${u.id}"><img src="${S.photos[u.id]}" alt="${esc(u.name)}" loading="lazy"><span>${esc(u.name)}</span></button>`).join('')}</div>`:`<div class="card hint">No photos yet. Open a unit and tap <b>Add photo</b>. One photo per unit, it shows up here like a frame on the wall.</div>`)}
   if(!all.length)return head+`<div class="card hint">The cabinet fills up as soon as you build something. Set a unit to <b>Assembled</b> and it moves in here.</div>`;
   const groups=cf?[cf]:facs;
-  return head+`<p class="hint">${num(models)} models on display · ${num(painted)} painted. Each unit stands together on its own plinth, split into its smallest legal size. Grey is bare plastic, dark is primed, colours come from your recipes. Tap a unit.</p>`+
+  return head+cabSearchBox()+`<p class="hint">${num(models)} models on display · ${num(painted)} painted. Each unit stands together on its own plinth, split into its smallest legal size. Grey is bare plastic, dark is primed, colours come from your recipes. Tap a unit.</p>`+
    groups.map(f=>{const g=us.filter(u=>(u.fac||'No faction')===f);if(!g.length)return'';const gm=g.reduce((t,u)=>t+(+u.n||0),0),gp=g.filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.n||0),0);
      return `<h2>${esc(f)} <span class="hcount">${gp}/${gm} painted</span></h2><div class="cab"><div class="cabtop"></div>${shelvesFor(g)}</div>`}).join('');}
 function photoField(u){const p=u&&S.photos&&S.photos[u.id];return `<div class="w photo" id="photobox">${photoInner(p)}</div>`}
@@ -1909,13 +1927,15 @@ function featClick(t,d){
   if('skull' in d){UI.sk=(UI.sk||0)+1;const L=skullLines();const b=document.querySelector('.bubble');if(b){b.textContent=L[UI.sk%L.length];b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}const k=document.querySelector('.skbtn');if(k){k.classList.remove('zap');void k.offsetWidth;k.classList.add('zap')}keepUI();return true}
   if(d.cseg){UI.cseg=d.cseg;keepUI();render();return true}
   if(d.cfac!==undefined){UI.cfac=d.cfac;keepUI();render();return true}
-  if(d.ucard){unitCard(S.units.find(u=>u.id===d.ucard));return true}
+  if(d.ucard){buzz();unitCard(S.units.find(u=>u.id===d.ucard));return true}
+  if('pilelist' in d){buzz();pileList();return true}
+  if(d.yreview){yearReview(+d.yreview);return true}
   if('seepile' in d){UI.st='On Sprue';UI.fac='';UI.q='';keepUI();location.hash='units';return true}
   if('wprev' in d){widgetPreview();return true}
   if('wdl' in d){webDownload();return true}
   if('pnok' in d){UI.pnews=null;keepUI();render();return true}
   return false}
-function afterRender(v){webBoot();if(!STG&&S&&S.units)trackStages();const c=document.getElementById('calwrap');if(c)c.scrollLeft=c.scrollWidth;scheduleWidget()}
+function afterRender(v){webBoot();if(v==='cabinet'&&UI.cq)cabSearch(UI.cq,true,true);if(!STG&&S&&S.units)trackStages();const c=document.getElementById('calwrap');if(c)c.scrollLeft=c.scrollWidth;scheduleWidget()}
 let rsz=null;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(view()==='cabinet'&&!document.querySelector('.modal'))render()},250)});
 
 /* ---------- home-screen widget ---------- */
@@ -2004,6 +2024,95 @@ function pointsNews(){const n=UI.pnews;if(!n||!n.ch||!n.ch.length)return'';
   return `<section class="card pnews"><div class="pnhead">${ic('arrow-up',18)}<b>New points from Wahapedia</b><button class="link" data-pnok>OK</button></div>
   <p class="hint" style="margin:4px 0 8px">${n.ch.length} unit${n.ch.length==1?'':'s'} changed${n.date?' ('+esc(String(n.date).slice(0,10))+')':''}. Your totals and points per CHF are updated.</p>
   <table class="pt"><tbody>${n.ch.slice(0,6).map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.from??'–'} → <b>${x.to}</b></td></tr>`).join('')}</tbody></table>${n.ch.length>6?`<p class="hint" style="margin:6px 0 0">and ${n.ch.length-6} more under More → Points.</p>`:''}</section>`}
+
+/* ---------- haptics: a light tap on stage changes and squad taps ---------- */
+let HapP=null;const hap=()=>{if(HapP===null)HapP=NATIVE?Cap.registerPlugin('Haptics'):false;return HapP};
+function buzz(kind){try{const H=hap();
+  if(H){if(kind==='done')H.notification({type:'SUCCESS'});else if(kind==='select')H.selectionChanged();else H.impact({style:'LIGHT'});return}
+  if(navigator.vibrate)navigator.vibrate(kind==='done'?[12,40,18]:8)}catch(e){}}
+
+/* ---------- finishing a unit: recipes and a photo in one prompt ---------- */
+function promptFinished(u){ensurePaintData();const recs=S.recipes.length,cur=new Set(unitRecipes(u).map(r=>r.id));if(!recs&&S.photos&&S.photos[u.id])return;
+  const h=`<h3>${esc(u.name)} is ${u.st==='Based'?'finished':'painted'}!</h3>
+  <p class="w hint" style="margin:0">${recs?'Which recipes did you use? And a photo for the cabinet, if you like.':'Add a photo for the cabinet, if you like.'}</p>
+  ${photoField(u)}
+  ${recs?`<div class="w glist">${S.recipes.map(r=>`<label class="chk"><input type="checkbox" value="${r.id}" ${cur.has(r.id)?'checked':''}><span class="strip">${r.steps.slice(0,5).map(s=>`<i style="background:#${esc(hx(s.hex))}"></i>`).join('')}</span><span class="tx">${esc(r.name)}</span></label>`).join('')}</div>`:''}
+  <div class="acts"><button type="button" data-x>Skip</button><span class="sp"></span><button type="button" class="pri" data-pw>Save</button></div>`;
+  sheet(h,(e,close,m)=>{if(!e.target.closest('[data-pw]'))return;
+    if(recs){const ids=[...m.querySelectorAll('.glist input:checked')].map(x=>x.value);const def=(S.armyRec[u.fac]||[]);if(ids.slice().sort().join()===def.slice().sort().join())delete u.rec;else u.rec=ids}
+    close();commit()});
+  wirePhoto(u)}
+
+/* ---------- cabinet search: find a unit, scroll to it, make its squads wobble ---------- */
+let cabT=null;
+function cabSearch(q,again,quiet){UI.cq=q;const n=document.getElementById('cabn');document.querySelectorAll('.tray.hit').forEach(t=>t.classList.remove('hit'));
+  q=nk(q);if(q.length<2){if(n)n.textContent='';return}
+  const ids=new Set(S.units.filter(u=>onShow(u)&&(nk(u.name).includes(q)||nk(u.ds).includes(q)||nk(u.box).includes(q))).map(u=>u.id));
+  const trays=[...document.querySelectorAll('.cab .tray')].filter(t=>ids.has(t.dataset.ucard));
+  if(!trays.length&&ids.size&&UI.cfac&&!again){UI.cfac='';keepUI();render();setTimeout(()=>cabSearch(UI.cq,true),50);return}
+  if(n)n.textContent=trays.length?`${trays.length} squad${trays.length==1?'':'s'}`:(ids.size?'':'Nothing built with that name');
+  trays.forEach(t=>{void t.offsetWidth;t.classList.add('hit')});
+  if(trays[0]&&!quiet){trays[0].scrollIntoView({behavior:'smooth',block:'center'});buzz('select')}}
+root.addEventListener('input',e=>{if(e.target.id!=='cabq')return;clearTimeout(cabT);const v=e.target.value;cabT=setTimeout(()=>cabSearch(v),250)});
+root.addEventListener('keydown',e=>{if(e.target.id==='cabq'&&e.key==='Enter'){e.preventDefault();clearTimeout(cabT);cabSearch(e.target.value);e.target.blur()}});
+
+/* ---------- what's in the pile ---------- */
+function pileList(){const sprue=S.units.filter(u=>u.st==='On Sprue'),built=S.units.filter(u=>u.st==='Assembled'||u.st==='Primed');
+  const boxes={};sprue.forEach(u=>{const k=u.box||'Without a box';(boxes[k]=boxes[k]||{name:k,units:[],val:0,n:0});boxes[k].units.push(u);boxes[k].val+=u._cost||0;boxes[k].n+=+u.n||0});
+  const list=Object.values(boxes).sort((a,b)=>b.val-a.val),tot=list.reduce((t,b)=>t+b.val,0)+built.reduce((t,u)=>t+(u._cost||0),0);
+  sheet(`<h3 class="w">Pile of shame</h3><p class="w hint" style="margin:0">${money(tot)} of unpainted plastic. Boxes still on the sprue, most valuable first. Tap a unit to open it.</p>
+  ${list.length?`<div class="w plist">${list.map(b=>`<div class="pbox"><div class="pbh"><b>${esc(b.name)}</b><span>${money(b.val)}</span></div><div class="pbu">${b.units.map(u=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)}${u.n>1?' ×'+u.n:''}</button>`).join('')}</div></div>`).join('')}</div>`:'<p class="w hint">Nothing left on the sprue.</p>'}
+  ${built.length?`<h3 class="w" style="margin-top:14px">Built, waiting for paint</h3><div class="w plist"><div class="pbox"><div class="pbu">${built.sort((a,b)=>(waitingSince(a)||'').localeCompare(waitingSince(b)||'')).map(u=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)} · ${esc(u.st.toLowerCase())}${waitText(waitingSince(u))?' · '+waitText(waitingSince(u)).replace('waiting ',''):''}</button>`).join('')}</div></div></div>`:''}
+  <div class="acts w"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`,(e,cl)=>{const b=e.target.closest('[data-pu]');if(b){cl();unitCard(S.units.find(u=>u.id===b.dataset.pu))}})}
+
+/* ---------- year in review: a shareable pixel card ---------- */
+function yearStats(y){const ys=String(y),M=activity(),days=[...M.keys()].filter(k=>k.startsWith(ys)).sort();
+  let best=0,run=0,prev=null;days.forEach(k=>{const t=new Date(k+'T12:00');run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=t});
+  const bd={};S.buys.forEach(b=>{if(b.box&&b.date)bd[b.box]=bd[b.box]&&bd[b.box]<b.date?bd[b.box]:b.date});
+  const when=u=>{if(u.pd)return u.pd;const l=(S.log||[]).filter(e=>e.t==='st'&&e.u===u.id&&STO[e.b]>=3).map(e=>e.d).sort()[0];return l||((STO[u.st]>=3)?(u.done||bd[u.box]||''):'')};
+  const fin=S.units.filter(u=>STO[u.st]>=3&&when(u).startsWith(ys)),models=fin.reduce((t,u)=>t+(+u.n||0),0);
+  const buys=S.buys.filter(b=>(b.date||'').startsWith(ys)),spent=buys.reduce((t,b)=>t+paid(b),0);
+  const paint={};(fin.length?fin:S.units).forEach(u=>unitRecipes(u).forEach(r=>r.steps.forEach(s=>{if(s.name)paint[s.name]=(paint[s.name]||0)+(+u.n||1)})));
+  const fav=Object.entries(paint).sort((a,b)=>b[1]-a[1])[0];
+  const arm={};fin.forEach(u=>{arm[u.fac||'—']=(arm[u.fac||'—']||0)+(+u.n||0)});const top=Object.entries(arm).sort((a,b)=>b[1]-a[1])[0];
+  const minis=[];fin.slice().sort((a,b)=>(+b.pts||0)-(+a.pts||0)).forEach(u=>{if(minis.length<9&&!minis.some(m=>m.fac===u.fac&&shapeOf(m)===shapeOf(u)&&m.name===u.name))minis.push(u)});
+  return{y,models,units:fin.length,days:days.length,best,spent,boxes:buys.length,fav:fav?fav[0]:'',top:top?top[0]:'',minis,pile:pileUnits().reduce((t,u)=>t+(+u.n||0),0)}}
+function yearCard(st){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+  const bands=['#0b231a','#0f2e22','#123d2b','#16492f'];for(let i=0;i<H;i+=30){x.fillStyle=bands[Math.min(3,Math.floor((1-Math.abs(i-H*.45)/(H*.6))*4))]||bands[0];x.fillRect(0,i,W,30)}
+  const T=(t,px,py,sz,col,al)=>{x.font=`${sz}px Silkscreen`;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py)};
+  const P=(t,px,py,sz,col,al)=>{x.font=`600 ${sz}px "Pixelify Sans"`;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py)};
+  /* skull */const g=skullGrid(),s=6;g.forEach((r,j)=>r.forEach((cl,i)=>{if(!cl)return;x.fillStyle=cl.c==='acc'?'#4cc38a':cl.c;x.fillRect(80+i*s,70+j*s,s,s)}));
+  T('SERVO',340,135,40,'#4cc38a');T(`${st.y} IN REVIEW`,340,200,58,'#f2efe6');
+  /* stat tiles */const tile=(i,big,lab)=>{const col=i%2,row=Math.floor(i/2),tx=80+col*470,ty=330+row*190;x.fillStyle='rgba(255,255,255,.06)';x.fillRect(tx,ty,440,165);x.fillStyle='#4cc38a';x.fillRect(tx,ty+159,440,6);
+    let sz=72;x.font=`${sz}px Silkscreen`;while(x.measureText(big).width>400&&sz>28){sz-=4;x.font=`${sz}px Silkscreen`}T(big,tx+24,ty+60+sz*.55,sz,'#f2efe6');P(lab,tx+24,ty+140,30,'#9fc9b0')};
+  const chf=Math.round(st.spent).toLocaleString('de-CH');
+  tile(0,String(st.models),`model${st.models==1?'':'s'} painted`);tile(1,String(st.best),`day best streak`);
+  tile(2,String(st.days),`painting day${st.days==1?'':'s'}`);tile(3,`${chf}`,`CHF spent · ${st.boxes} box${st.boxes==1?'':'es'}`);
+  /* favourite paint + army */x.fillStyle='rgba(255,255,255,.06)';x.fillRect(80,920,910,120);P('Favourite paint',110,965,28,'#9fc9b0');
+  let fs=46;const fav=st.fav||'—';x.font=`${fs}px Silkscreen`;while(x.measureText(fav.toUpperCase()).width>850&&fs>22){fs-=3;x.font=`${fs}px Silkscreen`}T(fav.toUpperCase(),110,1018,fs,'#f2efe6');
+  /* shelf of what got painted */const shelfY=1230;x.fillStyle='#6b4a2c';x.fillRect(60,shelfY,W-120,14);x.fillStyle='#4a321e';x.fillRect(60,shelfY+14,W-120,8);
+  let mx=90;const grids=st.minis.map(u=>miniGrid(u)),sc=Math.max(2,Math.min(3,Math.floor(170/Math.max(1,...grids.map(m=>m.h)))));
+  grids.forEach(m=>{if(mx+m.w*sc>W-90)return;m.g.forEach((r,j)=>r.forEach((cl,i)=>{if(!cl)return;x.fillStyle=cl;x.fillRect(mx+i*sc,shelfY-m.h*sc+j*sc,sc,sc)}));mx+=m.w*sc+14});
+  if(!grids.length)P('Paint something and it stands here next year.',W/2,shelfY-40,30,'#9fc9b0','center');
+  P(st.top?`Most painted: ${st.top}`:'',80,1300,28,'#9fc9b0');P('dzingariello.github.io/servo',W-80,1300,26,'#5f8f74','right');
+  return c}
+async function yearReview(y){try{await Promise.all([document.fonts.load('40px Silkscreen'),document.fonts.load('600 30px "Pixelify Sans"')])}catch(e){}
+  y=y||new Date().getFullYear();const yrs=[...new Set([...S.units.map(u=>(u.pd||'').slice(0,4)),...S.buys.map(b=>(b.date||'').slice(0,4)),String(new Date().getFullYear())].filter(Boolean))].sort().reverse();
+  const st=yearStats(y),cv=yearCard(st),url=cv.toDataURL('image/png');
+  sheet(`<h3 class="w">Your year in review</h3>${yrs.length>1?`<div class="w"><span class="seg">${yrs.slice(0,4).map(v=>`<button type="button" data-yr="${v}" class="${+v===+y?'on':''}">${v}</button>`).join('')}</span></div>`:''}
+  <div class="w"><img class="yrimg" src="${url}" alt="${st.y} in review: ${st.models} models painted, best streak ${st.best} days, ${st.days} painting days, CHF ${Math.round(st.spent)} spent"></div>
+  <div class="acts w"><button type="button" data-x>Close</button><span class="sp"></span><button type="button" class="pri" data-yshare>Share</button></div>`,async(e,cl)=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.yr){cl();yearReview(+b.dataset.yr);return}
+    if('yshare' in b.dataset){buzz();const b64=url.split(',')[1],name=`servo-${st.y}.png`;
+      try{if(NATIVE){const P=wplug();if(P)await P.shareImage({png:b64,name});return}
+        const blob=await (await fetch(url)).blob(),file=new File([blob],name,{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`My ${st.y} in Servo`});return}
+        const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(err){}}})}
+function yearTeaser(){const m=new Date().getMonth();if(m!==11&&m!==0)return'';const y=m===0?new Date().getFullYear()-1:new Date().getFullYear();
+  return `<button class="card yteaser" data-yreview="${y}">${skullSVG(1)}<span><b>Your ${y} in review</b><small>Models painted, best streak, favourite paint. Ready to share.</small></span>${ic('chevron-right',18)}</button>`}
+function promptPainted(u){return promptFinished(u)}
+function cabSearchBox(){return `<div class="csearch">${ic('search',16)}<input id="cabq" type="search" inputmode="search" enterkeyhint="search" placeholder="Find a unit in the cabinet" value="${esc(UI.cq||'')}" autocomplete="off"><span id="cabn"></span></div>`}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
@@ -2361,7 +2470,7 @@ root.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='impf'
     if(d.k==='n'){u.n=+v||0;if(u.ds&&!u.lock)u.pts=ptsFor(u.ds,u.n)}
     else if(d.k==='pts'){u.pts=v===''?null:+v;if(u.ds)u.lock=true}
     else if(d.k==='ds'){v=v.trim();u.ds=S.cat[v]?v:'';if(u.ds){u.lock=false;u.pts=ptsFor(u.ds,u.n)}}
-    else if(d.k==='st'){if(v==='Based'&&!u.done)u.done=today();const was=u.st;u.st=v;if((v==='Painted'||v==='Based')&&!u.pd)u.pd=today();if((v==='Painted'||v==='Based')&&was!=='Painted'&&was!=='Based'&&!Array.isArray(u.rec))setTimeout(()=>promptPainted(u),350)}
+    else if(d.k==='st'){if(v==='Based'&&!u.done)u.done=today();const was=u.st;u.st=v;if((v==='Painted'||v==='Based')&&!u.pd)u.pd=today();if((v==='Painted'||v==='Based')&&was!=='Painted'&&was!=='Based'&&(!Array.isArray(u.rec)||!(S.photos&&S.photos[u.id])))setTimeout(()=>promptPainted(u),350)}
     else if(d.k==='also')setAlso(u,v);else u[d.k]=v.trim();
     return commit(view()==='units'&&UI.umode==='table'&&d.k!=='st'&&d.k!=='n'&&d.k!=='ds'&&d.k!=='box')}
   if(d.b){const b=S.buys.find(x=>x.id===d.b);if(!b)return;const v=t.value;
