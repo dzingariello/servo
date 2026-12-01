@@ -499,6 +499,15 @@ h2,.grp{margin:28px 6px 8px!important}
 .bulk button{white-space:nowrap}
 button:disabled,button[disabled]{opacity:.45!important;cursor:default!important;filter:saturate(.3)}
 .yrhint{line-height:1.5}.yrhint .link{display:inline;min-height:0!important;padding:0!important;vertical-align:baseline}
+/* round 2 */
+@media (prefers-color-scheme:dark){.modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea{background:#2a2a31!important;box-shadow:inset 0 0 0 1px #3a3a42,inset 0 -3px 0 #3a3a42!important;color:var(--ink)}
+ .seg.res button.on{background:var(--acc)!important;color:var(--on-acc)!important}}
+.seg.res button.on{background:var(--acc);color:var(--on-acc)}
+.hero-top{gap:10px}.hero-top .streak{white-space:normal!important;min-width:0;flex-shrink:1;text-align:left}
+.tray.ghost .tlab{opacity:.85!important}
+body:has(.modal) .toast{bottom:auto;top:calc(var(--sa-top) + 14px);z-index:60}
+.proj.late .projh span{color:#c0392b;font-weight:600}
+.calmon{padding-left:2px}
 </style>
 </head>
 <body>
@@ -528,7 +537,7 @@ const pct=v=>Math.round((v||0)*100)+'%';
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const paid=b=>(+b.list||0)*(1-(+b.disc||0));
 const fdate=d=>d?new Date(d+'T12:00').toLocaleDateString('de-CH'):'';
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const ppc=(p,c)=>c>0?p/c:0;
 
@@ -597,7 +606,7 @@ function pxPaths(n){if(PXC[n])return PXC[n];const g=PXI[n];if(!g)return '';let r
 const ic=(n,s=24)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${pxPaths(n)}" fill="currentColor"/></svg>`;
 /* ---------- shell ---------- */
 const TABS=[['dashboard','Overview','chart-donut-3'],['units','Units','users-group'],['cabinet','Cabinet','cabinet'],['paints','Paints','palette'],['more','More','dots']];
-const SUB={lists:'Army lists',battles:'Battles',purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
+const SUB={projects:'Projects',lists:'Army lists',battles:'Battles',purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
 const TITLES={cabinet:'Display cabinet',dashboard:'Muster roll',units:'Units',purchases:'Bought',paints:'Paints',more:'More'};
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const GREET=['The Rock awaits its paint.','Thin your paints. Then thin them again.','Every painted model is a battle already won.','A steady hand serves the Emperor.','The pile of shame won’t paint itself.','Brushes ready, battle-brother?','Even a primarch started on the sprue.','Edge highlights win wars.'];
@@ -607,7 +616,7 @@ function render(){
   allocate();const v=view();UI.tab=v;keepUI();
   const ae=document.activeElement,aid=ae&&ae.id;
   const sub=SUB[v],tab=sub?'more':v,addK={dashboard:'buy',units:'unit',purchases:'buy',paints:'paint',wishlist:'wish'}[v];
-  const body=({dashboard:dash,cabinet:cabinetV,lists:listsV,battles:battlesV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
+  const body=({dashboard:dash,cabinet:cabinetV,lists:listsV,battles:battlesV,projects:projectsV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
   root.innerHTML=`<header><div class="topbar">${sub?`<a class="back" href="#more">${ic('chevron-left',26)}More</a>`:''}<a id="sync" href="#data"></a>${addK?`<button class="addbtn" data-add="${addK}" aria-label="Add">${ic('plus',20)}</button>`:''}</div>
   <div class="titlerow"><h1>${sub?SUB[v]:TITLES[v]}</h1></div>${v==='dashboard'&&S.units.length?skullHTML().replace('<button class="bubble"','<i class="tail"></i><button class="bubble"'):''}</header>
   <nav>${TABS.map(([k,l,i])=>`<a href="#${k}" class="${k===tab?'on':''}"${k===tab?' aria-current="page"':''}>${ic(i,25)}${l}</a>`).join('')}</nav>
@@ -621,6 +630,7 @@ function moreV(){
   return `<div class="glist" style="margin-top:8px">
   ${row('#purchases','#8a6038','receipt','Bought',`${S.buys.length} purchase${S.buys.length==1?'':'s'} · ${money(S.buys.reduce((a,b)=>a+paid(b),0))}`)}
   ${row('#lists','#7a3b2e','scroll','Army lists',(()=>{ensurePlay();const b=S.lists.map(L=>({L,s:listStats(L)})).sort((a,b)=>b.s.ready-a.s.ready)[0];return S.lists.length?`${S.lists.length} list${S.lists.length==1?'':'s'}${b?` · ${esc(b.L.name)} ${pct(b.s.ready)} painted`:''}`:'Build a list from models you own'})())}
+  ${row('#projects','#2f6f6a','flag','Painting projects',(()=>{ensurePlay();const o=S.projects.filter(p=>!p.closed).length,c=S.projects.length-o;return S.projects.length?`${o} open${c?` · ${c} closed`:''}`:'Deadlines and what to paint next'})())}
   ${row('#battles','#5a3a7a','swords','Battles',(()=>{ensurePlay();const g=S.games,w=g.filter(x=>x.res==='W').length,l=g.filter(x=>x.res==='L').length,d=g.length-w-l;return g.length?`${g.length} game${g.length==1?'':'s'} · ${w}–${l}–${d}`:'Log your games and MVPs'})())}
   ${row('#wishlist','#a87a00','star','Wishlist',`${S.wish.length} item${S.wish.length==1?'':'s'} · ${money(S.wish.reduce((a,w)=>a+(+w.price||0),0))}`)}
   ${row('#points','var(--acc)','tag','Points',S.catChecked?`Wahapedia, checked ${fdate(S.catChecked)}`:'Wahapedia points')}
@@ -663,7 +673,7 @@ function dash(){
   const chip=(k,l)=>F[k]?`<button class="chip" data-clr="${k}" aria-label="Remove filter ${esc(F[k])}">${esc(l)} ✕</button>`:'';
   const mlabel=F.month?MON[+F.month.slice(5)-1]+' '+F.month.slice(0,4):'';
   const now=new Date(),mk=now.toISOString().slice(0,7);
-  const painted=S.units.filter(u=>(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
+  const painted=S.units.filter(u=>!u.pdEst&&(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   const next=pickNext(),nextRec=next&&typeof unitRecipes==='function'?unitRecipes(next):[];
   return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:'<span>Tap a stage, army, month or store to filter.</span>'}</div>
   <section class="card"><div class="hero-top"><div><div class="big">${pct(c.prog)}</div><div class="hint" style="margin-top:6px">Progress, counting built and primed models partly · ${num(c.minis)} models</div></div>
@@ -1903,7 +1913,7 @@ function logCard(){const M=activity(),s=streaks(M),{cells,mon}=calGrid(M,53);
 function dayItem(it){const u=it.u,nm=u?esc(u.name):'Removed unit';
   if(it.k==='st')return `<div class="dli"><i style="background:${SC[it.e.b]}"></i><span><b>${nm}</b><small>${esc(it.e.a)} → ${esc(it.e.b)} · ${it.e.n} model${it.e.n==1?'':'s'}</small></span></div>`;
   if(it.k==='ses')return `<div class="dli"><i class="ses">${ic('brush',14)}</i><span><b>${it.e.m?it.e.m+' min painting':'Painting session'}</b><small>${u?nm+' · ':''}${esc(it.e.note||'')}</small></span><button type="button" class="link" data-delses="${it.e.id}">Remove</button></div>`;
-  if(it.k==='game'){const g=it.e;return `<div class="dli"><i class="ses">${ic('swords',14)}</i><span><b>${RES[g.res]} vs ${esc(g.oppFac||g.opp||'?')}</b><small>${esc(g.fac)}${g.vp!==''&&g.vp!=null?' · '+esc(g.vp)+'–'+esc(g.ovp||0):''}${g.mission?' · '+esc(g.mission):''}</small></span><button type="button" class="link" data-gedit="${g.id}">Edit</button></div>`}
+  if(it.k==='game'){const g=it.e;return `<div class="dli"><i class="ses">${ic('swords',14)}</i><span><b>${RES[g.res]}${g.oppFac||g.opp?' vs '+esc(g.oppFac||g.opp):''}</b><small>${esc(g.fac)}${g.vp!==''&&g.vp!=null&&g.ovp!==''&&g.ovp!=null?' · '+esc(g.vp)+'–'+esc(g.ovp||0):''}${g.mission?' · '+esc(g.mission):''}</small></span><button type="button" class="link" data-gedit="${g.id}">Edit</button></div>`}
   return `<div class="dli"><i style="background:${SC[it.k==='done'?'Based':'Painted']}"></i><span><b>${nm}</b><small>${it.k==='done'?'Finished':'Painted'} · ${u?u.n:0} model${u&&u.n==1?'':'s'}</small></span></div>`}
 function openDay(k){const M=activity(),o=M.get(k);
   const {close}=sheet(`<h3 class="w">${new Date(k+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>
@@ -1922,7 +1932,7 @@ function logSession(day,pre){const opts=S.units.filter(u=>u.st!=='N/A').sort((a,
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,mm)=>{
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.m){m=+t.dataset.m;mm.querySelector('[name=mm]').value=m;mm.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===t))}
-    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));S.log=S.log||[];S.log.push({id:uid('l'),d:f.d&&f.d<=tkey()?f.d:tkey(),t:'ses',m:Math.max(1,+f.mm||m),u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));if(pre&&pre.timer)S.timer=null;S.log=S.log||[];S.log.push({id:uid('l'),d:f.d&&f.d<=tkey()?f.d:tkey(),t:'ses',m:Math.max(1,+f.mm||m),u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
 
 /* ---------- pile of shame ---------- */
 function boxGrid(u,seed){const n=+u.n||0,w=n>=10?44:n>=4?34:26,h=n>=10?26:n>=4?22:18,g=Array.from({length:h},()=>Array(w).fill(null));
@@ -1951,9 +1961,9 @@ function pileSVG(boxes){if(!boxes.length)return'';const MAXW=Math.min(230,Math.m
 function pileCard(){const P=pileUnits();if(!S.units.length)return'';
   const sprue=P.filter(u=>u.st==='On Sprue'),built=P.filter(u=>u.st!=='On Sprue'),models=P.reduce((t,u)=>t+(+u.n||0),0),val=P.reduce((t,u)=>t+(u._cost||0),0);
   const all=S.units.filter(u=>u.st!=='N/A').reduce((t,u)=>t+(+u.n||0),0);
-  const cut=new Date();cut.setDate(cut.getDate()-90);const ck=dkey(cut);const p90=S.units.filter(u=>u.pd&&u.pd>=ck).reduce((t,u)=>t+(+u.n||0),0),pace=p90/3;
-  const mk=new Date().toISOString().slice(0,7),bdate={};S.buys.forEach(b=>{if(b.box)bdate[b.box]=b.date||''});
-  const added=S.units.filter(u=>(bdate[u.box]||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0),gone=S.units.filter(u=>(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
+  const cut=new Date();cut.setDate(cut.getDate()-90);const ck=dkey(cut);const p90=S.units.filter(u=>u.pd&&!u.pdEst&&u.pd>=ck).reduce((t,u)=>t+(+u.n||0),0),cy=new Date();cy.setFullYear(cy.getFullYear()-1);const p365=S.units.filter(u=>u.pd&&u.pd>=dkey(cy)).reduce((t,u)=>t+(+u.n||0),0),pace=Math.max(p90/3,p365/12);
+  const mk=today().slice(0,7),bdate={};S.buys.forEach(b=>{if(b.box)bdate[b.box]=b.date||''});
+  const added=S.units.filter(u=>(bdate[u.box]||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0),gone=S.units.filter(u=>!u.pdEst&&(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   if(!P.length)return `<h2>Pile of shame</h2><section class="card pile"><p class="pdone">${ic('check',18)} No pile of shame. Every model you own is painted.</p></section>`;
   const boxes=sprue.slice().sort((a,b)=>(+b.n||0)-(+a.n||0)).slice(0,30),minis=[];for(let r=0;minis.length<12&&r<40;r++)built.forEach(u=>{if(r<(+u.n||0)&&minis.length<12)minis.push(u)});
   const months=pace>0?models/pace:0,eta=pace>0?(months<1.5?'within a month':months<18?`in about ${Math.round(months)} months`:`in about ${(months/12).toFixed(1).replace(/\.0$/,'')} years`):'';
@@ -1994,7 +2004,7 @@ function skullSVG(s=1.5){const G=skullGrid(),H=G.length,W=G[0].length;let r='',e
   return `<svg class="skull" width="${W*s}" height="${H*s}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}<g class="eye">${eye}</g></svg>`}
 function skullLines(){const L=[],M=activity(),s=streaks(M),P=pileUnits(),pm=P.reduce((t,u)=>t+(+u.n||0),0),val=P.reduce((t,u)=>t+(u._cost||0),0);
   const since=s.last?Math.round((new Date(tkey()+'T12:00')-new Date(s.last+'T12:00'))/864e5):null;
-  const mk=new Date().toISOString().slice(0,7),bdate={};S.buys.forEach(b=>{if(b.box)bdate[b.box]=b.date||''});
+  const mk=today().slice(0,7),bdate={};S.buys.forEach(b=>{if(b.box)bdate[b.box]=b.date||''});
   const bought=S.units.filter(u=>(bdate[u.box]||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0),painted=S.units.filter(u=>(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   const next=pickNext(),low=(S.paints||[]).filter(p=>p.st==='low'||p.st==='empty'),h=new Date().getHours();
   if(s.cur>=2)L.push(`Day ${s.cur} of your painting streak. Don’t you dare break it.`);
@@ -2302,32 +2312,33 @@ function listDetail(L){const s=listStats(L);
   return `<div class="bar"><button class="link" data-lback>‹ All lists</button><span class="sp"></span><button class="link" data-lren>Rename</button></div>
   <div class="card lhero"><div class="lch"><b>${esc(L.name)}</b><span>${esc(L.fac)} · ${num(L.limit)} pts</span></div>
    <div class="lbig"><b class="${s.tot>L.limit?'neg':''}">${num(s.tot)}</b><span>/ ${num(L.limit)} pts${s.tot>L.limit?' · '+num(s.tot-L.limit)+' over':L.limit-s.tot?' · '+num(L.limit-s.tot)+' left':' · exactly on the limit'}</span></div>
-   ${ptsBar(s.tot,L.limit)}<p class="hint" style="margin:8px 0 0">${s.models} models · <b>${pct(s.ready)} painted</b>${s.ready>=1&&s.models?' · battle-ready':''}${s.games?` · ${s.games} game${s.games==1?'':'s'}: ${s.rec.W}–${s.rec.L}–${s.rec.D}`:''}</p></div>
+   ${ptsBar(s.tot,L.limit)}<p class="hint" style="margin:8px 0 0">${s.models} models · <b>${pct(s.ready)} painted</b>${s.tot>L.limit?` · <b class="neg">${num(s.tot-L.limit)} pts over</b>`:s.ready>=1&&s.models?' · battle-ready':''}${s.games?` · ${s.games} game${s.games==1?'':'s'}: ${s.rec.W}–${s.rec.L}–${s.rec.D}`:''}</p></div>
   <h2>Units</h2>${s.es.length?`<div class="list">${s.es.map((e,i)=>`<div class="item lrow" style="--c:${SC[e.unit.st]}"><button class="nm" data-ucard="${e.unit.id}">${e.warlord?'<b class="wl">★</b> ':''}${esc(e.unit.name)}</button>
     <span class="sub">${e.unit.n} model${e.unit.n==1?'':'s'} · <span class="stg" style="--c:${SC[e.unit.st]}">${esc(e.unit.st)}</span></span><b class="lpts">${num(s.pts[i])}</b>
     <span class="lact"><button class="link" data-lwar="${i}" aria-label="Warlord">${e.warlord?'★':'☆'}</button><button class="link" data-lrm="${i}" aria-label="Remove">✕</button></span></div>`).join('')}</div>`:'<div class="card hint">No units yet. Add some, or let the app fill the list with painted units.</div>'}
   <div class="lbtns"><button class="pri" data-ladd>+ Add units</button><button data-lfill>Fill with painted</button><button data-lcopy>Copy as text</button><button data-lproj>Make a project</button><button data-lbattle>Log a battle</button><button data-ldup>Duplicate</button><button class="danger" data-ldel>Delete list</button></div>
   <p class="hint">Points follow Wahapedia: 1st and 2nd copies of a datasheet at the normal price, the 3rd and later at the higher one. Units you set to “keep my own points” use your number.</p>`}
+function uniqName(b){let n=b,i=2;while(S.lists.some(x=>x.name===n))n=`${b} (${i++})`;return n}
 function listSheet(L){const isNew=!L;L=L||{id:uid('L'),name:'',fac:(bestArmy()||{}).f||facNames()[0]||'',limit:2000,units:[],created:tkey()};
-  sheet(`<h3 class="w">${isNew?'New army list':'Rename list'}</h3>
+  sheet(`<h3 class="w">${isNew?'New army list':'Edit list'}</h3>
   <label class="w">Name<input name="name" value="${esc(L.name)}" placeholder="Deathwing 2k"></label>
   <label>Army<select name="fac">${facNames().map(f=>`<option${f===L.fac?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
   <label>Points limit<select name="limit">${[500,1000,1500,2000,2500,3000].map(v=>`<option${v===+L.limit?' selected':''}>${v}</option>`).join('')}</select></label>
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,m)=>{
     if(!e.target.closest('[data-save]'))return;const f=Object.fromEntries(new FormData(m.querySelector('form')));
-    L.name=f.name.trim()||`${f.fac} ${(+f.limit/1000)}k`;if(L.fac!==f.fac)L.units=[];L.fac=f.fac;L.limit=+f.limit;
+    L.name=f.name.trim()||uniqName(`${f.fac} ${num(+f.limit)}`);let dropped=0;if(L.fac!==f.fac){const ok=new Set(eligible(f.fac).map(u=>u.id));dropped=L.units.filter(e=>!ok.has(e.u)).length;L.units=L.units.filter(e=>ok.has(e.u))}L.fac=f.fac;if(dropped)setTimeout(()=>toast(`${dropped} unit${dropped==1?'':'s'} can’t play as ${f.fac} and left the list.`),50);L.limit=+f.limit;
     if(isNew)S.lists.push(L);UI.li=L.id;keepUI();cl();commit();if(view()!=='lists')location.hash='lists'})}
 function addUnitsSheet(L){const inL=new Set(L.units.map(e=>e.u)),us=eligible(L.fac).filter(u=>!inL.has(u.id)).sort((a,b)=>STO[b.st]-STO[a.st]||a.name.localeCompare(b.name));
   sheet(`<h3 class="w">Add units · ${esc(L.fac)}</h3>${us.length?`<div class="w glist addl">${us.map(u=>`<label class="chk"><input type="checkbox" value="${u.id}"><span class="tx">${esc(u.name)}<small>${u.n} model${u.n==1?'':'s'} · ${u.pts??'–'} pts · ${esc(u.st)}${u.fac!==L.fac?' · '+esc(u.fac):''}</small></span><i class="dot" style="background:${SC[u.st]}"></i></label>`).join('')}</div>`:'<p class="w hint">Every unit of this army is already in the list.</p>'}
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Add</button></div>`,(e,cl,m)=>{
     if(!e.target.closest('[data-save]'))return;m.querySelectorAll('.addl input:checked').forEach(x=>L.units.push({u:x.value}));L.updated=tkey();cl();commit()})}
-function listText(L){const s=listStats(L);return `${L.name} (${L.fac}) · ${s.tot} / ${L.limit} pts\n\n`+s.es.map((e,i)=>`${e.warlord?'★ ':''}${e.unit.name} · ${e.unit.n} model${e.unit.n==1?'':'s'} · ${s.pts[i]} pts`).join('\n')+`\n\n${pct(s.ready)} painted · made with Servo`}
+function listText(L){const s=listStats(L);return `${L.name} (${L.fac}) · ${s.tot} / ${L.limit} pts${s.tot>L.limit?' (OVER LIMIT)':''}\n\n`+s.es.map((e,i)=>`${e.warlord?'★ ':''}${e.unit.name} · ${e.unit.n} model${e.unit.n==1?'':'s'} · ${s.pts[i]} pts`).join('\n')+`\n\n${pct(s.ready)} painted · made with Servo`}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
 /* ---------- battle log ---------- */
 function battleSheet(g,pre){ensurePlay();const isNew=!g;g=g||{id:uid('g'),d:tkey(),list:pre&&pre.list||'',fac:pre&&pre.fac||(bestArmy()||{}).f||'',opp:'',oppFac:'',mission:'',res:'W',vp:'',ovp:'',mvp:'',note:''};
   if(g.list){const L=S.lists.find(x=>x.id===g.list);if(L)g.fac=L.fac}
-  const mvpOpts=()=>{const L=S.lists.find(x=>x.id===g.list),us=L?listEntries(L).map(e=>e.unit):eligible(g.fac);return `<option value="">—</option>`+us.map(u=>`<option value="${u.id}"${u.id===g.mvp?' selected':''}>${esc(u.name)}</option>`).join('')};
+  let res=g.res;const mvpOpts=()=>{const L=S.lists.find(x=>x.id===g.list),us=L?listEntries(L).map(e=>e.unit):eligible(g.fac);return `<option value="">—</option>`+us.map(u=>`<option value="${u.id}"${u.id===g.mvp?' selected':''}>${esc(u.name)}</option>`).join('')};
   const {close}=sheet(`<h3 class="w">${isNew?'Log a battle':'Battle'}</h3>
   <label>Date<input name="d" type="date" value="${g.d}"></label>
   <label>List<select name="list"><option value="">No list</option>${S.lists.map(L=>`<option value="${L.id}"${L.id===g.list?' selected':''}>${esc(L.name)}</option>`).join('')}</select></label>
@@ -2342,9 +2353,9 @@ function battleSheet(g,pre){ensurePlay();const isNew=!g;g=g||{id:uid('g'),d:tkey
   <label class="w">Note<input name="note" value="${esc(g.note)}" placeholder="Deathwing Knights held the centre all game"></label>
   <div class="acts w">${isNew?'':'<button type="button" class="danger" data-gdel>Delete</button>'}<span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,m)=>{
     const t=e.target.closest('button');if(!t)return;
-    if(t.dataset.res){g.res=t.dataset.res;m.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('on',b===t));buzz('select')}
+    if(t.dataset.res){res=t.dataset.res;m.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('on',b===t));buzz('select')}
     if('gdel' in t.dataset){if(t.dataset.sure){S.games=S.games.filter(x=>x.id!==g.id);cl();commit()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
-    if('save' in t.dataset){const f=Object.fromEntries(new FormData(m.querySelector('form')));Object.assign(g,{d:f.d||tkey(),list:f.list,fac:f.fac,oppFac:f.oppFac,opp:f.opp.trim(),mission:f.mission.trim(),vp:f.vp,ovp:f.ovp,mvp:f.mvp,note:f.note.trim()});
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(m.querySelector('form')));Object.assign(g,{res,d:f.d||tkey(),list:f.list,fac:f.fac,oppFac:f.oppFac,opp:f.opp.trim(),mission:f.mission.trim(),vp:f.vp,ovp:f.ovp,mvp:f.mvp,note:f.note.trim()});
       if(isNew)S.games.push(g);buzz('done');cl();commit()}},(e,m)=>{const n=e.target.name;if(n==='list'||n==='fac'){g.list=m.querySelector('[name=list]').value;g.fac=m.querySelector('[name=fac]').value;if(g.list){const L=S.lists.find(x=>x.id===g.list);if(L){g.fac=L.fac;m.querySelector('[name=fac]').value=L.fac}}m.querySelector('#mvpSel').innerHTML=mvpOpts()}})}
 function battlesV(){ensurePlay();const gs=S.games.slice().sort((a,b)=>b.d.localeCompare(a.d)),rec={W:0,L:0,D:0};gs.forEach(g=>rec[g.res]++);
   const byFac={};gs.forEach(g=>{const r=byFac[g.fac]=byFac[g.fac]||{W:0,L:0,D:0};r[g.res]++});
@@ -2353,8 +2364,8 @@ function battlesV(){ensurePlay();const gs=S.games.slice().sort((a,b)=>b.d.locale
   if(!gs.length)return head+`<div class="card empty-play">${skullSVG(1.5)}<h3>No battles logged yet</h3><p>Your painted models are waiting for a table. Log a game in a few taps: result, victory points and the unit that carried it.</p><div class="acts"><button class="pri" data-gnew>Log a battle</button></div></div>`;
   return head+`${top?`<div class="card mvpc"><span class="seal">★</span><span><b>${esc((unitBy(top[0])||{}).name||'A unit you sold')}</b><small>MVP unit ${top[1]}×</small></span></div>`:''}
   <h2>By army</h2><div class="card">${Object.entries(byFac).map(([f,r])=>`<div class="frow"><span>${esc(f)}</span><b>${r.W}–${r.L}–${r.D}</b></div>`).join('')}</div>
-  <h2>Games</h2><div class="list">${gs.map(g=>`<div class="item" style="--c:${g.res==='W'?'var(--acc)':g.res==='L'?'#c0392b':'var(--s1)'}"><button class="nm" data-gedit="${g.id}">${esc(g.fac)} vs ${esc(g.oppFac||g.opp||'?')}</button>
-    <span class="sub">${fdate(g.d)}${g.mission?' · '+esc(g.mission):''}${g.mvp&&unitBy(g.mvp)?' · ★ '+esc(unitBy(g.mvp).name):''}</span><span class="res-tag r${g.res}">${RES[g.res]}${g.vp!==''&&g.vp!=null?` ${esc(g.vp)}–${esc(g.ovp||0)}`:''}</span></div>`).join('')}</div>`}
+  <h2>Games</h2><div class="list">${gs.map(g=>`<div class="item" style="--c:${g.res==='W'?'var(--acc)':g.res==='L'?'#c0392b':'var(--s1)'}"><button class="nm" data-gedit="${g.id}">${esc(g.fac)}${g.oppFac||g.opp?' vs '+esc(g.oppFac||g.opp):' battle'}</button>
+    <span class="sub">${fdate(g.d)}${g.mission?' · '+esc(g.mission):''}${g.mvp&&unitBy(g.mvp)?' · ★\u00a0'+esc(unitBy(g.mvp).name):''}</span><span class="res-tag r${g.res}">${RES[g.res]}${g.vp!==''&&g.ovp!==''&&g.vp!=null?` ${esc(g.vp)}–${esc(g.ovp||0)}`:''}</span></div>`).join('')}</div>`}
 const mvps=id=>(S.games||[]).filter(g=>g.mvp===id).length;
 const gamesOf=id=>(S.games||[]).filter(g=>{const L=g.list&&(S.lists||[]).find(x=>x.id===g.list);return L?L.units.some(e=>e.u===id):false}).length;
 
@@ -2376,21 +2387,26 @@ function projectSheet(P,pre){ensurePlay();const isNew=!P;P=P||{id:uid('P'),name:
     if('pclose' in t.dataset){P.closed=P.closed?'':tkey();cl();commit()}
     if('save' in t.dataset){const f=Object.fromEntries(new FormData(m.querySelector('form')));P.name=f.name.trim()||'Painting project';P.target=f.target;P.due=f.due;if(isNew)S.projects.push(P);cl();commit()}})}
 function projectCards(){const ps=activeProjects();if(!ps.length)return'';
-  return `<h2>Projects</h2>${ps.map(P=>{const s=projStats(P),done=s.total&&s.left===0;return `<section class="card proj">
+  return `<h2>Projects</h2>${ps.map(P=>{const s=projStats(P),done=s.total&&s.left===0;return `<section class="card proj${s.days!=null&&s.days<0&&!done?' late':''}">
     <button class="projh" data-pedit="${P.id}"><b>${esc(P.name)}</b><span>${s.days==null?'no deadline':s.days<0?`${-s.days} day${s.days==-1?'':'s'} overdue`:s.days===0?'due today':`${s.days} day${s.days==1?'':'s'} left`}</span></button>
     ${ptsBar(s.done,Math.max(1,s.total))}<p class="hint" style="margin:6px 0 0">${s.done} of ${s.total} models ${P.target==='Based'?'finished':'painted'}${s.pace&&!done?` · about ${Math.ceil(s.pace)} a week to make it`:''}</p>
     ${done?`<div class="acts"><b class="okc">${ic('check',16)} Done!</b><span class="sp"></span><button class="pri" data-pdone="${P.id}">Close it</button></div>`:s.next?`<button class="pnext" data-ucard="${s.next.id}"><span>Next</span><b>${esc(s.next.name)}</b><small>${esc(s.next.st)}</small></button>`:''}</section>`}).join('')}`}
 
+function projectsV(){ensurePlay();const ps=S.projects.slice().sort((a,b)=>(a.closed?1:0)-(b.closed?1:0)||(b.created||'').localeCompare(a.created||''));
+  if(!ps.length)return `<div class="card empty-play">${skullSVG(1.5)}<h3>No projects yet</h3><p>Turn a box from the pile of shame or an army list into a project with a deadline. I will tell you what to paint next.</p><div class="acts"><button class="pri" data-pilelist>Open the pile</button><a class="link" href="#lists">Army lists</a></div></div>`;
+  const open=ps.filter(p=>!p.closed),closed=ps.filter(p=>p.closed);
+  return (open.length?projectCards().replace('<h2>Projects</h2>',''):'<p class="hint">No open projects.</p>')+(closed.length?`<h2>Closed</h2><div class="list">${closed.map(P=>{const st=projStats(P);return `<div class="item" style="--c:var(--s0)"><button class="nm" data-pedit="${P.id}">${esc(P.name)}</button><span class="sub">closed ${fdate(P.closed)} · ${st.done} of ${st.total} models</span></div>`}).join('')}</div>`:'')}
+
 /* ---------- finish dates for older painted units ---------- */
 function undated(){const logged=new Set((S.log||[]).filter(e=>e.t==='st'&&STO[e.b]>=3).map(e=>e.u));return S.units.filter(u=>STO[u.st]>=3&&!u.pd&&!logged.has(u.id))}
 function backfillCard(){const n=undated();if(!n.length||UI.bfoff===n.length)return'';const m=n.reduce((t,u)=>t+(+u.n||0),0);
-  return `<section class="card bfc"><b>${n.length} finished unit${n.length==1?' has':'s have'} no date</b><p class="hint" style="margin:4px 0 10px">${m} painted models don’t show up in your painting history or year in review. Fill in roughly when you finished them; it takes a minute.</p><div class="acts"><button class="link" data-bfno>Not now</button><span class="sp"></span><button class="pri" data-bf>Fill in dates</button></div></section>`}
+  return `<section class="card bfc"><b>${n.length} finished unit${n.length==1?' has':'s have'} no date</b><p class="hint" style="margin:4px 0 10px">${m} painted models have no finish date, so your year in review guesses from purchase dates and the pile estimate leaves them out. Fill in roughly when you finished them; it takes a minute.</p><div class="acts"><button class="link" data-bfno>Not now</button><span class="sp"></span><button class="pri" data-bf>Fill in dates</button></div></section>`}
 function backfillSheet(){const n=undated(),bd={};S.buys.forEach(b=>{if(b.box&&b.date)bd[b.box]=bd[b.box]&&bd[b.box]<b.date?bd[b.box]:b.date});
-  const groups={};n.forEach(u=>{(groups[u.box||'—']=groups[u.box||'—']||[]).push(u)});const now=tkey().slice(0,7);
+  const groups={};n.forEach(u=>{(groups[u.box||'—']=groups[u.box||'—']||[]).push(u)});const now=tkey().slice(0,7),pd0=new Date();pd0.setDate(1);pd0.setMonth(pd0.getMonth()-1);const prevM=dkey(pd0);
   sheet(`<h3 class="w">When did you finish them?</h3><p class="w hint" style="margin:0">One month per box is enough. Dates you fill in here count as painted that month, but not toward streaks.</p>
-  <div class="w plist">${Object.entries(groups).map(([b,us],i)=>`<div class="pbox"><div class="pbh"><b>${esc(b)}</b><input type="month" data-bfm="${i}" value="${(bd[b]||tkey()).slice(0,7)}" max="${now}"></div><div class="pbu">${us.map(u=>`<span class="chip">${esc(u.name)}</span>`).join('')}</div></div>`).join('')}</div>
+  <div class="w plist">${Object.entries(groups).map(([b,us],i)=>`<div class="pbox"><div class="pbh"><b>${esc(b)}</b><input type="month" data-bfm="${i}" value="${(bd[b]&&bd[b].slice(0,7)<now?bd[b]:prevM).slice(0,7)}" max="${now}"></div><div class="pbu">${us.map(u=>`<span class="chip">${esc(u.name)}</span>`).join('')}</div></div>`).join('')}</div>
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save dates</button></div>`,(e,cl,m)=>{
-    if(!e.target.closest('[data-save]'))return;Object.values(groups).forEach((us,i)=>{const v=m.querySelector(`[data-bfm="${i}"]`).value;if(!v)return;us.forEach(u=>{u.pd=v+'-15';u.pdEst=1})});cl();commit()})}
+    if(!e.target.closest('[data-save]'))return;Object.values(groups).forEach((us,i)=>{const v=m.querySelector(`[data-bfm="${i}"]`).value;if(!v)return;us.forEach(u=>{const d=v+'-15';u.pd=d>tkey()?tkey():d;u.pdEst=1})});cl();commit()})}
 
 /* ---------- starter paint schemes (Citadel) ---------- */
 const SCHEMES=[
@@ -2414,7 +2430,7 @@ const SCHEMES=[
 function catPaint(name,range){const C=window.PAINT_CATALOG;if(!C)return null;const nk2=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');const want=nk2(name);
   let hit=C.p.find(p=>p[1]===0&&nk2(p[0])===want&&C.r[p[2]]===range)||C.p.find(p=>p[1]===0&&nk2(p[0])===want);
   return hit?{brand:C.b[hit[1]],range:C.r[hit[2]],name:hit[0],hex:hit[3]}:null}
-function schemeSheet(){ensurePaintData();const mine=new Set(facNames()),sorted=SCHEMES.slice().sort((a,b)=>(b.f.some(f=>mine.has(f))?1:0)-(a.f.some(f=>mine.has(f))?1:0));
+function schemeSheet(){ensurePaintData();const mine=new Set(S.units.map(u=>u.fac).filter(Boolean)),sorted=SCHEMES.slice().sort((a,b)=>(b.f.some(f=>mine.has(f))?1:0)-(a.f.some(f=>mine.has(f))?1:0));
   sheet(`<h3 class="w">Starter paint schemes</h3><p class="w hint" style="margin:0">Classic Citadel recipes to start from; change any step afterwards. Your armies come first.</p>
   <div class="w glist">${sorted.map((sc,i)=>{const first=sc.r[0][1];return `<label class="chk"><input type="checkbox" value="${SCHEMES.indexOf(sc)}" ${sc.f.some(f=>mine.has(f))&&!S.recipes.some(r=>r.name===sc.r[0][0])?'checked':''}><span class="strip">${first.slice(0,5).map(s=>{const p=catPaint(s[0],s[1]);return `<i style="background:#${p?p.hex:'888'}"></i>`}).join('')}</span><span class="tx">${esc(sc.n)}<small>${sc.r.map(r=>esc(r[0])).join(' · ')}</small></span></label>`}).join('')}</div>
   <label class="w chk2"><input type="checkbox" id="schWant" checked> Put paints I don’t have on my rack as “want”</label>
@@ -2436,9 +2452,9 @@ const fmtDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?`${m} min`:
 setInterval(()=>{const el=document.getElementById('tmrv');if(el&&S.timer&&S.timer.start)el.textContent=fmtDur(Date.now()-S.timer.start)},20000);
 function startTimer(){const next=activeProjects().map(p=>projStats(p).next).find(Boolean)||pickNext();
   sheet(`<h3 class="w">Start painting</h3><label class="w">Working on<select name="u"><option value="">—</option>${S.units.filter(u=>STO[u.st]<4&&u.st!=='N/A').sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<option value="${u.id}"${next&&u.id===next.id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-  <p class="w hint" style="margin:0">The timer keeps running when you close the app, also on your other devices. Stop it to log the session.</p>
+  <p class="w hint" style="margin:0">The timer keeps running when you close the app, also on your other devices. Stop it to log the session; cancel there and it keeps going.</p>
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Start</button></div>`,(e,cl,m)=>{if(!e.target.closest('[data-save]'))return;S.timer={start:Date.now(),u:m.querySelector('[name=u]').value};buzz();cl();commit()})}
-function stopTimer(){const T=S.timer;if(!T)return;const mins=Math.max(1,Math.round((Date.now()-T.start)/6e4));S.timer=null;commit(true);logSession(tkey(),{m:mins,u:T.u})}
+function stopTimer(){const T=S.timer;if(!T)return;const mins=Math.max(1,Math.round((Date.now()-T.start)/6e4));logSession(tkey(),{m:mins,u:T.u,timer:1})}
 
 /* ---------- clicks ---------- */
 function playClick(t,d){
