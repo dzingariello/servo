@@ -1134,7 +1134,7 @@ function guessShape(u){const n=((u.ds||'')+' '+(u.name||'')).toLowerCase(),f=(u.
   if(/scout|incursor|infiltrator|eliminator|reiver|neophyte|cultist|guardsm|kroot/.test(n))return'scout';
   return'inf'}
 const shapeOf=u=>SHAPES[u.shape]?u.shape:guessShape(u);
-const baseOf=u=>u.base||SHAPE_BASE[shapeOf(u)];
+const baseOf=u=>u.base||(typeof figBase==='function'&&figBase(u))||SHAPE_BASE[shapeOf(u)];
 const baseLabel=b=>(BASES.find(x=>x[0]===b)||[b,b+' mm'])[1];
 function baseW(b){if(b==='hull')return 0;const m=/^o(\d+)x(\d+)$/.exec(b);return Math.max(6,Math.round((m?+m[1]:+b||32)/3))}
 /* colours for one unit, from its stage and painting recipe */
@@ -1149,23 +1149,25 @@ function miniColors(u){const st=u.st;
   const steps=(typeof unitRecipes==='function'?unitRecipes(u):[]).flatMap(r=>r.steps||[]);
   const prime=pick(steps,['Armour',''],['Prime'])||steps.find(s=>s.tech==='Prime')?.hex;
   if(st==='Primed'){const p=prime&&lum(prime)>.6?'d8d3c4':'2c2d31';return{plain:p,base:p,rim:p}}
-  const main=pick(steps,['Armour'],['Contrast','Basecoat','Layer','Glaze','Wash'])||pick(steps,['Cloth','Skin','Leather'],['Contrast','Basecoat'])||FCOL[(u.fac||'').toLowerCase()]||hashCol(u.fac||'x');
+  const P=(typeof facPal==='function'&&facPal(u))||{};
+  const main=pick(steps,['Armour'],['Contrast','Basecoat','Layer','Glaze','Wash'])||pick(steps,['Cloth','Skin','Leather'],['Contrast','Basecoat'])||FCOL[(u.fac||'').toLowerCase()]||P.a||hashCol(u.fac||'x');
   const hi=pick(steps,['Armour'],['Edge highlight','Layer']);
   const sh2=pick(steps,['Armour'],['Wash']);
-  const sec=pick(steps,['Cloth','Leather','Hair'],['Contrast','Basecoat','Layer'])||pick(steps,['Bone'],['Contrast','Basecoat','Layer'])||'d9cfae';
-  const trim=pick(steps,['Trim','Metal','Gems'],['Basecoat','Layer','Contrast'])||'b48a3c';
-  const weap=pick(steps,['Weapons','Metal'],['Basecoat','Layer'])||'3d4047';
-  const lens=pick(steps,['Lenses','Gems'],['Basecoat','Layer','Contrast','Technical'])||'d23a2a';
-  const skin=pick(steps,['Skin','Bone','Cloth'],['Contrast','Basecoat','Layer'])||shade(main,.45).slice(1);
+  const sec=pick(steps,['Cloth','Leather','Hair'],['Contrast','Basecoat','Layer'])||pick(steps,['Bone'],['Contrast','Basecoat','Layer'])||P.c||'d9cfae';
+  const trim=pick(steps,['Trim','Metal','Gems'],['Basecoat','Layer','Contrast'])||P.t||'b48a3c';
+  const weap=pick(steps,['Weapons','Metal'],['Basecoat','Layer'])||P.w||'3d4047';
+  const lens=pick(steps,['Lenses','Gems'],['Basecoat','Layer','Contrast','Technical'])||P.l||'d23a2a';
+  const skin=pick(steps,['Skin','Bone','Cloth'],['Contrast','Basecoat','Layer'])||P.s||shade(main,.45).slice(1);
+  const hair=pick(steps,['Hair'],['Contrast','Basecoat','Layer'])||P.r||sec;
   const based=st==='Based';
-  return{a:main,h:hi&&hi.toLowerCase()!==main.toLowerCase()?hi:shade(main,.32).slice(1),d:sh2&&lum(sh2)<lum(main)?shade(sh2,-.1).slice(1):shade(main,-.3).slice(1),t:trim,w:weap,l:lens,c:sec,s:skin,
+  return{a:main,h:hi&&hi.toLowerCase()!==main.toLowerCase()?hi:shade(main,.32).slice(1),d:sh2&&lum(sh2)<lum(main)?shade(sh2,-.1).slice(1):shade(main,-.3).slice(1),t:trim,w:weap,l:lens,c:sec,s:skin,r:hair,
     base:based?(pick(steps,['Base'],['Technical','Basecoat','Drybrush','Layer'])||'8a6d4b'):'2c2d31',rim:based?(pick(steps,['Rim'],['Basecoat','Layer'])||'1e1e20'):'2c2d31',top:based?pick(steps,['Base'],['Drybrush','Layer']):null}}
 /* ---- high-definition upscaling: Scale2x on the region map, thin outlines, light from top-left ---- */
 function up2(T){const H=T.length,W=T[0].length,at=(x,y)=>(y<0||y>=H||x<0||x>=W)?'.':T[y][x],O=Array.from({length:H*2},()=>Array(W*2).fill('.'));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const E=at(x,y),B=at(x,y-1),D=at(x-1,y),F=at(x+1,y),Hh=at(x,y+1);let e0=E,e1=E,e2=E,e3=E;
     if(B!==Hh&&D!==F){e0=D===B?D:E;e1=B===F?F:E;e2=D===Hh?D:E;e3=Hh===F?F:E}
     O[2*y][2*x]=e0;O[2*y][2*x+1]=e1;O[2*y+1][2*x]=e2;O[2*y+1][2*x+1]=e3}return O}
-const SHADED=new Set(['a','c','s','t','w','b','m']);
+const SHADED=new Set(['a','c','s','t','w','b','m','r']);
 function refine(G){const H=G.length,W=G[0].length,at=(x,y)=>(y<0||y>=H||x<0||x>=W)?'.':G[y][x];
   const C=G.map(r=>r.map(k=>k==='.'?null:k==='h'?{r:'a',v:1}:k==='d'?{r:'a',v:-1}:k==='k'?{r:'w',v:-2}:{r:k,v:0}));
   const edge=k=>k==='.'||k==='o';
@@ -1174,7 +1176,8 @@ function refine(G){const H=G.length,W=G[0].length,at=(x,y)=>(y<0||y>=H||x<0||x>=
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(G[y][x]!=='o')continue;const n=[[x,y+1],[x+1,y],[x-1,y],[x,y-1]];
     if(n.some(([i,j])=>at(i,j)==='.'))continue;const f=n.map(([i,j])=>C[j]&&C[j][i]).find(z=>z&&z.r!=='o');if(f)C[y][x]={r:f.r,v:-1,line:1}}
   return C}
-const HD=new Map();
+const HD=new Map(),FHD=new Map();
+function figHD(fi,slot){const k=fi+'|'+slot;if(!FHD.has(k))FHD.set(k,refine(up2(FIG.rows(fi,slot))));return FHD.get(k)}
 function hdTemplate(shp,chaos){const k=shp+chaos;if(HD.has(k))return HD.get(k);
   let T=MINIS[shp].map(r=>r.replace(/n/g,chaos?'t':'.'));
   /* chaos helmets get horns */
@@ -1184,10 +1187,11 @@ function hdTemplate(shp,chaos){const k=shp+chaos;if(HD.has(k))return HD.get(k);
 function vc(hex,v){return'#'+(v>0?shade(hex,.3*v):v<0?shade(hex,.3*v):'#'+hx(hex)).slice(1)}
 /* one model as a pixel grid; returns {g,w,h} */
 const MCACHE=new Map();
-function miniGrid(u){const shp=shapeOf(u),b=baseOf(u),C=miniColors(u),chaos=CHAOS.test(u.fac||'');
+function miniGrid(u){const fg=typeof figOf==='function'?figOf(u):null,shp=fg?'f'+fg.fi+'.'+fg.slot:shapeOf(u),b=baseOf(u),C=miniColors(u),chaos=CHAOS.test(u.fac||''),fly=!!(fg&&fg.e.fly);
   const key=[shp,b,chaos,JSON.stringify(C)].join('|');if(MCACHE.has(key))return MCACHE.get(key);
-  const T=hdTemplate(shp,chaos),fw=T[0].length,fh=T.length,bw=b==='hull'?0:Math.max(12,Math.round(baseW(b)*2)),bh=bw?(bw>70?9:bw>40?8:7):0;
-  const W=Math.max(fw,bw)+2,H=fh+(bh?bh-3:1),g=Array.from({length:H},()=>Array(W).fill(null)),fx=Math.floor((W-fw)/2);
+  const T=fg?figHD(fg.fi,fg.slot):hdTemplate(shp,chaos),fw=T[0].length,fh=T.length,bw=b==='hull'?0:Math.max(12,Math.round(baseW(b)*2)),bh=bw?(bw>70?9:bw>40?8:7):0,rod=fly&&bw?14:0;
+  const W=Math.max(fw,bw)+2,H=fh+rod+(bh?bh-3:1),g=Array.from({length:H},()=>Array(W).fill(null)),fx=Math.floor((W-fw)/2);
+  if(rod){const rx=Math.floor(W/2)-1;for(let y=fh-4;y<H-bh+2;y++){g[y][rx]='#c8d3d8';g[y][rx+1]='#9fb0b8'}}
   const OUT=C.plain?vc(C.plain,-2.1):vc(C.a,-2.3);
   const col=(c)=>{if(c.r==='o')return OUT;
     if(C.plain){const d=c.r==='l'?-.9:c.r==='w'?-.5:c.r==='t'?.15:0;return vc(C.plain,c.v*.8+d)}
@@ -1204,6 +1208,504 @@ function miniGrid(u){const shp=shapeOf(u),b=baseOf(u),C=miniColors(u),chaos=CHAO
   const o={g,w:W,h:H};MCACHE.set(key,o);return o}
 function gridSVG(g,s,cls=''){const H=g.length,W=g[0].length;let r='';for(let y=0;y<H;y++){let x=0;while(x<W){const c=g[y][x];if(!c){x++;continue}let e=x;while(e<W&&g[y][e]===c)e++;r+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}}
   return `<svg class="${cls}" width="${W*s}" height="${H*s}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+/* ---------- army figures: 23 factions × 5 purpose-made figures ---------- */
+const FIG=(()=>{
+/* ---------- faction figures: a small pixel-figure generator ----------
+   Region letters: a armour · c second colour · t trim · w weapon/metal · l lens/glow · s skin · k dark · d shade · h light
+   Everything is drawn front-on at low resolution, outlined automatically, then upscaled (up2 + refine). */
+function cv(w,h){return{w,h,g:Array.from({length:h},()=>Array(w).fill('.'))}}
+function st(c,x,y,ch){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<c.w&&y<c.h)c.g[y][x]=ch}
+function rc(c,x,y,w,h,ch){x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)st(c,i,j,ch)}
+function sy(c,x,y,w,h,ch){rc(c,x,y,w,h,ch);rc(c,c.w-x-w,y,w,h,ch)}           /* mirrored pair */
+function sp(c,x,y,ch){st(c,x,y,ch);st(c,c.w-1-x,y,ch)}
+function row(c,y,x0,s){for(let i=0;i<s.length;i++)if(s[i]!=='.')st(c,x0+i,y,s[i]==='_'?'.':s[i])}
+function art(c,x0,y0,rows){rows.forEach((r,j)=>row(c,y0+j,x0,r))}
+function ell(c,cx,cy,rx,ry,ch){for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const dx=(x-cx)/(rx+.3),dy=(y-cy)/(ry+.3);if(dx*dx+dy*dy<=1)st(c,x,y,ch)}}
+function outline(c){const g=c.g,out=g.map(r=>r.slice());for(let y=0;y<c.h;y++)for(let x=0;x<c.w;x++){if(g[y][x]!=='.')continue;
+  if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const v=g[y+b]&&g[y+b][x+a];return v&&v!=='.'&&v!=='o'}))out[y][x]='o'}c.g=out;return c}
+function trim(c){let t=0,b=c.h-1,l=0,r=c.w-1;const empty=(y)=>c.g[y].every(v=>v==='.'),emptyC=(x)=>c.g.every(rw=>rw[x]==='.');
+  while(t<b&&empty(t))t++;while(b>t&&empty(b))b--;while(l<r&&emptyC(l))l++;while(r>l&&emptyC(r))r--;
+  return c.g.slice(t,b+1).map(rw=>rw.slice(l,r+1).join(''))}
+const fin=c=>trim(outline(c));
+
+/* ---- heads (3 wide, drawn at x..x+2, y..y+2 unless noted) ---- */
+const HEADS={
+  marine:(c,x,y)=>art(c,x,y,['aaa','lal','awa']),
+  beakie:(c,x,y)=>art(c,x,y,['aaa','lal','.w.']),
+  guard:(c,x,y)=>art(c,x-1,y,['_ccc_','ccccc','.sss.','.sss.']),
+  kasrkin:(c,x,y)=>art(c,x,y,['ccc','lll','ckc']),
+  skull:(c,x,y)=>art(c,x-1,y-1,['.aaa.','aaaaa','alkla','.kak.','..k..']),
+  wraith:(c,x,y)=>art(c,x,y-4,['.a.','aaa','aaa','aaa','ala','.a.']),
+  sicarian:(c,x,y)=>art(c,x-1,y-3,['__t__','_ttt_','.aaa.','.lll.','.aaa.']),
+  vindicare:(c,x,y)=>art(c,x,y,['kkk','lll','kkk']),
+  ork:(c,x,y)=>art(c,x-2,y+1,['..sss..','.slsls.','sssssss','stsssts','.sssss.']),
+  tau:(c,x,y)=>art(c,x,y-1,['.aa','aaa','alc','aa.']),
+  eldar:(c,x,y)=>art(c,x-1,y-3,['___cc','__cc_','.ccc.','.ccc.','.lcl.','..c..']),
+  hood:(c,x,y)=>art(c,x-1,y-1,['.ccc.','ccccc','cklkc','ckkkc']),
+  horned:(c,x,y)=>{art(c,x-2,y-2,['t___t','t___t']);art(c,x-1,y,['taaat','.lal.','.awa.'])},
+  bighorns:(c,x,y)=>{art(c,x-3,y-2,['tt___tt','.t___t.']);art(c,x-1,y,['taaat','.lal.','.www.'])},
+  crest:(c,x,y)=>art(c,x-1,y-5,['__t__','__t__','_ttt_','_ttt_','tt_tt','.aaa.','.lal.','.aaa.']),
+  plume:(c,x,y)=>art(c,x,y-3,['cc.','.cc','.cc','ttt','lll','tat']),
+  hornplume:(c,x,y)=>art(c,x-1,y-2,['t.c.t','.tct.','.aaa.','.lal.','.aaa.']),
+  bob:(c,x,y)=>art(c,x-1,y,['.rrr.','rsssr','rsssr','r___r']),
+  votann:(c,x,y)=>art(c,x-1,y,['.aaa.','allla','.rrr.','.rrr.','..r..']),
+  daemon:(c,x,y)=>art(c,x-2,y-2,['t___t','tt_tt','.sss.','.lsl.','.sts.']),
+  mask:(c,x,y)=>art(c,x-1,y-2,['a.a.a','aaaaa','.aaa.','.lkl.','.aka.']),
+  kabal:(c,x,y)=>art(c,x-1,y-1,['a_a_a','.aaa.','.lal.','..a..']),
+  bloat:(c,x,y)=>art(c,x-1,y-1,['__t__','.aaa.','.lal.','.kwk.']),
+  hybrid:(c,x,y)=>art(c,x-1,y-1,['.sss.','sssss','.lsl.','.sss.']),
+  inquisitor:(c,x,y)=>art(c,x-1,y-1,['.kkk.','kkkkk','.sss.','.sss.']),
+};
+/* ---- troopers: small (13x18) and elite (17x20) humanoids ---- */
+function trooper(o={}){const E=o.elite,W=E?17:13,H=(E?20:18)-(o.squat?3:0),c=cv(W,H),cx=(W-1)/2;
+  const hy=(E?(o.bulky?3:2):2)+(o.hunch?1:0);                            /* head top */
+  const ty=hy+3-(o.hunch?1:0),tw=E?(o.bulky?7:5):(o.slim?3:(o.squat?7:5)),th=E?7:5,tx=cx-(tw-1)/2;   /* torso */
+  const ly=ty+th+1,lh=H-ly-2,lw=E&&o.bulky?3:2,gap=o.slim?1:1;
+  /* behind the body: cape, wings, backpack, banner */
+  if(o.wings){art(c,cx-6,ty-3,['cc_________cc'.slice(0,13)]);for(let j=0;j<6;j++){rc(c,cx-6+Math.floor(j/2),ty-2+j,2,1,'c');rc(c,cx+5-Math.floor(j/2),ty-2+j,2,1,'c')}}
+  if(o.cape)rc(c,tx-1,ty,tw+2,th+lh,'c');
+  if(o.pack==='jump'){sy(c,tx-2,ty-1,2,3,'w');sy(c,tx-2,ty+2,2,1,'l')}
+  else if(o.pack==='banner'){rc(c,cx+3,hy-4,1,ty+3-hy+4,'w');rc(c,cx+4,hy-4,3,4,'c');st(c,cx+5,hy-3,'t')}
+  else if(o.pack)sy(c,tx-1,ty-1,1,3,'a');
+  if(o.tubes)sy(c,tx-1,ty-2,1,2,'k');
+  /* legs */
+  const lx1=cx-gap/2-lw-(.5),lx=Math.round(cx-lw-(gap-1)/2-0.5);
+  if(o.legs==='robe'){for(let j=0;j<lh;j++){const w=tw+Math.floor(j/2)*2;rc(c,cx-(w-1)/2,ly-1+j,w,1,'c')}rc(c,cx-2,ly-1,5,1,'t');sy(c,cx-2,ly+lh-1,2,1,'k')}
+  else if(o.legs==='hover'){for(let j=0;j<lh-1;j++){const w=Math.max(1,tw-j*2);rc(c,cx-(w-1)/2,ly-1+j,w,1,j<2?'a':'d')}st(c,cx,ly+lh-2,'l');st(c,cx,ly+lh-1,'l')}
+  else if(o.legs==='digi'){sy(c,cx-lw-1,ly-1,lw,2,'a');sy(c,cx-lw,ly+1,lw,2,'a');sy(c,cx-lw-1,ly+3,lw,lh-4,'a');sy(c,cx-lw-2,ly+lh-1,lw+1,1,'d')}
+  else{sy(c,cx-lw-(E&&o.bulky?0:0)-(o.slim?0:0),ly-1,lw,lh,'a');if(o.knee)sy(c,cx-lw,ly+1,lw,1,'t');sy(c,cx-lw-1,ly+lh-1,lw+1,1,'d')}
+  /* torso, belly, belt */
+  rc(c,tx,ty,tw,th,'a');if(o.chest)rc(c,cx-1,ty+1,3,1,o.chest);
+  if(o.ribs)for(let j=1;j<th;j+=2)rc(c,tx+1,ty+j,tw-2,1,'k');
+  if(o.fleur){st(c,cx,ty+1,'t');st(c,cx-1,ty+2,'t');st(c,cx+1,ty+2,'t');st(c,cx,ty+2,'t');st(c,cx,ty+3,'t')}
+  if(o.rosette){rc(c,cx-1,ty+1,3,3,'t');st(c,cx,ty+2,'l')}
+  if(o.tabard)rc(c,cx-1,ty+th-1,3,4,'c');
+  if(o.belly){rc(c,tx-1,ty+2,tw+2,th-1,'s');rc(c,tx,ty+th,tw,1,'s');st(c,cx,ty+3,'k')}
+  if(o.robeTop)rc(c,tx,ty+2,tw,th-2,'c');
+  if(!o.legs||o.legs==='legs')rc(c,tx,ty+th,tw,1,o.belt||'k');
+  /* shoulders */
+  const pads=o.pads??1;
+  if(pads===2){sy(c,tx-3,ty-(E?1:0),3,3,'a');if(o.padTrim)sy(c,tx-3,ty+2-(E?1:0),3,1,o.padTrim);if(o.spikes){sp(c,tx-3,ty-1-(E?1:0),'t');sp(c,tx-2,ty-2-(E?1:0),'t')}}
+  else if(pads===1)sy(c,tx-2,ty,2,2,'a');
+  else if(pads===3){sy(c,tx-4,ty-2,4,4,'a');if(o.padTrim)sy(c,tx-4,ty+1,4,1,o.padTrim)}
+  /* arms */
+  const ax=pads>=2?tx-2:tx-1,ay=ty+(pads>=2?(E?2:3):2);
+  if(o.arms!=='none'){rc(c,ax,ay,1,th-2,o.skinArms?'s':'a');rc(c,W-1-ax,ay,1,th-2,o.skinArms?'s':'a');if(o.extraArm)rc(c,tx-2,ty+th-1,2,1,'s')}
+  /* head */
+  (HEADS[o.head||'marine'])(c,Math.round(cx-1),hy);
+  /* weapon */
+  const wy=ty+(E?3:2);
+  switch(o.gun){
+    case'rifle':rc(c,ax-1,wy,W-2*ax+2,1,'w');rc(c,cx+1,wy-1,2,1,'w');break;
+    case'long':rc(c,ax-1,wy,W-2*ax+4,1,'w');rc(c,cx,wy-1,3,1,'w');break;
+    case'pistol':rc(c,W-1-ax,wy,2,1,'w');break;
+    case'heavy':rc(c,W-1-ax-1,wy-1,3,4,'w');rc(c,W-1-ax+2,wy,2,1,'k');break;
+    case'fists':sy(c,ax-1,ay+th-3,2,2,'w');break;
+    case'claws':sy(c,ax-1,ay+th-3,1,3,'w');sy(c,ax,ay+th-1,1,2,'w');break;
+  }
+  switch(o.melee){
+    case'sword':rc(c,W-ax,ty-2,1,th+1,'w');st(c,W-ax,ty+th-1,'t');break;
+    case'axe':rc(c,W-ax,ty-1,1,th+1,'k');rc(c,W-ax+1,ty-2,2,3,'w');break;
+    case'halberd':rc(c,W-ax,hy-3,1,H-hy+1,'k');rc(c,W-ax,hy-4,1,3,'w');rc(c,W-ax+1,hy-2,1,2,'w');break;
+    case'spear':rc(c,W-ax,hy-4,1,H-hy+1,'t');rc(c,W-ax-1,hy-3,3,2,'w');st(c,W-ax,hy-5,'w');break;
+    case'staff':rc(c,W-ax,hy-3,1,H-hy,'k');rc(c,W-ax-1,hy-4,3,2,'t');st(c,W-ax,hy-5,'l');break;
+    case'shield':rc(c,ax-3,ty+1,3,5,'t');rc(c,ax-2,ty+2,1,3,'c');break;
+    case'scythe':rc(c,W-ax,hy-3,1,H-hy+1,'k');rc(c,W-ax-3,hy-4,4,1,'w');st(c,W-ax-3,hy-3,'w');break;
+    case'blades':sy(c,ax-1,ay+th-3,1,4,'w');break;
+  }
+  return fin(c)}
+
+/* ---- walkers: dreadnoughts, suits, knights (big) ---- */
+function walker(o={}){const W=o.w||26,H=o.h||28,c=cv(W,H),cx=(W-1)/2;
+  const bw=o.bw||10,bh=o.bh||9,by=o.by||6,bx=Math.round(cx-(bw-1)/2);
+  /* legs */
+  const lw=o.lw||3,lh=H-by-bh-2;
+  if(o.legs==='spider'){for(const s of[-1,1]){for(let i=0;i<3;i++){const x0=Math.round(cx+s*(bw/2+i*2)),y0=by+bh-2+i;rc(c,Math.min(x0,x0+s*3),y0,3,1,'a');rc(c,x0+s*3,y0,1,H-y0-2,'a');st(c,x0+s*3,H-3,'d')}}}
+  else if(o.legs==='chicken'){sy(c,bx+1,by+bh,2,2,'a');sy(c,bx-1,by+bh+2,2,3,'a');sy(c,bx+1,by+bh+5,2,lh-6,'a');sy(c,bx,H-3,4,1,'d')}
+  else if(o.legs==='tracks'){rc(c,bx-2,by+bh,bw+4,lh,'k');for(let x=bx-1;x<bx+bw+2;x+=2)st(c,x,by+bh+1,'w')}
+  else if(o.legs==='hover'){for(let j=0;j<lh-2;j++){const w=Math.max(2,bw-2-j*2);rc(c,Math.round(cx-(w-1)/2),by+bh+j,w,1,'d')}rc(c,cx-1,H-4,3,2,'l')}
+  else{const lx=Math.round(cx-(o.stance||2)-lw);rc(c,lx,by+bh,lw,lh,'a');rc(c,W-lx-lw,by+bh,lw,lh,'a');if(o.knee){rc(c,lx,by+bh+2,lw,1,'t');rc(c,W-lx-lw,by+bh+2,lw,1,'t')}rc(c,lx-1,H-3,lw+2,1,'d');rc(c,W-lx-lw-1,H-3,lw+2,1,'d');rc(c,Math.round(cx-2),by+bh,5,2,'k')}
+  /* back: carapace, exhausts, jump pack, wings */
+  if(o.wings)for(let j=0;j<9;j++){rc(c,bx-3-j,by-4+j,2,1,'c');rc(c,bx+bw+1+j,by-4+j,2,1,'c');if(j>3){rc(c,bx-3-j,by-3+j,1,2,'c');rc(c,bx+bw+2+j,by-3+j,1,2,'c')}}
+  if(o.stacks)sy(c,bx+1,by-4,2,4,'k');
+  if(o.jets)sy(c,bx-2,by-2,2,4,'w');
+  /* body */
+  if(o.body==='barrel'){ell(c,cx,by+bh/2,bw/2,bh/2,'a');rc(c,bx,by+2,bw,1,'t');rc(c,bx,by+bh-3,bw,1,'t')}
+  else if(o.body==='carapace'){rc(c,bx,by,bw,bh,'a');for(let j=0;j<4;j++)rc(c,bx-1+Math.max(0,3-j),by-4+j,bw+2-2*Math.max(0,3-j),1,'c');rc(c,bx-1,by,bw+2,1,'t');rc(c,bx+1,by+bh-2,bw-2,1,'t');rc(c,bx+2,by+bh,bw-4,2,'a')}
+  else if(o.body==='slim'){rc(c,bx+2,by,bw-4,bh,'a');rc(c,bx+1,by+1,bw-2,3,'a')}
+  else if(o.body==='organic'){ell(c,cx,by+bh/2,bw/2,bh/2+1,'a');rc(c,bx+2,by+bh-2,bw-4,2,'s')}
+  else{rc(c,bx,by,bw,bh,'a');rc(c,bx+2,by+2,bw-4,bh-4,o.panel||'c');rc(c,bx,by+bh-1,bw,1,'t')}
+  if(o.sarc)rc(c,Math.round(cx-1.5),by+2,4,4,'t');
+  if(o.pilot){rc(c,bx+1,by+1,bw-2,bh-3,'k');rc(c,cx-1,by+1,3,2,'c');st(c,cx-1,by+2,'l');st(c,cx+1,by+2,'l');rc(c,cx-2,by+3,5,3,'c');rc(c,cx-1,by+6,3,1,'t')}
+  if(o.cage){rc(c,bx+1,by+1,bw-2,bh-2,'s');for(let x=bx+1;x<bx+bw-1;x+=2)rc(c,x,by,1,bh,'k');rc(c,cx-1,by+1,2,2,'s')}
+  if(o.fleur){st(c,cx,by+1,'t');rc(c,cx-1,by+2,3,1,'t');st(c,cx,by+3,'t')}
+  if(o.tabard)rc(c,cx-1,by+bh,3,5,'c');
+  /* head / cockpit */
+  if(o.cockpit==='dome'){ell(c,cx,by-1,3,2,'a');rc(c,cx-1,by-1,3,1,'l')}
+  else if(o.cockpit==='helm'){rc(c,cx-1,by-3,3,3,'a');st(c,cx-1,by-2,'l');st(c,cx+1,by-2,'l')}
+  else if(o.cockpit==='knight'){rc(c,Math.round(cx-1.5),by+2,4,3,'c');rc(c,Math.round(cx-1.5),by+3,4,1,'l');rc(c,Math.round(cx-.5),by+5,2,1,'w')}
+  else if(o.cockpit==='tau'){rc(c,cx-1,by-3,4,3,'a');st(c,cx+1,by-2,'l');st(c,cx+2,by-2,'l')}
+  else if(o.cockpit==='skull'){rc(c,cx-1,by-3,3,3,'a');st(c,cx-1,by-2,'l');st(c,cx+1,by-2,'l');st(c,cx,by-1,'k')}
+  else if(o.cockpit==='horns'){rc(c,cx-1,by-3,3,3,'a');st(c,cx-1,by-2,'l');st(c,cx+1,by-2,'l');sp(c,Math.round(cx-3),by-4,'t');sp(c,Math.round(cx-2),by-3,'t')}
+  else if(o.cockpit==='cab'){rc(c,bx-1,by-1,bw+2,bh-1,'a');rc(c,bx+1,by+1,bw-2,2,'l');rc(c,bx,by-2,bw,1,'t')}
+  else if(o.cockpit==='wraith'){rc(c,cx-1,by-6,3,6,'a');st(c,cx,by-7,'a');st(c,cx,by-3,'l')}
+  else if(o.cockpit==='votann'){rc(c,cx-1,by-3,3,3,'a');rc(c,cx-1,by-2,3,1,'l');rc(c,cx-1,by,3,2,'r')}
+  else if(o.cockpit==='crest'){rc(c,cx-1,by-4,3,4,'a');rc(c,cx,by-7,1,3,'t');st(c,cx,by-2,'l')}
+  /* shoulders + arms: big round shoulders at the body's top corners, arms hanging outside the body */
+  const sw=o.sw||4,sh=o.sh||4,al=o.armLen||8,lcx=bx-3,rcx=bx+bw+2;
+  const aL=o.armL||'gun',aR=o.armR||'fist',ay=by+Math.floor(sh/2);
+  const arm=(x,kind,dir)=>{if(kind==='none')return;
+    if(kind==='gun'){rc(c,x-1,ay,3,al-2,'a');rc(c,x-1,ay+al-2,3,3,'w');rc(c,x,ay+al+1,1,2,'k')}
+    else if(kind==='fist'){rc(c,x-1,ay,3,al-2,'a');rc(c,x-2,ay+al-2,5,4,'w');rc(c,x-2,ay+al-2,5,1,'t')}
+    else if(kind==='claw'){rc(c,x-1,ay,3,al-2,'a');rc(c,x-2,ay+al-2,5,2,'w');st(c,x-2,ay+al,'w');st(c,x+2,ay+al,'w');st(c,x,ay+al,'w');st(c,x-2,ay+al+1,'w');st(c,x+2,ay+al+1,'w')}
+    else if(kind==='blade'){rc(c,x-1,ay,3,al-3,'a');rc(c,x,ay+al-3,1,al-1,'w');rc(c,x-1,ay+al-3,3,1,'t')}
+    else if(kind==='cannon'){rc(c,x-2,ay,5,al+1,'a');rc(c,x-1,ay+al+1,3,4,'k');rc(c,x-2,ay+2,5,1,'t');rc(c,x-2,ay+al,5,1,'t')}
+    else if(kind==='chain'){rc(c,x-1,ay,3,al-3,'a');rc(c,x-1,ay+al-3,3,al,'w');for(let j=0;j<al;j+=2)st(c,x+dir*2,ay+al-3+j,'t')}
+    else if(kind==='sword'){rc(c,x-1,ay,3,al-2,'a');rc(c,x-2,ay+al-3,5,1,'t');rc(c,x,ay+al-2,1,1,'t');rc(c,x,by-8,1,ay+al-by+5,'w');st(c,x,by-9,'w')}
+    else if(kind==='scythe'){rc(c,x-1,ay,3,al-2,'a');rc(c,x,by-6,1,al+ay-by+8,'k');rc(c,x+dir,by-7,5,1,'w');rc(c,x+dir*4,by-6,1,2,'w')}};
+  arm(lcx,aL,-1);arm(rcx,aR,1);
+  if(!o.noShoulders){ell(c,lcx+.5,by,sw/2,sh/2,'a');ell(c,rcx-.5,by,sw/2,sh/2,'a')}
+  if(o.jetwings)for(const d of[-1,1])for(let j=0;j<4;j++)rc(c,d<0?bx-6-j*2:bx+bw+3+j*2,by-4+j,3,1,'c');
+  if(o.spikes){st(c,lcx-1,by-sh/2,'t');st(c,lcx,by-sh/2-1,'t');st(c,rcx+1,by-sh/2,'t');st(c,rcx,by-sh/2-1,'t')}
+  if(o.padTrim!==false&&!o.noShoulders){rc(c,lcx-Math.floor(sw/2),by+1+Math.floor(sh/2)-1,sw,1,'t');rc(c,rcx-Math.floor(sw/2),by+1+Math.floor(sh/2)-1,sw,1,'t')}
+  return fin(c)}
+
+/* ---- vehicles (side view) ---- */
+function vehicle(o={}){const W=o.w||34,H=o.h||17,c=cv(W,H);const gy=H-2;
+  const L=o.len||28,x0=Math.round((W-L)/2),hh=o.hh||6,hy=gy-(o.drive==='hover'?4:3)-hh;
+  /* drive */
+  if(o.drive==='tracks'){rc(c,x0,gy-3,L,4,'k');rc(c,x0+1,gy-2,L-2,2,'w');for(let x=x0+2;x<x0+L-2;x+=3)st(c,x,gy-2,'k');rc(c,x0+1,gy-4,L-2,1,'d')}
+  else if(o.drive==='wheels'){for(let i=0;i<(o.wheels||3);i++){const wx=x0+3+Math.round(i*(L-8)/((o.wheels||3)-1));ell(c,wx,gy-1.5,2,2,'k');st(c,wx,gy-2,'w')}}
+  else if(o.drive==='legs'){for(let i=0;i<4;i++){const lx=x0+3+Math.round(i*(L-6)/3);rc(c,lx,hy+hh,1,gy-hy-hh+1,'a');st(c,lx-1,gy,'d');st(c,lx+1,gy,'d')}}
+  else if(o.drive==='hover'){rc(c,x0+4,gy-3,L-8,1,'d');rc(c,x0+6,gy-2,3,1,'l');rc(c,x0+L-9,gy-2,3,1,'l')}
+  /* hull */
+  const shape=o.hull||'box';
+  if(shape==='box'){rc(c,x0,hy,L,hh,'a');rc(c,x0+2,hy-1,L-4,1,'a');rc(c,x0,hy+hh-2,L,1,'t');rc(c,x0+L-6,hy+1,3,2,'c')}
+  else if(shape==='wedge'){for(let j=0;j<hh;j++)rc(c,x0+Math.max(0,3-j),hy+j,L-Math.max(0,3-j)*2+ (j>hh-3?0:0),1,'a');rc(c,x0+L/2-3,hy+2,6,3,'t');rc(c,x0+2,hy+hh-2,L-4,1,'c')}
+  else if(shape==='sleek'){for(let j=0;j<hh;j++){const a=Math.max(0,Math.round((hh-j)*1.5)-1);rc(c,x0+a,hy+j,L-a-Math.max(0,3-j),1,'a')}rc(c,x0+L-8,hy+1,4,1,'l');rc(c,x0+3,hy+hh-2,L-6,1,'c')}
+  else if(shape==='pyramid'){for(let j=0;j<hh+4;j++){const w=Math.max(2,6+j*2);rc(c,Math.round(W/2-w/2),hy-4+j,w,1,'a')}rc(c,W/2-2,hy-5,4,1,'l');rc(c,W/2-3,hy+2,6,3,'l');rc(c,W/2-1,hy+3,2,1,'k')}
+  else if(shape==='boat'){rc(c,x0+2,hy+hh-3,L-4,3,'a');for(let i=0;i<6;i++)rc(c,x0+4+i*4,hy,1,hh-2,'w');rc(c,x0,hy+hh-3,3,1,'a');rc(c,x0+L-3,hy+hh-4,3,2,'a');rc(c,x0+3,hy+1,L-6,1,'l')}
+  else if(shape==='skiff'){rc(c,x0,hy+hh-2,L,2,'a');rc(c,x0+L-5,hy+hh-4,5,2,'a');rc(c,x0+L/2,hy-6,1,hh+4,'w');for(let j=0;j<6;j++)rc(c,x0+L/2+1,hy-5+j,Math.max(1,6-j),1,'c');sp(c,x0,hy+hh-3,'t')}
+  else if(shape==='ramshackle'){rc(c,x0,hy,L-3,hh,'a');rc(c,x0+3,hy-2,8,2,'a');for(let x=x0+1;x<x0+L-3;x+=4)rc(c,x,hy+1,2,2,'t');rc(c,x0+L-3,hy+2,3,hh-2,'w');st(c,x0+5,hy-3,'k')}
+  else if(shape==='organic'){ell(c,W/2,hy+hh/2,L/2-1,hh/2+1,'a');for(let i=0;i<5;i++)st(c,x0+5+i*4,hy-1,'t');rc(c,x0+6,hy+hh-1,L-12,1,'s')}
+  else if(shape==='crawler'){rc(c,x0,hy,L,hh,'a');for(let x=x0+2;x<x0+L-2;x+=5)rc(c,x,hy+1,2,2,'s');rc(c,x0+L-8,hy-5,4,5,'w');rc(c,x0+L-9,hy-6,6,1,'k')}
+  else if(shape==='fortress'){rc(c,x0,hy,L,hh,'a');rc(c,x0+3,hy-3,L-8,3,'a');rc(c,x0+5,hy-5,6,2,'c');rc(c,x0,hy+hh-2,L,1,'t');rc(c,x0+L-4,hy+1,4,2,'l')}
+  else if(shape==='truck'){rc(c,x0,hy+1,L,hh-1,'a');rc(c,x0+L-8,hy-2,6,3,'c');st(c,x0+L-7,hy-1,'l');rc(c,x0+1,hy-1,L-11,1,'t')}
+  else if(shape==='skullcart'){ell(c,W/2,hy+hh/2-1,7,hh/2+2,'t');rc(c,W/2-4,hy+1,3,2,'k');rc(c,W/2+1,hy+1,3,2,'k');rc(c,W/2-1,hy+4,2,1,'k');rc(c,W/2-3,hy+6,6,1,'k');for(let x=W/2-3;x<W/2+3;x+=2)st(c,x,hy+6,'t');rc(c,W/2+6,hy+2,6,3,'w');rc(c,W/2+12,hy+2,1,3,'k');ell(c,W/2-6,gy-2,3,3,'k');ell(c,W/2+5,gy-2,3,3,'k');st(c,W/2-6,gy-2,'w');st(c,W/2+5,gy-2,'w');sp(c,W/2-5,hy-3,'t')}
+  else if(shape==='chariot'){rc(c,x0+L/2-6,hy,12,hh,'a');rc(c,x0+L/2-6,hy-4,1,4,'t');rc(c,x0+2,hy+hh-2,L/2-8,2,'k');ell(c,x0+5,hy+1,4,3,'s');art(c,x0+1,hy-2,['t____','.t___'])}
+  /* turret / weapons / extras */
+  if(o.turret==='big'){rc(c,x0+L/2-5,hy-4,10,4,'a');rc(c,x0+L/2+5,hy-3,o.barrel||10,2,'w');rc(c,x0+L/2-3,hy-5,4,1,'t')}
+  else if(o.turret==='small'){rc(c,x0+L/2-3,hy-3,6,3,'a');rc(c,x0+L/2+3,hy-2,7,1,'w')}
+  else if(o.turret==='twin'){rc(c,x0+L/2-2,hy-3,5,3,'a');rc(c,x0+L/2+3,hy-3,6,1,'w');rc(c,x0+L/2+3,hy-1,6,1,'w')}
+  else if(o.turret==='lance'){rc(c,x0+L/2-6,hy-3,12,3,'a');rc(c,x0+L/2+6,hy-2,9,1,'l')}
+  else if(o.turret==='mortar'){rc(c,x0+L/2-2,hy-5,4,5,'w');rc(c,x0+L/2-3,hy-6,6,1,'k')}
+  if(o.sponson)rc(c,x0+L/2-3,hy+2,6,3,'w');
+  if(o.hatch){rc(c,x0+L/2-2,hy+1,4,hh-3,'d');st(c,x0+L/2+1,hy+2,'t')}
+  if(o.exhaust)rc(c,x0+2,hy-3,2,3,'k');
+  if(o.emblem){rc(c,x0+L/2-1,hy+1,2,hh-2,'t');rc(c,x0+L/2-3,hy+2,6,1,'t')}
+  if(o.checks)for(let x=x0+1;x<x0+L-4;x++)st(c,x,hy+hh-2,(Math.floor(x/2)%2)?'t':'k');
+  if(o.rolla){rc(c,x0+L-2,hy+hh-4,4,5,'w');for(let y=hy+hh-4;y<hy+hh+1;y+=2)st(c,x0+L+2,y,'t');rc(c,x0+L-5,hy,3,hh,'c')}
+  if(o.drill){rc(c,x0+L-1,hy+1,3,hh-2,'w');rc(c,x0+L+3,hy+2,2,hh-4,'w');st(c,x0+L+5,hy+hh/2,'w');for(let y=hy+1;y<hy+hh-1;y+=2)st(c,x0+L+1,y,'k')}
+  if(o.fin){for(let j=0;j<5;j++)rc(c,x0+1+j,hy-5+j,2,1,'c')}
+  if(o.spikes)for(let x=x0+2;x<x0+L-2;x+=4)st(c,x,hy-1,'t');
+  if(o.spire){rc(c,x0+4,hy-5,2,5,'t');st(c,x0+4,hy-6,'t');rc(c,x0+3,hy-4,4,1,'t')}
+  if(o.crest)for(let j=0;j<4;j++)rc(c,x0+L-6-j,hy-1-j,3,1,'c');
+  return fin(c)}
+
+/* ---- aircraft (side view) ---- */
+function aircraft(o={}){const W=o.w||36,H=o.h||16,c=cv(W,H),k=o.kind||'jet',m=Math.round(H/2);
+  if(k==='jet'){for(let x=2;x<W-3;x++){const t=x/W;const hh=t<.15?1:t>.85?2:3;rc(c,x,m-Math.floor(hh/2),1,hh,'a')}rc(c,W-4,m,4,1,'a');rc(c,W-9,m-2,5,1,'l');
+    for(let j=0;j<5;j++)rc(c,10+j*2,m+1+j,8-j,1,'c');for(let j=0;j<4;j++)rc(c,3+j,m-2-j,2,1,'c');rc(c,1,m-1,3,3,'w');if(o.guns)rc(c,W-1,m+1,3,1,'w')}
+  else if(k==='gunship'){rc(c,4,m-3,W-10,7,'a');rc(c,W-6,m-1,5,4,'a');rc(c,W-5,m-2,3,1,'l');rc(c,8,m+4,16,2,'c');rc(c,2,m-6,5,4,'c');rc(c,12,m-5,6,2,'t');rc(c,0,m-2,4,3,'w');rc(c,W-2,m+2,3,1,'w')}
+  else if(k==='valk'){rc(c,5,m-2,W-12,5,'a');rc(c,W-7,m-1,5,4,'a');rc(c,W-6,m-1,3,1,'l');rc(c,12,m+3,14,1,'c');rc(c,14,m+4,3,2,'w');rc(c,21,m+4,3,2,'w');rc(c,2,m-5,4,4,'c');rc(c,10,m-4,14,1,'t')}
+  else if(k==='crescent'){for(let j=0;j<7;j++){rc(c,4+j*2,m-3+j,W-12-j*3,1,j<2?'c':'a')}rc(c,W-8,m-1,5,2,'a');rc(c,W-6,m-1,2,1,'l');rc(c,6,m+3,8,1,'l');rc(c,1,m-5,4,3,'c')}
+  else if(k==='scythe'){for(let j=0;j<6;j++)rc(c,3+j*3,m-3+j,W-8-j*4,1,'a');rc(c,W-6,m-3,4,3,'a');rc(c,W-5,m-2,2,1,'l');rc(c,6,m+3,W-14,1,'l');rc(c,2,m-6,2,4,'a')}
+  else if(k==='drake'){const y=m+2;
+    for(let x=6;x<W-9;x++){const hh=x<10?1:3;rc(c,x,y-Math.floor(hh/2),1,hh,'a')}                       /* body */
+    for(let i=0;i<7;i++)st(c,i,y+Math.round(Math.sin(i/1.3)),'a');                                     /* tail */
+    for(let i=0;i<6;i++)rc(c,W-10+i,y-1-i,2,2,'a');rc(c,W-5,y-8,4,3,'a');st(c,W-3,y-7,'l');rc(c,W-2,y-6,2,1,'t');st(c,W-4,y-9,'t');st(c,W-6,y-9,'t'); /* neck + head */
+    for(let j=0;j<8;j++){rc(c,12+j,y-2-j,3,1,'c');rc(c,17+j,y-2-j,2,1,'c')}for(let j=0;j<8;j++)rc(c,13+j,y-1-j,j<2?6:3,1,'c'); /* wing */
+    for(let j=0;j<4;j++)st(c,12+j*3,y-2-j*2,'t');
+    rc(c,14,y+2,1,3,'w');rc(c,13,y+4,3,1,'w');rc(c,21,y+2,1,3,'w');rc(c,20,y+4,3,1,'w');rc(c,W-9,y+1,3,1,'w')}
+  else if(k==='manta'){ell(c,W/2,m,W/2-6,2,'a');for(let j=0;j<4;j++){rc(c,W/2-8+j*2,m-2-j,10-j*2,1,'c')}rc(c,W/2+7,m-1,2,1,'l');for(let x=0;x<8;x++)st(c,x+2,m+1+Math.round(Math.sin(x/1.5)),'a');art(c,W/2+9,m-3,['t.','.t'])}
+  else if(k==='harpy'){ell(c,W/2,m+1,6,3,'a');rc(c,W/2+5,m,4,2,'a');st(c,W/2+7,m,'l');for(let j=0;j<6;j++){rc(c,W/2-10+j,m-5+j,7,1,'c');rc(c,W/2+3-j,m-5+j,7,1,'c')}for(let x=0;x<8;x++)st(c,W/2-14+x,m+2+Math.round(Math.sin(x/2)),'s');sp(c,W/2-3,m+4,'t')}
+  else if(k==='dakka'){for(let x=3;x<W-5;x++)rc(c,x,m-1,1,3,'a');rc(c,W-6,m-2,4,5,'a');rc(c,W-2,m-1,2,3,'w');rc(c,W-11,m-3,4,2,'l');for(let j=0;j<4;j++)rc(c,10,m+2+j,12-j*2,1,'c');rc(c,2,m-4,3,4,'c');for(let x=6;x<W-8;x+=5)st(c,x,m,'t');rc(c,W-4,m+3,3,1,'w')}
+  else if(k==='archaeopter'){rc(c,6,m-1,W-14,4,'a');rc(c,W-8,m-2,4,5,'a');rc(c,W-7,m-1,2,1,'l');rc(c,10,m-4,2,3,'w');rc(c,W-14,m-4,2,3,'w');rc(c,6,m-5,10,1,'k');rc(c,W-18,m-5,10,1,'k');rc(c,2,m-3,4,3,'c');rc(c,10,m+3,14,1,'c')}
+  else if(k==='bike'){const wh=o.wheels;const y0=m+1;
+    /* hull */rc(c,8,y0-1,W-16,3,'a');rc(c,W-10,y0-2,5,3,'a');rc(c,W-6,y0-1,3,1,'l');rc(c,9,y0-2,8,1,'c');
+    /* rider */rc(c,14,y0-7,4,5,'a');rc(c,15,y0-10,3,3,o.riderHead||'a');st(c,17,y0-9,'l');rc(c,17,y0-5,6,1,'a');rc(c,22,y0-5,1,2,'w');rc(c,13,y0-3,3,2,'a');
+    if(wh){ell(c,9,y0+3,2.5,2.5,'k');ell(c,W-9,y0+3,2.5,2.5,'k');st(c,9,y0+3,'w');st(c,W-9,y0+3,'w');rc(c,W-12,y0+1,3,1,'w')}
+    else{rc(c,10,y0+2,W-20,1,'d');rc(c,6,y0,3,1,'l');rc(c,W-12,y0+3,3,1,'l');rc(c,12,y0+3,3,1,'l')}
+    rc(c,W-4,y0,4,1,'w')}
+  return fin(c)}
+
+/* ---- creatures (reuse the hand-drawn ones) ---- */
+const hand=k=>MINIS[k].slice();
+
+/* ---- daemon engines / beasts on four legs (side view) ---- */
+function quad(o={}){const W=o.w||30,H=o.h||22,c=cv(W,H),gy=H-2,by=o.by||7,bh=o.bh||7,bx=5,bw=W-14;
+  for(const [x,back] of [[bx+1,1],[bx+5,0],[bx+bw-6,1],[bx+bw-2,0]]){rc(c,x,by+bh-1,2,gy-by-bh+1,back?'d':'a');rc(c,x-1,gy,4,1,back?'d':'w');if(o.claws)st(c,x+2,gy,'w')}
+  const B=o.bodyCh||'a';if(o.organic)ell(c,bx+bw/2,by+bh/2,bw/2,bh/2,B);else{rc(c,bx,by,bw,bh,B);rc(c,bx+2,by+1,bw-4,2,'w');rc(c,bx,by+bh-1,bw,1,'k')}
+  if(o.stacks){rc(c,bx+3,by-4,2,4,'k');rc(c,bx+7,by-3,2,3,'k')}
+  if(o.spikes)for(let x=bx+2;x<bx+bw-1;x+=3)st(c,x,by-1,'t');
+  /* head */
+  const hx=bx+bw-1;rc(c,hx,by+1,6,4,'a');rc(c,hx+6,by+2,3,3,'a');st(c,hx+4,by+2,'l');rc(c,hx+6,by+5,3,1,'w');rc(c,hx+7,by+4,2,1,'s');
+  if(o.horns){st(c,hx+2,by,'t');st(c,hx+1,by-1,'t');st(c,hx+4,by,'t');st(c,hx+4,by-1,'t')}
+  if(o.arms){rc(c,hx+1,by+5,2,4,'a');rc(c,hx+3,by+8,4,1,'w');st(c,hx+6,by+7,'w');st(c,hx+6,by+9,'w')}
+  if(o.tail)for(let i=0;i<6;i++)st(c,bx-1-i,by+2+Math.round(Math.sin(i/1.5)*1.5),'a');
+  if(o.rider){const rx=Math.round(bx+bw/2-2);rc(c,rx,by-7,5,7,'a');rc(c,rx+1,by-10,3,3,'a');st(c,rx+1,by-9,'l');st(c,rx+3,by-9,'l');st(c,rx,by-11,'t');st(c,rx-1,by-12,'t');st(c,rx+4,by-11,'t');st(c,rx+5,by-12,'t');rc(c,rx+5,by-6,1,4,'a');rc(c,rx+6,by-14,1,10,'w');rc(c,rx+5,by-4,3,1,'k')}
+  return fin(c)}
+
+/* ===== v2 generators, after the blind review ===== */
+/* Knights: big curved carapace, small sunken head, giant weapon arms, forward stance */
+function knight(o={}){const s=o.s||1,W=Math.round(34*s),H=Math.round(36*s),c=cv(W,H),cx=Math.floor(W/2);const R=v=>Math.round(v*s);
+  const cy=R(4),cw=R(22),ch=R(7);                      /* carapace */
+  /* legs */const ly=cy+ch+R(6),lh=H-ly-2;
+  for(const d of[-1,1]){const x=cx+d*R(5)-(d<0?R(3):0);rc(c,x,ly,R(4),R(5),'a');rc(c,x+d*1,ly+R(5),R(4),R(2),'t');rc(c,x+d*1,ly+R(7),R(4),lh-R(7),'a');rc(c,x+d*1-1,H-3,R(6),1,'d')}
+  rc(c,cx-R(3),ly-R(2),R(6),R(3),'k');
+  /* torso */rc(c,cx-R(6),cy+ch-R(1),R(12),R(7),'a');rc(c,cx-R(5),cy+ch+R(4),R(10),1,'t');
+  /* shoulders (pauldrons with heraldry) */
+  for(const d of[-1,1]){const x=d<0?cx-R(13):cx+R(8);ell(c,x+R(2.5),cy+ch,R(3),R(3),'c');rc(c,x,cy+ch+R(2),R(6),1,'t')}
+  /* arms */
+  const arm=(d,kind)=>{const x=d<0?cx-R(13):cx+R(9),y=cy+ch+R(3),w=R(5);
+    if(kind==='cannon'){rc(c,x,y,w,R(10),'a');rc(c,x+1,y+R(10),w-2,R(6),'w');rc(c,x+R(1.5),y+R(16),R(2),R(2),'k');rc(c,x,y+R(4),w,1,'t')}
+    else if(kind==='gatling'){rc(c,x,y,w,R(8),'a');for(let i=0;i<3;i++)rc(c,x+i*R(1.7),y+R(8),1,R(9),'w');rc(c,x,y+R(16),w,1,'k')}
+    else if(kind==='chain'){rc(c,x,y,w,R(5),'a');rc(c,x+1,y+R(5),R(3),R(15),'w');for(let j=R(5);j<R(20);j+=2)st(c,x+(d<0?0:R(4)),y+j,'t');rc(c,x-1,y+R(5),w+2,1,'t')}
+    else if(kind==='fist'){rc(c,x,y,w,R(8),'a');rc(c,x-1,y+R(8),w+2,R(5),'w');rc(c,x-1,y+R(8),w+2,1,'t')}
+    else if(kind==='lance'){rc(c,x,y,w,R(6),'a');rc(c,x+R(2),y-R(8),1,R(28),'w');rc(c,x+1,y+R(2),R(3),R(2),'t')}
+    else if(kind==='claw'){rc(c,x,y,w,R(8),'a');rc(c,x-1,y+R(8),w+2,R(3),'w');for(const i of[0,2,4])rc(c,x-1+R(i*1.2),y+R(11),1,R(4),'w')}};
+  arm(-1,o.armL||'cannon');arm(1,o.armR||'chain');
+  /* carapace dome */
+  for(let j=0;j<ch;j++){const w=cw-Math.max(0,(3-j))*R(3);rc(c,cx-Math.floor(w/2),cy+j,w,1,j===ch-1?'t':'c')}
+  rc(c,cx-1,cy,R(2),ch-1,'t');                          /* heraldic stripe */
+  if(o.stacks)for(const d of[-1,1])rc(c,cx+d*R(6)-(d<0?R(2):0),cy-R(4),R(2),R(4),'k');
+  if(o.extra==='shoulderguns')for(const d of[-1,1])rc(c,cx+d*R(8)-(d<0?R(4):0),cy-R(2),R(4),R(2),'w');
+  if(o.spikes)for(let x=cx-R(10);x<=cx+R(10);x+=R(3)){st(c,x,cy-1,'t');st(c,x,cy-2,'t')}
+  /* sunken head under the carapace front */
+  const hy=cy+ch-R(2);rc(c,cx-R(2),hy,R(4),R(4),'a');rc(c,cx-R(2),hy+R(1),R(4),1,'l');rc(c,cx-1,hy+R(3),R(2),1,'w');
+  if(o.horns){st(c,cx-R(3),hy-1,'t');st(c,cx-R(4),hy-2,'t');st(c,cx+R(2),hy-1,'t');st(c,cx+R(3),hy-2,'t')}
+  if(o.cyclops){rc(c,cx-R(2),hy+R(1),R(4),1,'a');rc(c,cx-1,hy+R(1),R(2),1,'l')}
+  return fin(c)}
+
+/* spider walkers: Onager, Doomstalker, Defiler */
+function spider(o={}){const W=o.w||30,H=o.h||26,c=cv(W,H),cx=Math.floor(W/2),gy=H-2,by=o.by||8;
+  const legs=o.legs||4;for(let i=0;i<legs;i++){const side=i%2?1:-1,k=Math.floor(i/2),kx=cx+side*(6+k*4),fx=cx+side*(10+k*4);
+    rc(c,Math.min(cx+side*3,kx),by-2-k,Math.abs(kx-cx-side*3)+1,1,k?'d':'a');rc(c,kx,by-2-k,1,2,k?'d':'a');
+    for(let y=by-k;y<gy;y++){const t=(y-by+k)/(gy-by+k);st(c,Math.round(kx+(fx-kx)*t),y,k?'d':'a')}st(c,fx,gy,'w');st(c,fx+side,gy,'w')}
+  if(o.body==='dome'){ell(c,cx,by,6,3,'a');rc(c,cx-5,by+1,11,1,'t')}
+  else if(o.body==='disc'){ell(c,cx,by,7,2,'a');rc(c,cx-2,by-3,5,2,'a');rc(c,cx-1,by-2,3,1,'l');rc(c,cx-6,by+1,13,1,'l')}
+  else{rc(c,cx-7,by-3,14,7,'a');rc(c,cx-6,by-2,12,2,'c');rc(c,cx-7,by+3,14,1,'t')}
+  if(o.gun==='long'){rc(c,cx-2,by-6,5,3,'a');rc(c,cx+3,by-5,12,2,'w');rc(c,cx-4,by-5,2,1,'w')}
+  if(o.gun==='cannon'){rc(c,cx-3,by-7,6,4,'a');rc(c,cx+3,by-6,9,3,'w');rc(c,cx+12,by-6,1,3,'k')}
+  if(o.claws)for(const d of[-1,1]){rc(c,cx+d*8-(d<0?2:0),by-1,3,2,'a');rc(c,cx+d*11-(d<0?2:0),by-3,3,3,'w');st(c,cx+d*12,by-4,'w')}
+  if(o.head==='daemon'){rc(c,cx-2,by+2,5,3,'a');st(c,cx-1,by+3,'l');st(c,cx+1,by+3,'l');rc(c,cx-1,by+5,3,1,'t');st(c,cx-3,by+1,'t');st(c,cx+3,by+1,'t')}
+  if(o.spikes)for(let x=cx-6;x<=cx+6;x+=3)st(c,x,by-4,'t');
+  if(o.stacks){rc(c,cx-6,by-7,2,4,'k');rc(c,cx-3,by-8,2,5,'k')}
+  return fin(c)}
+
+/* floating things: Bloat-drone, Tyrannocyte */
+function floater(o={}){const W=o.w||22,H=o.h||26,c=cv(W,H),cx=Math.floor(W/2);
+  if(o.kind==='drone'){ell(c,cx,11,7,6,'a');rc(c,cx-1,2,3,3,'w');rc(c,cx-8,1,17,1,'k');rc(c,cx-6,0,13,1,'w');
+    for(const x of[cx-4,cx,cx+4]){for(let y=17;y<23;y++)st(c,x+((y%2)?1:0),y,'s')}rc(c,cx-2,10,5,2,'k');st(c,cx-3,7,'l');st(c,cx+3,7,'l');rc(c,cx-7,12,2,3,'s');rc(c,cx+6,9,2,2,'s');st(c,cx,5,'t')}
+  else{for(let y=2;y<17;y++){const t=(y-2)/15,w=Math.round(Math.sin(Math.min(1,t*1.15)*Math.PI*.95)*8);rc(c,cx-w,y,w*2+1,1,'a')}
+    for(let y=4;y<15;y+=3)rc(c,cx-5,y,11,1,'d');st(c,cx,1,'t');st(c,cx,0,'t');
+    for(const x of[cx-5,cx-2,cx+2,cx+5]){for(let y=17;y<H-1;y++)st(c,x+Math.round(Math.sin(y/1.7)),y,'s')}rc(c,cx-2,12,5,2,'l')}
+  return fin(c)}
+
+/* aircraft seen from above: wings read far better than in profile */
+function plane(o={}){const W=o.w||34,H=o.h||26,c=cv(W,H),m=Math.floor(H/2),k=o.kind||'jet';
+  const fus=(x0,x1,w)=>{for(let x=x0;x<=x1;x++){const t=(x-x0)/(x1-x0),ww=t>.85?Math.max(0,Math.round(w*(1-t)/.15)):w;rc(c,x,m-ww,1,ww*2+1,'a')}};
+  const wing=(x,span,chord,sweep,ch='c')=>{for(let j=1;j<=span;j++){const xx=Math.round(x-j*sweep);rc(c,xx,m-j-1,chord,1,ch);rc(c,xx,m+j+1,chord,1,ch)}};
+  if(k==='jet'){fus(2,W-2,2);wing(18,9,5,1.1);wing(6,4,3,.6);rc(c,W-9,m,4,1,'l');rc(c,1,m-1,2,3,'w')}
+  else if(k==='gunship'){fus(3,W-3,3);wing(14,9,6,-.5);wing(6,5,3,.3);rc(c,2,m-5,4,2,'c');rc(c,2,m+4,4,2,'c');rc(c,W-8,m-1,3,3,'l');rc(c,W-12,m-4,3,1,'w');rc(c,W-12,m+4,3,1,'w')}
+  else if(k==='valk'){fus(3,W-3,2);wing(17,9,5,0);for(const d of[-1,1]){rc(c,14,m+d*7-1,8,3,'w');rc(c,15,m+d*10-1,6,2,'w')}wing(5,4,3,0);rc(c,W-7,m-1,3,3,'l');rc(c,2,m-1,8,3,'a')}
+  else if(k==='crescent'){fus(6,W-3,2);for(let j=1;j<=11;j++){const xx=Math.round(18-j*1.1+Math.pow(j/11,2)*8);rc(c,xx,m-j-1,4,1,'c');rc(c,xx,m+j+1,4,1,'c')}rc(c,W-8,m,3,1,'l');rc(c,4,m-1,4,3,'a')}
+  else if(k==='scythe'){fus(4,W-6,1);for(let j=1;j<=11;j++){const xx=Math.round(W-12-j*.3-Math.pow(j/11,2)*14);rc(c,xx,m-j-1,4,1,'a');rc(c,xx,m+j+1,4,1,'a')}rc(c,W-10,m-1,4,3,'l');rc(c,2,m,3,1,'a')}
+  else if(k==='dakka'){fus(3,W-3,2);wing(16,9,6,.4);wing(5,4,3,.3);for(let x=4;x<W-6;x+=3)st(c,x,m,'t');rc(c,W-3,m-3,3,1,'w');rc(c,W-3,m+3,3,1,'w');rc(c,W-10,m-1,3,3,'l');rc(c,12,m-7,4,1,'t');rc(c,12,m+7,4,1,'t')}
+  else if(k==='archaeopter'){fus(3,W-3,2);wing(17,10,6,.2);for(const d of[-1,1])ell(c,15,m+d*7,2,2,'w');wing(5,5,3,.3);rc(c,W-7,m-1,3,3,'l')}
+  else if(k==='drake'){fus(10,W-4,2);for(let i=0;i<9;i++)st(c,9-i,m+Math.round(Math.sin(i/1.4)),'a');rc(c,W-5,m-2,4,5,'a');st(c,W-2,m-1,'l');st(c,W-2,m+1,'l');
+    for(let j=1;j<=11;j++){const lead=Math.round(22-j*.7),tr=Math.round(10+Math.abs(Math.sin(j/1.9))*4+j*.3);rc(c,tr,m-j-1,lead-tr,1,'c');rc(c,tr,m+j+1,lead-tr,1,'c')}
+    for(const j of[3,7,11]){for(let i=1;i<=j;i++){st(c,Math.round(21-i*.7),m-i-1,'t');st(c,Math.round(21-i*.7),m+i+1,'t')}}}
+  else if(k==='manta'){ell(c,W/2,m,7,3,'a');for(let j=1;j<=10;j++){const xx=Math.round(W/2+3-j*.9);rc(c,xx-6+Math.round(j/3),m-j-1,7-Math.round(j/2),1,'c');rc(c,xx-6+Math.round(j/3),m+j+1,7-Math.round(j/2),1,'c')}for(let i=0;i<10;i++)st(c,W/2-8-i,m+Math.round(Math.sin(i/1.5)),'a');st(c,W/2+5,m-1,'l');st(c,W/2+5,m+1,'l');rc(c,W/2+7,m,3,1,'t')}
+  else if(k==='harpy'){ell(c,W/2,m,6,2,'a');rc(c,W/2+5,m-1,4,3,'a');st(c,W/2+8,m,'l');for(let j=1;j<=11;j++){const xx=Math.round(W/2-1-j*.5);rc(c,xx,m-j-1,4,1,'c');rc(c,xx,m+j+1,4,1,'c')}for(let i=0;i<9;i++)st(c,W/2-6-i,m+Math.round(Math.sin(i/1.3)),'s');for(const j of[5,9])rc(c,W/2-3,m-j,1,j-2,'s')}
+  return fin(c)}
+
+/* 23 factions × 5 figures. pal: a armour, c second, t trim, w metal, l lens/glow, s skin, r hair/beard */
+const FACTIONS=[
+{n:'Space Marines',g:'Imperium',pal:{a:'2348a0',c:'d9cfae',t:'c9a24a',w:'3d4047',l:'d23a2a',s:'d9a77f',r:'d9cfae'},f:[
+ ['Intercessor',()=>trooper({head:'marine',pads:2,padTrim:'t',gun:'rifle',pack:true,chest:'t'})],
+ ['Terminator',()=>trooper({elite:1,bulky:1,head:'marine',pads:3,padTrim:'t',gun:'heavy',melee:'sword',chest:'t'})],
+ ['Redemptor',()=>walker({sarc:1,cockpit:'helm',armL:'gun',armR:'fist',stacks:1,bw:12})],
+ ['Rhino',()=>vehicle({drive:'tracks',hull:'box',hatch:1,exhaust:1,turret:'small'})],
+ ['Stormhawk',()=>plane({kind:'gunship'})]]},
+{n:'Grey Knights',g:'Imperium',pal:{a:'9aa3ad',c:'7a1f1f',t:'c9a24a',w:'4b5058',l:'6fb7ff',s:'d9a77f',r:'d9cfae'},f:[
+ ['Strike Marine',()=>trooper({head:'beakie',pads:2,padTrim:'t',melee:'halberd',pack:true,tabard:1})],
+ ['Paladin',()=>trooper({elite:1,bulky:1,head:'marine',pads:3,padTrim:'t',melee:'halberd',gun:'pistol',tabard:1})],
+ ['Dreadknight',()=>walker({body:'box',pilot:1,cockpit:'helm',armL:'fist',armR:'sword',jets:1,stance:3})],
+ ['Land Raider',()=>vehicle({drive:'tracks',hull:'wedge',sponson:1,emblem:1,hh:7})],
+ ['Stormraven',()=>plane({kind:'gunship'})]]},
+{n:'Adeptus Custodes',g:'Imperium',pal:{a:'c9a24a',c:'9b1c1c',t:'f3e3a1',w:'5b4a2a',l:'3a6fb0',s:'d9a77f',r:'9b1c1c'},f:[
+ ['Custodian Guard',()=>trooper({head:'plume',pads:2,padTrim:'t',melee:'spear',chest:'c'})],
+ ['Allarus',()=>trooper({elite:1,bulky:1,head:'plume',pads:3,padTrim:'t',melee:'spear',chest:'c'})],
+ ['Contemptor',()=>walker({body:'barrel',cockpit:'helm',armL:'blade',armR:'fist',knee:1})],
+ ['Caladius',()=>vehicle({drive:'hover',hull:'sleek',turret:'twin'})],
+ ['Vertus jetbike',()=>aircraft({kind:'bike'})]]},
+{n:'Adepta Sororitas',g:'Imperium',pal:{a:'2b2b30',c:'9b1c1c',t:'c9a24a',w:'3d4047',l:'e8e2d0',s:'e6c3a1',r:'f0ece2'},f:[
+ ['Battle Sister',()=>trooper({head:'bob',pads:2,gun:'rifle',legs:'robe',fleur:1,pack:true})],
+ ['Seraphim',()=>trooper({head:'bob',pads:1,gun:'pistol',melee:'blades',pack:'jump',legs:'robe',slim:1,fleur:1})],
+ ['Penitent Engine',()=>walker({body:'box',cage:1,cockpit:'none',armL:'chain',armR:'chain',legs:'legs',stance:2,bw:10,noShoulders:1})],
+ ['Immolator',()=>vehicle({drive:'tracks',hull:'box',spire:1,turret:'twin',emblem:1})],
+ ['Paragon Warsuit',()=>walker({w:22,h:24,bw:8,bh:7,by:6,cockpit:'helm',armL:'gun',armR:'blade',sw:3,sh:3,armLen:5,fleur:1,tabard:1})]]},
+{n:'Adeptus Mechanicus',g:'Imperium',pal:{a:'9b1c1c',c:'b33a2a',t:'c9a24a',w:'5a5f66',l:'4cc38a',s:'b8bcc2',r:'b8bcc2'},f:[
+ ['Skitarius',()=>trooper({head:'hood',pads:0,gun:'long',legs:'robe',slim:1,tubes:1})],
+ ['Sicarian',()=>trooper({elite:1,head:'sicarian',pads:1,melee:'blades',legs:'digi',slim:1})],
+ ['Onager',()=>spider({body:'dome',gun:'long',legs:4})],
+ ['Skorpius',()=>vehicle({drive:'hover',hull:'box',turret:'twin',spikes:1})],
+ ['Archaeopter',()=>plane({kind:'archaeopter'})]]},
+{n:'Astra Militarum',g:'Imperium',pal:{a:'5e6b3a',c:'6b5a3a',t:'b8a46a',w:'3d4047',l:'9fd0ff',s:'d9a77f',r:'5a3a2a'},f:[
+ ['Guardsman',()=>trooper({head:'guard',pads:0,gun:'long',slim:1,belt:'c'})],
+ ['Ogryn',()=>trooper({elite:1,bulky:1,head:'guard',pads:1,gun:'heavy',melee:'shield',skinArms:1})],
+ ['Sentinel',()=>walker({body:'box',cockpit:'cab',legs:'chicken',armL:'gun',armR:'none',bw:10,bh:7,by:6,noShoulders:1,armLen:6})],
+ ['Leman Russ',()=>vehicle({drive:'tracks',hull:'box',turret:'big',sponson:1,barrel:12})],
+ ['Valkyrie',()=>plane({kind:'valk'})]]},
+{n:'Imperial Knights',g:'Imperium',pal:{a:'274b8a',c:'e8e2d0',t:'c9a24a',w:'3d4047',l:'6fb7ff',s:'d9a77f',r:'d9cfae'},f:[
+ ['Armiger',()=>knight({s:.62,armL:'gatling',armR:'chain'})],
+ ['Questoris',()=>knight({s:.82,armL:'cannon',armR:'chain',stacks:1})],
+ ['Dominus',()=>knight({s:1,armL:'cannon',armR:'gatling',stacks:1,extra:'shoulderguns'})],
+ ['Cerastus',()=>knight({s:.82,armL:'fist',armR:'lance'})],
+ ['Acastus',()=>knight({s:1.08,armL:'cannon',armR:'cannon',stacks:1,extra:'shoulderguns'})]]},
+{n:'Imperial Agents',g:'Imperium',pal:{a:'2b2b30',c:'7a1f1f',t:'c9a24a',w:'9aa3ad',l:'d23a2a',s:'d9a77f',r:'d9cfae'},f:[
+ ['Vindicare',()=>trooper({head:'vindicare',pads:0,gun:'long',slim:1,cape:1})],
+ ['Inquisitor',()=>trooper({elite:1,head:'inquisitor',pads:1,cape:1,gun:'pistol',melee:'staff',rosette:1})],
+ ['Deathwatch',()=>trooper({elite:1,head:'marine',pads:2,padTrim:'w',gun:'rifle',pack:true,chest:'w'})],
+ ['Inquisition Rhino',()=>vehicle({drive:'tracks',hull:'box',turret:'small',emblem:1,exhaust:1})],
+ ['Aquila Lander',()=>plane({kind:'valk'})]]},
+{n:'Chaos Space Marines',g:'Chaos',pal:{a:'2b2b30',c:'9b1c1c',t:'b88a2e',w:'4b4f57',l:'e0413a',s:'d9a77f',r:'2b2b30'},f:[
+ ['Legionary',()=>trooper({head:'horned',pads:2,padTrim:'t',spikes:1,gun:'rifle',pack:true})],
+ ['Chaos Terminator',()=>trooper({elite:1,bulky:1,head:'bighorns',pads:3,padTrim:'t',gun:'heavy',melee:'axe'})],
+ ['Defiler',()=>spider({gun:'cannon',claws:1,head:'daemon',spikes:1,stacks:1,legs:6})],
+ ['Chaos Predator',()=>vehicle({drive:'tracks',hull:'box',turret:'big',spikes:1})],
+ ['Heldrake',()=>plane({kind:'drake'})]]},
+{n:'Death Guard',g:'Chaos',pal:{a:'8a9a5b',c:'d7cfa6',t:'b8873a',w:'5a5f45',l:'d8e04a',s:'b9b07a',r:'5a5f45'},f:[
+ ['Plague Marine',()=>trooper({head:'bloat',pads:2,gun:'rifle',belly:1,tubes:1})],
+ ['Blightlord',()=>trooper({elite:1,bulky:1,head:'bloat',pads:3,padTrim:'t',melee:'scythe',belly:1,tubes:1})],
+ ['Daemon Prince',()=>walker({body:'organic',cockpit:'horns',armL:'claw',armR:'scythe',wings:1,legs:'legs'})],
+ ['Plagueburst Crawler',()=>vehicle({drive:'tracks',hull:'crawler'})],
+ ['Bloat-drone',()=>floater({kind:'drone'})]]},
+{n:'Thousand Sons',g:'Chaos',pal:{a:'1782a6',c:'d9b44a',t:'e8c45a',w:'4b5058',l:'7ff0ff',s:'d9a77f',r:'1782a6'},f:[
+ ['Rubric Marine',()=>trooper({head:'crest',pads:2,padTrim:'t',gun:'rifle',chest:'t'})],
+ ['Scarab Occult',()=>trooper({elite:1,bulky:1,head:'crest',pads:3,padTrim:'t',melee:'staff',chest:'t'})],
+ ['Daemon Prince',()=>walker({body:'organic',cockpit:'crest',armL:'claw',armR:'blade',wings:1,legs:'legs'})],
+ ['Sorcerer Rhino',()=>vehicle({drive:'tracks',hull:'box',turret:'small',crest:1})],
+ ['Heldrake',()=>plane({kind:'drake'})]]},
+{n:'World Eaters',g:'Chaos',pal:{a:'9b1c1c',c:'c9a24a',t:'b88a2e',w:'4b4f57',l:'ffd04a',s:'d9a77f',r:'2b2b30'},f:[
+ ['Berzerker',()=>trooper({head:'horned',pads:2,padTrim:'t',melee:'axe',gun:'pistol',spikes:1,pack:true})],
+ ['Eightbound',()=>trooper({elite:1,bulky:1,head:'daemon',pads:3,gun:'claws',melee:'axe'})],
+ ['Lord of Skulls',()=>walker({body:'box',panel:'t',cockpit:'skull',legs:'tracks',armL:'chain',armR:'cannon',spikes:1})],
+ ['Khorne Rhino',()=>vehicle({drive:'tracks',hull:'box',spikes:1,turret:'small'})],
+ ['Heldrake',()=>plane({kind:'drake'})]]},
+{n:"Emperor's Children",g:'Chaos',pal:{a:'b14a95',c:'e8e2d0',t:'c9a24a',w:'5a3a5a',l:'7fe0ff',s:'e6c3a1',r:'f0ece2'},f:[
+ ['Infractor',()=>trooper({head:'hornplume',pads:2,padTrim:'t',melee:'sword',gun:'pistol',pack:true})],
+ ['Flawless Blade',()=>trooper({elite:1,bulky:1,head:'hornplume',pads:3,padTrim:'t',melee:'sword',cape:1})],
+ ['Daemon Prince',()=>hand('winged')],
+ ['Chaos Land Raider',()=>vehicle({drive:'tracks',hull:'wedge',sponson:1,spikes:1,hh:7})],
+ ['Heldrake',()=>plane({kind:'drake'})]]},
+{n:'Chaos Daemons',g:'Chaos',pal:{a:'b0281f',c:'3a2a2a',t:'c9a24a',w:'4b4f57',l:'ffd04a',s:'b0281f',r:'2b2b30'},f:[
+ ['Bloodletter',()=>trooper({head:'daemon',pads:0,melee:'sword',skinArms:1,legs:'digi',slim:1})],
+ ['Bloodcrusher',()=>quad({rider:1,horns:1,claws:1,bodyCh:'t',w:28,h:26,by:12,bh:6})],
+ ['Bloodthirster',()=>walker({body:'organic',cockpit:'horns',armL:'claw',armR:'fist',wings:1,legs:'legs'})],
+ ['Skull Cannon',()=>vehicle({drive:'none',hull:'skullcart',hh:8,h:20})],
+ ['Screamer',()=>plane({kind:'manta'})]]},
+{n:'Chaos Knights',g:'Chaos',pal:{a:'3a3a3c',c:'9b1c1c',t:'b88a2e',w:'4b4f57',l:'e0413a',s:'d9a77f',r:'2b2b30'},f:[
+ ['War Dog',()=>knight({s:.62,armL:'gatling',armR:'chain',spikes:1,horns:1})],
+ ['Despoiler',()=>knight({s:.82,armL:'cannon',armR:'chain',stacks:1,spikes:1,horns:1})],
+ ['Knight Tyrant',()=>knight({s:1,armL:'cannon',armR:'gatling',stacks:1,spikes:1,horns:1,extra:'shoulderguns'})],
+ ['Rampager',()=>knight({s:.82,armL:'chain',armR:'fist',spikes:1,horns:1})],
+ ['Abominant',()=>knight({s:.82,armL:'claw',armR:'fist',spikes:1,cyclops:1,stacks:1})]]},
+{n:'Aeldari',g:'Xenos',pal:{a:'2f7a5a',c:'f0ece2',t:'c9a24a',w:'3d4047',l:'d23a2a',s:'e6c3a1',r:'f0ece2'},f:[
+ ['Guardian',()=>trooper({head:'eldar',pads:0,gun:'rifle',slim:1,belt:'c'})],
+ ['Wraithguard',()=>trooper({elite:1,head:'wraith',pads:1,gun:'heavy',slim:1,chest:'l'})],
+ ['Wraithlord',()=>walker({body:'slim',cockpit:'wraith',armL:'gun',armR:'sword',bw:8,lw:2,stance:3,sw:3,sh:3})],
+ ['Falcon',()=>vehicle({drive:'hover',hull:'sleek',turret:'lance',fin:1})],
+ ['Crimson Hunter',()=>plane({kind:'crescent'})]]},
+{n:'Drukhari',g:'Xenos',pal:{a:'2b2240',c:'6b2a5a',t:'b8bcc2',w:'3d4047',l:'4cc38a',s:'e8e0e6',r:'f0ece2'},f:[
+ ['Kabalite',()=>trooper({head:'kabal',pads:1,gun:'long',slim:1,spikes:1})],
+ ['Incubus',()=>trooper({elite:1,head:'mask',pads:2,melee:'sword',slim:1,spikes:1})],
+ ['Talos',()=>walker({body:'organic',cockpit:'skull',legs:'hover',armL:'claw',armR:'blade'})],
+ ['Raider',()=>vehicle({drive:'hover',hull:'skiff'})],
+ ['Razorwing',()=>plane({kind:'jet'})]]},
+{n:'Necrons',g:'Xenos',pal:{a:'9aa1aa',c:'4a4f57',t:'c9a24a',w:'3d4047',l:'4cff7a',s:'9aa1aa',r:'9aa1aa'},f:[
+ ['Necron Warrior',()=>trooper({head:'skull',pads:0,gun:'long',slim:1,ribs:1,belt:'k'})],
+ ['Lychguard',()=>trooper({elite:1,head:'skull',pads:2,padTrim:'t',melee:'sword',melee2:1,ribs:1})],
+ ['Doomstalker',()=>spider({body:'disc',legs:4})],
+ ['Monolith',()=>vehicle({drive:'hover',hull:'pyramid',hh:8,h:22})],
+ ['Doom Scythe',()=>plane({kind:'scythe'})]]},
+{n:'Orks',g:'Xenos',pal:{a:'3a3c40',c:'b0281f',t:'e8e2d0',w:'7a7f87',l:'e0413a',s:'4f8a2c',r:'4f8a2c'},f:[
+ ['Ork Boy',()=>trooper({head:'ork',hunch:1,pads:1,melee:'axe',gun:'pistol',skinArms:1,belt:'c'})],
+ ['Meganob',()=>trooper({elite:1,bulky:1,hunch:1,head:'ork',pads:3,padTrim:'c',gun:'claws',melee:'axe',chest:'c'})],
+ ['Deff Dread',()=>walker({body:'barrel',panel:'c',cockpit:'none',armL:'claw',armR:'gun',legs:'legs',stance:1,lw:2,bh:10,armLen:7})],
+ ['Battlewagon',()=>vehicle({drive:'tracks',hull:'ramshackle',turret:'small',rolla:1,checks:1})],
+ ['Dakkajet',()=>plane({kind:'dakka'})]]},
+{n:"T'au Empire",g:'Xenos',pal:{a:'c98a3a',c:'f0ece2',t:'2b2b30',w:'3d4047',l:'4cc3ff',s:'6a8ab0',r:'c98a3a'},f:[
+ ['Fire Warrior',()=>trooper({head:'tau',pads:1,gun:'long',chest:'c'})],
+ ['Crisis Battlesuit',()=>walker({w:24,h:24,bw:8,bh:7,by:7,cockpit:'tau',armL:'gun',armR:'gun',jetwings:1,sw:3,sh:3,armLen:5,panel:'c'})],
+ ['Riptide',()=>walker({cockpit:'tau',armL:'cannon',armR:'gun',jetwings:1,panel:'c',w:30})],
+ ['Devilfish',()=>vehicle({drive:'hover',hull:'sleek',turret:'twin'})],
+ ['Sun Shark',()=>plane({kind:'jet'})]]},
+{n:'Tyranids',g:'Xenos',pal:{a:'6c3f8f',c:'e8dcc0',t:'e8dcc0',w:'3d4047',l:'e0413a',s:'d9c7a6',r:'d9c7a6'},f:[
+ ['Termagant',()=>hand('gaunt')],
+ ['Tyranid Warrior',()=>hand('beast')],
+ ['Carnifex',()=>hand('monster')],
+ ['Tyrannocyte',()=>floater({kind:'pod'})],
+ ['Harpy',()=>plane({kind:'harpy'})]]},
+{n:'Genestealer Cults',g:'Xenos',pal:{a:'5a5f45',c:'6b3f8f',t:'d4a72c',w:'5a5f66',l:'ffd04a',s:'9a86b8',r:'9a86b8'},f:[
+ ['Neophyte',()=>trooper({head:'hybrid',pads:0,gun:'long',slim:1,extraArm:1,belt:'c'})],
+ ['Aberrant',()=>trooper({elite:1,bulky:1,hunch:1,head:'hybrid',pads:1,melee:'axe',skinArms:1})],
+ ['Rockgrinder',()=>vehicle({drive:'wheels',hull:'truck',wheels:3,drill:1,w:38,len:28})],
+ ['Goliath Truck',()=>vehicle({drive:'wheels',hull:'truck',wheels:3,turret:'small'})],
+ ['Atalan Jackal',()=>aircraft({kind:'bike',wheels:1,riderHead:'s'})]]},
+{n:'Leagues of Votann',g:'Xenos',pal:{a:'e09a20',c:'a02a2a',t:'2b2b30',w:'4b5058',l:'4cc3ff',s:'d9a77f',r:'d8d8d8'},f:[
+ ['Hearthkyn',()=>trooper({head:'votann',squat:1,pads:2,gun:'rifle',chest:'c'})],
+ ['Hearthguard',()=>trooper({elite:1,bulky:1,squat:1,head:'votann',pads:3,padTrim:'c',gun:'heavy',melee:'axe'})],
+ ['Thunderkyn',()=>walker({w:24,h:20,bw:10,bh:7,by:5,cockpit:'votann',armL:'cannon',armR:'cannon',sw:4,sh:3,armLen:5,panel:'c'})],
+ ['Hekaton',()=>vehicle({drive:'wheels',hull:'fortress',wheels:4,turret:'big'})],
+ ['Hernkyn Pioneer',()=>aircraft({kind:'bike'})]]},
+];
+
+FACTIONS.forEach(F=>F.f.forEach(e=>{const s=e[1].toString();e.fly=/plane\(|floater\(/.test(s);e.bike=/kind:'bike'/.test(s);e.veh=/vehicle\(/.test(s);e.knight=/knight\(/.test(s);const m=/s:([\d.]+)/.exec(s);e.ks=m?+m[1]:1}));
+const cache=new Map();
+function rows(fi,slot){const k=fi+'|'+slot;if(!cache.has(k))cache.set(k,FACTIONS[fi].f[slot][1]());return cache.get(k)}
+return{FACTIONS,rows}})();
+const FALIAS={'dark angels':'Space Marines','blood angels':'Space Marines','space wolves':'Space Marines','black templars':'Space Marines','ultramarines':'Space Marines','imperial fists':'Space Marines','salamanders':'Space Marines','raven guard':'Space Marines','iron hands':'Space Marines','white scars':'Space Marines','deathwatch':'Imperial Agents','inquisition':'Imperial Agents','imperial guard':'Astra Militarum','sisters of battle':'Adepta Sororitas','custodes':'Adeptus Custodes','mechanicus':'Adeptus Mechanicus','admech':'Adeptus Mechanicus','black legion':'Chaos Space Marines','chaos':'Chaos Space Marines','daemons':'Chaos Daemons','eldar':'Aeldari','craftworlds':'Aeldari','harlequins':'Aeldari','ynnari':'Aeldari','dark eldar':'Drukhari','tau':"T'au Empire","t'au":"T'au Empire",'votann':'Leagues of Votann','squats':'Leagues of Votann','gsc':'Genestealer Cults'};
+function facIndex(fac){const f=(fac||'').trim().toLowerCase();if(!f)return -1;const name=FALIAS[f]||fac;
+  let i=FIG.FACTIONS.findIndex(F=>F.n.toLowerCase()===String(name).toLowerCase());if(i<0)i=FIG.FACTIONS.findIndex(F=>F.n.toLowerCase().includes(f)||f.includes(F.n.toLowerCase()));return i}
+const KNIGHT_SLOT=[[/armiger|warglaive|helverin|moirax|war ?dog|karnivore|brigand|executioner|huntsman|stalker/,0],[/dominus|castellan|valiant|tyrant/,2],[/cerastus|lancer|atrapos|castigator|acheron|rampager/,3],[/acastus|porphyrion|asterius|abominant/,4]];
+const FLYER=/stormhawk|stormraven|stormtalon|thunderhawk|valkyrie|vendetta|heldrake|dakkajet|bommer|blitza|wazbom|razorwing|voidraven|crimson hunter|nightwing|hemlock|doom ?scythe|night ?scythe|harpy|hive crone|sun shark|razorshark|barracuda|archaeopter|avenger|lightning|thunderbolt|screamer|bloat-?drone|orion|ares|aquila lander|flyer/;
+function autoSlot(u,fi){const F=FIG.FACTIONS[fi],n=((u.ds||'')+' '+(u.name||'')).toLowerCase(),g=guessShape(u),lab=i=>F.f[i][0].toLowerCase();
+  if(F.f.every(e=>e.knight)){for(const[re,s]of KNIGHT_SLOT)if(re.test(n))return s;return 1}
+  if(FLYER.test(n))return F.f[4].fly?4:null;
+  if(/tyrannocyte|spore|mucolid/.test(n))return 3;
+  if(/rockgrinder/.test(n)&&lab(2)==='rockgrinder')return 2;
+  if(/crisis|ghostkeel|broadside|enforcer|coldstar|farsight|commander shadowsun|battlesuit/.test(n)&&!/riptide|stormsurge/.test(n))return 1;
+  if(/riptide|stormsurge|dreadknight|penitent|mortifier|paragon|deff dread|killa kan|morkanaut|gorkanaut|onager|dunecrawler|sentinel|thunderkyn|talos|cronos|wraithlord|lord of skulls|defiler|helbrute/.test(n))return 2;
+  if(/daemon prince|fulgrim|mortarion|magnus|angron|bloodthirster|great unclean|lord of change|keeper of secrets/.test(n))return /daemon prince|bloodthirster/.test(lab(2))?2:null;
+  if(/lion|guilliman|primarch|swarmlord|avatar|c'tan|silent king/.test(n))return null;
+  if(/crawler|skull cannon|chariot|blood throne|monolith|ghost ark|doomsday ark|barge|goliath|ridgerunner|hekaton|sagitaur|land raider|rhino|razorback|predator|repulsor|gladiator|impulsor|immolator|exorcist|chimera|leman russ|wave serpent|falcon|fire prism|raider|ravager|devilfish|hammerhead|sky ray|battlewagon|trukk|skorpius|dunerider|caladius|pallas|coronus|land fortress/.test(n))return 3;
+  if(g==='bike')return F.f[4].bike?4:null;
+  if(g==='swarm')return null;
+  if(g==='tank')return 3;
+  if(['dread','big','monster','winged','knight'].includes(g))return 2;
+  if(['term','beast'].includes(g)||/flawless|eightbound|meganob|hearthguard|aberrant|incubi|incubus|lychguard|immortal|wraithguard|wraithblade|paladin|allarus|sicarian|ogryn|bullgryn|seraphim|celestian|chosen|blightlord|deathshroud|scarab occult|bloodcrusher|flesh hound/.test(n))return 1;
+  return 0}
+function figOf(u){const s=u.shape||'';if(SHAPES[s])return null;const fi=facIndex(u.fac);if(fi<0)return null;
+  let slot=/^f:\d$/.test(s)?+s[2]:autoSlot(u,fi);if(slot==null)return null;return{fi,slot,e:FIG.FACTIONS[fi].f[slot]}}
+function figBase(u){const f=figOf(u);if(!f)return null;const e=f.e;
+  if(e.fly)return'60';if(e.bike)return'o75x42';if(e.veh)return'hull';
+  if(e.knight)return e.ks<.7?'100':'o170x109';
+  const g=guessShape(u);if(f.slot===0)return['scout','gaunt','inf'].includes(g)?SHAPE_BASE[g]:'32';
+  if(f.slot===1)return['term','beast','hero'].includes(g)?SHAPE_BASE[g]:'40';
+  if(f.slot===2)return['dread','big','monster','winged'].includes(g)?SHAPE_BASE[g]:'60';return null}
+function facPal(u){const i=facIndex(u.fac);return i<0?null:FIG.FACTIONS[i].pal}
 /* ---------- more pixel icons ---------- */
 PXI.cabinet=['############','#....##....#','#...####...#','#....##....#','#...#..#...#','############','#.##....##.#','#.##.##.##.#','#.#..##..#.#','############','.#........#.','.#........#.'];
 PXI.camera=['............','....####....','.##########.','#..........#','#...####...#','#..#....#..#','#..#....#..#','#..#....#..#','#...####...#','#..........#','.##########.','............'];
@@ -1388,8 +1890,9 @@ function wirePhoto(u){NEWPH=null;const ms=document.querySelectorAll('.modal'),m=
   const set=p=>{if(u){S.photos=S.photos||{};if(p)S.photos[u.id]=p;else delete S.photos[u.id];commit(true)}else NEWPH=p;box.innerHTML=photoInner(p)};
   box.addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;box.classList.add('busy');try{set(await shrink(f))}catch(x){alert(x.message)}box.classList.remove('busy')});
   box.addEventListener('click',e=>{if(e.target.closest('[data-rmphoto]')){e.preventDefault();set(null)}})}
-function baseFields(u){const sh=shapeOf(u),auto=guessShape(u);return `<label>Base size<select name="base"><option value="">Auto (${esc(baseLabel(SHAPE_BASE[sh]))})</option>${BASES.map(([k,l])=>`<option value="${k}"${u.base===k?' selected':''}>${l}</option>`).join('')}</select></label>
-  <label>Cabinet figure<select name="shape"><option value="">Auto (${esc(SHAPES[auto])})</option>${Object.entries(SHAPES).map(([k,l])=>`<option value="${k}"${u.shape===k?' selected':''}>${l}</option>`).join('')}</select></label>`}
+function baseFields(u){const fi=facIndex(u.fac),fg=figOf({...u,shape:''}),auto=fg?fg.e[0]:SHAPES[guessShape(u)],ab=figBase({...u,shape:''})||SHAPE_BASE[shapeOf({...u,shape:''})];
+  return `<label>Base size<select name="base"><option value="">Auto (${esc(baseLabel(ab))})</option>${BASES.map(([k,l])=>`<option value="${k}"${u.base===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Cabinet figure<select name="shape"><option value="">Auto (${esc(auto)})</option>${fi>=0?`<optgroup label="${esc(FIG.FACTIONS[fi].n)}">${FIG.FACTIONS[fi].f.map((e,i)=>`<option value="f:${i}"${u.shape==='f:'+i?' selected':''}>${esc(e[0])}</option>`).join('')}</optgroup>`:''}<optgroup label="Other shapes">${Object.entries(SHAPES).map(([k,l])=>`<option value="${k}"${u.shape===k?' selected':''}>${l}</option>`).join('')}</optgroup></select></label>`}
 function unitCard(u){if(!u)return;const p=S.photos&&S.photos[u.id],rec=unitRecipes(u);
   const {close}=sheet(`<h3 class="w">${esc(u.name)}</h3>
   <div class="w ucard"><div class="ucfig">${(()=>{const q=squads(u),t2=trayHTML(u,q[0]||1,2,false),t=t2.w>190?trayHTML(u,q[0]||1,1,false):t2;return t.html.replace('<button','<span').replace('</button>','</span>')})()}</div>
