@@ -491,6 +491,14 @@ h2,.grp{margin:28px 6px 8px!important}
 .chk2{display:flex;align-items:center;gap:8px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sa-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:600 14px var(--px);z-index:40;clip-path:var(--ns);transition:opacity .4s;max-width:86vw;text-align:center}
 .toast.out{opacity:0}
+.onbsk{display:flex;justify-content:flex-start;margin:4px 0 4px}.onb h2{margin-left:0!important;padding-left:0!important}
+.empty svg{display:inline-block;margin-bottom:6px}
+/* QA polish */
+.calwrap{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px);mask-image:linear-gradient(90deg,transparent 0,#000 28px)}
+.bulk .danger,.bulk [data-bulkdel]{background:#fff!important;color:#b0281f!important}
+.bulk button{white-space:nowrap}
+button:disabled,button[disabled]{opacity:.45!important;cursor:default!important;filter:saturate(.3)}
+.yrhint{line-height:1.5}.yrhint .link{display:inline;min-height:0!important;padding:0!important;vertical-align:baseline}
 </style>
 </head>
 <body>
@@ -528,9 +536,9 @@ const ppc=(p,c)=>c>0?p/c:0;
 let AL=[],BOXN={};
 function allocate(){
   BOXN={};S.units.forEach(u=>BOXN[u.box]=(BOXN[u.box]||0)+(+u.n||0));
-  AL=[];S.units.forEach(u=>u._cost=0);
+  AL=[];S.units.forEach(u=>u._cost=0);const BK={};S.buys.forEach(p=>BK[p.box]=(BK[p.box]||0)+1);
   S.buys.forEach(p=>{const pd=paid(p),sv=(+p.list||0)-pd,us=BOXN[p.box]>0?S.units.filter(u=>u.box===p.box):[];
-    if(us.length)us.forEach(u=>{const f=(+u.n||0)/BOXN[p.box];AL.push({u,p,a:pd*f,s:sv*f});u._cost+=pd*f});
+    if(us.length)us.forEach(u=>{const f=(+u.n||0)/BOXN[p.box];AL.push({u,p,a:pd*f,s:sv*f,w:1/(BK[p.box]||1)});u._cost+=pd*f});
     else AL.push({u:null,p,a:pd,s:sv})});
 }
 function scope(ex){
@@ -615,19 +623,19 @@ function moreV(){
   ${row('#lists','#7a3b2e','scroll','Army lists',(()=>{ensurePlay();const b=S.lists.map(L=>({L,s:listStats(L)})).sort((a,b)=>b.s.ready-a.s.ready)[0];return S.lists.length?`${S.lists.length} list${S.lists.length==1?'':'s'}${b?` · ${esc(b.L.name)} ${pct(b.s.ready)} painted`:''}`:'Build a list from models you own'})())}
   ${row('#battles','#5a3a7a','swords','Battles',(()=>{ensurePlay();const g=S.games,w=g.filter(x=>x.res==='W').length,l=g.filter(x=>x.res==='L').length,d=g.length-w-l;return g.length?`${g.length} game${g.length==1?'':'s'} · ${w}–${l}–${d}`:'Log your games and MVPs'})())}
   ${row('#wishlist','#a87a00','star','Wishlist',`${S.wish.length} item${S.wish.length==1?'':'s'} · ${money(S.wish.reduce((a,w)=>a+(+w.price||0),0))}`)}
-  ${row('#points','var(--acc)','swords','Points',S.catChecked?`Wahapedia, checked ${fdate(S.catChecked)}`:'Wahapedia points')}
+  ${row('#points','var(--acc)','tag','Points',S.catChecked?`Wahapedia, checked ${fdate(S.catChecked)}`:'Wahapedia points')}
   ${row('#data','#5b6f94','cloud','Collection file',esc(where))}</div>
   ${NATIVE?'':'<!--'}<div class="glist" style="margin-top:14px"><button data-wprev><span class="ico" style="background:#6b5b94">${ic('widget',18)}</span><span class="tx">Home-screen widget<small>Painting progress and streak at a glance</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>${NATIVE?'':'-->'}
-  <div class="glist" style="margin-top:14px"><button data-yreview="${new Date().getFullYear()}"><span class="ico" style="background:#1f6b45">${ic('star',18)}</span><span class="tx">Year in review<small>A shareable card of your hobby year</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>
+  <div class="glist" style="margin-top:14px"><button data-yreview="${new Date().getFullYear()}"><span class="ico" style="background:#1f6b45">${ic('cal',18)}</span><span class="tx">Year in review<small>A shareable card of your hobby year</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>
   <h2>About</h2><div class="card hint">Paint names and colours come from the open miniature paints list by Rick Fleuren (MIT licence). Points come from Wahapedia. Your collection lives only in your own file.</div>`;
 }
 
 /* ---------- dashboard ---------- */
-function emptyV(){return `<div class="onb"><h2>Bring over your collection</h2>
-  <p>In the web version of the app, open <b>Data → Copy backup</b>, then paste it here. Or pick a backup file.</p>
+function emptyV(){return `<div class="onb"><h2>Your collection is empty</h2>
+  <p>Tap <b>+</b> at the top to add your first box. Moving over from another device? Paste a backup below or pick a backup file.</p>
   <textarea id="imp" placeholder="Paste your backup here"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" data-import>Import</button><label class="link" style="cursor:pointer">Choose a backup file…<input id="impf" type="file" accept=".json,application/json,text/plain" hidden></label><span id="imsg" class="hint"></span></div>
-  <p class="hint">Starting from scratch? Add your first box on the Bought tab with +.</p></div>`}
+  </div>`}
 function pickNext(){if(typeof activeProjects==='function'){const pj=activeProjects().map(p=>projStats(p).next).filter(Boolean);if(pj.length)return pj[0]}const order={'Primed':0,'Assembled':1,'On Sprue':2};let c=S.units.filter(u=>u.st==='Primed'||u.st==='Assembled');if(!c.length)c=S.units.filter(u=>u.st==='On Sprue');
   return c.map(u=>({u,d:waitingSince(u)})).sort((a,b)=>a.d.localeCompare(b.d)||order[a.u.st]-order[b.u.st]||(+b.u.pts||0)-(+a.u.pts||0)).map(x=>x.u)[0]}
 function dash(){
@@ -657,7 +665,7 @@ function dash(){
   const now=new Date(),mk=now.toISOString().slice(0,7);
   const painted=S.units.filter(u=>(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   const next=pickNext(),nextRec=next&&typeof unitRecipes==='function'?unitRecipes(next):[];
-  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button><button class="link" data-goto-units>See units →</button>`:'<span>Tap a stage, army, month or store to filter.</span>'}</div>
+  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:'<span>Tap a stage, army, month or store to filter.</span>'}</div>
   <section class="card"><div class="hero-top"><div><div class="big">${pct(c.prog)}</div><div class="hint" style="margin-top:6px">Painting progress · ${num(c.minis)} models</div></div>
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
@@ -711,7 +719,7 @@ function unitsV(){
   let g='',out='';
   us.forEach(u=>{if(u.fac!==g){g=u.fac;out+=`${out?'</div>':''}<div class="grp">${esc(g||'No faction')}</div><div class="list">`}
     out+=`<div class="item" style="--c:${SC[u.st]||SC['On Sprue']}"><button class="nm" data-edit-unit="${u.id}">${esc(u.name)}</button>
-    <span class="sub">${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'<b style="color:#c98a00">no pts</b>':u.pts+' pts'} · ${esc(u.box)}${armies(u).length>1?' · <b>+'+esc(armies(u).slice(1).join(', '))+'</b>':''}${recDots(u)}</span>
+    <span class="sub">${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'<b style="color:light-dark(#9a6200,#e0a83a)">no pts</b>':u.pts+' pts'} · ${esc(u.box)}${armies(u).length>1?' · <b>+'+esc(armies(u).slice(1).join(', '))+'</b>':''}${recDots(u)}</span>
     <span class="side"><select data-u="${u.id}" data-k="st" aria-label="Stage of ${esc(u.name)}">${ST.map(s=>`<option${s===u.st?' selected':''}>${s}</option>`).join('')}</select></span></div>`});
   return toolbar('u')+sum+(out?out+'</div>':'<div class="list"><p class="empty">No units match.</p></div>');
 }
@@ -721,14 +729,14 @@ const opts=a=>[...new Set(a.filter(Boolean))].sort().map(x=>`<option value="${es
 /* ---------- purchases ---------- */
 function buysV(){
   const c=stats({A:AL,U:S.units}),bs=S.buys.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const info=b=>{const as=AL.filter(a=>a.p===b),n=as.reduce((t,a)=>t+(a.u&&a.u.st!=='N/A'?+a.u.n||0:0),0),pts=as.reduce((t,a)=>t+(a.u?+a.u.pts||0:0),0);return{n,pts}};
+  const info=b=>{const as=AL.filter(a=>a.p===b),n=Math.round(as.reduce((t,a)=>t+(a.u&&a.u.st!=='N/A'?(+a.u.n||0)*(a.w||1):0),0)),pts=Math.round(as.reduce((t,a)=>t+(a.u?(+a.u.pts||0)*(a.w||1):0),0)),any=as.some(a=>a.u);return{n,pts,any}};
   const head=`<div class="bar"><div class="kpi" style="flex:1 1 200px"><b>${money(c.spent)}</b><span>${S.buys.length} boxes · ${money(c.saved)} saved · ${dec(ppc(c.pts,c.spent))} pts per CHF</span></div></div>`;
   if(UI.bmode==='table')return head+toolbar('b')+`<p class="hint">Edit any cell. Renaming a box renames it on its units too.</p><datalist id="dl-store">${opts(S.buys.map(b=>b.store))}</datalist><div class="scroll"><table class="ed"><thead><tr><th>Date</th><th>Box</th><th>Store</th><th>List price</th><th>Disc %</th><th>Paid</th><th>Minis</th><th>Pts</th><th>Pts/CHF</th><th></th></tr></thead><tbody>
     ${bs.map(b=>{const i=info(b);return `<tr><td><input class="w3" data-b="${b.id}" data-k="date" type="date" value="${esc(b.date)}"></td><td><input class="w1" data-b="${b.id}" data-k="box" value="${esc(b.box)}"></td><td><input class="w2" data-b="${b.id}" data-k="store" list="dl-store" value="${esc(b.store)}"></td>
     <td><input class="n" style="width:90px" data-b="${b.id}" data-k="list" type="number" step="any" inputmode="decimal" value="${esc(b.list)}"></td><td><input class="n" data-b="${b.id}" data-k="disc" type="number" step="any" inputmode="decimal" value="${b.disc?Math.round(b.disc*1000)/10:''}"></td>
-    <td class="ro">${money(paid(b))}</td><td class="ro">${i.n||'<b style="color:#c98a00">0</b>'}</td><td class="ro">${num(i.pts)}</td><td class="ro">${i.pts?dec(i.pts/paid(b)):'–'}</td><td><button data-delbuy="${b.id}" aria-label="Delete ${esc(b.box)}" style="min-height:36px;padding:0 10px;color:#c0392b">✕</button></td></tr>`}).join('')}</tbody></table></div>`;
-  return head+toolbar('b')+`<div class="list">${bs.map(b=>{const i=info(b),p=paid(b);return `<div class="item" style="--c:${i.n?'var(--deep)':'#c98a00'}"><button class="nm" data-edit-buy="${b.id}">${esc(b.box)}</button>
-  <span class="sub">${fdate(b.date)} · ${esc(b.store)}${+b.disc?` · ${Math.round(b.disc*100)}% off`:''} · ${i.n?`${i.n} model${i.n==1?'':'s'} · ${money(p/i.n)}/model · ${dec(i.pts/p)} pts/CHF`:'<b style="color:#c98a00">no units linked yet</b>'}</span>
+    <td class="ro">${money(paid(b))}</td><td class="ro">${i.n||'<b style="color:light-dark(#9a6200,#e0a83a)">0</b>'}</td><td class="ro">${num(i.pts)}</td><td class="ro">${i.pts?dec(i.pts/paid(b)):'–'}</td><td><button data-delbuy="${b.id}" aria-label="Delete ${esc(b.box)}" style="min-height:36px;padding:0 10px;color:#c0392b">✕</button></td></tr>`}).join('')}</tbody></table></div>`;
+  return head+toolbar('b')+`<div class="list">${bs.map(b=>{const i=info(b),p=paid(b);return `<div class="item" style="--c:${i.n?'var(--deep)':'light-dark(#9a6200,#e0a83a)'}"><button class="nm" data-edit-buy="${b.id}">${esc(b.box)}</button>
+  <span class="sub">${fdate(b.date)} · ${esc(b.store)}${+b.disc?` · ${Math.round(b.disc*100)}% off`:''} · ${i.n?`${i.n} model${i.n==1?'':'s'} · ${money(p/i.n)}/model · ${dec(i.pts/p)} pts/CHF`:(i.any?'only placeholder units':'<b style="color:light-dark(#9a6200,#e0a83a)">no units linked yet</b>')}</span>
   <span class="side"><span class="amt">${money(p)}</span></span></div>`}).join('')||'<p class="empty">No purchases yet.</p>'}</div>`;
 }
 
@@ -738,7 +746,7 @@ function wishV(){
   return `<div class="bar"><div class="kpi" style="flex:1"><b>${money(S.wish.reduce((a,w)=>a+(+w.price||0),0))}</b><span>${S.wish.length} item${S.wish.length==1?'':'s'} on the wishlist</span></div><button class="pri" data-add="wish">+ Wish</button></div>
   <div class="list">${ws.map(w=>`<div class="item" style="--c:${w.pri==='High'?'var(--acc)':w.pri==='Medium'?'var(--s1)':'var(--s0)'}"><button class="nm" data-edit-wish="${w.id}">${esc(w.item)}</button>
   <span class="sub">${esc(w.pri||'')}${w.fac?' · '+esc(w.fac):''}${w.pts?' · '+w.pts+' pts'+(w.price?' · '+dec(w.pts/w.price)+' pts/CHF':''):''}${w.notes?' · '+esc(w.notes):''}</span>
-  <span class="side"><span class="amt">${money(w.price)}</span><button data-gotit="${w.id}" style="min-height:34px;font-size:14px">Bought it</button></span></div>`).join('')||'<p class="empty">Nothing on the wishlist yet. Add the next box you have your eye on.</p>'}</div>`;
+  <span class="side"><span class="amt">${money(w.price)}</span><button data-gotit="${w.id}" style="min-height:34px;font-size:14px">Bought it</button></span></div>`).join('')||'<p class="empty">'+skullSVG(1.3)+'<br>Nothing on the wishlist yet. Add the next box you have your eye on.</p>'}</div>`;
 }
 
 /* ---------- points ---------- */
@@ -920,18 +928,19 @@ function shopV(){const L=shopping();
   ${L.some(o=>!inWish(o.s.k))?`<button class="pri" data-shopall style="width:100%;margin-top:12px">Add ${L.filter(o=>!inWish(o.s.k)).length} to the wishlist</button>`:''}`;
 }
 function toWish(list){let n=0;list.forEach(s=>{if(S.wish.some(w=>w.k===s.k))return;
-  S.wish.push({id:uid('w'),item:`${s.brand} ${s.name}`,fac:'',price:0,pri:'Medium',pts:0,notes:`Paint · ${s.range}`,kind:'paint',k:s.k});
+  S.wish.push({id:uid('w'),item:`${s.brand} ${s.name}`,fac:'',price:0,pri:'Medium',pts:0,notes:`Paint · ${s.range}`,kind:'paint',k:s.k,p:{brand:s.brand,range:s.range,name:s.name,hex:s.hex}});
   if(!rackBy(s.k))S.paints.push({id:uid('c'),brand:s.brand,range:s.range,name:s.name,hex:s.hex,cont:pcont(s.brand,s.range),st:'want',qty:0,price:'',notes:''});n++});return n}
 
 /* sheets */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const ms=document.querySelectorAll('.modal');const m=ms[ms.length-1];if(!m)return;const x=m.querySelector('[data-x]');if(x)x.click();else m.remove()});
 function sheet(html,onClick,onInput){const m=document.createElement('div');m.className='modal';m.innerHTML=`<form onsubmit="return false">${html}</form>`;document.body.appendChild(m);
-  const close=()=>{m.remove();if(dirty)schedule()};m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-x]'))return close();onClick&&onClick(e,close,m)});
+  const close=()=>{m.remove();if(dirty)schedule()};m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-x]'))return close();if(e.target.closest('[data-save]')){if(m._st&&Date.now()-m._st<900)return;m._st=Date.now()}onClick&&onClick(e,close,m)});
   if(onInput)m.addEventListener('input',e=>onInput(e,m));return{m,close}}
 function searchPaints(q,brand){q=q.trim().toLowerCase();const words=q.split(/\s+/).filter(Boolean);
   const rack=S.paints.filter(p=>words.every(w=>(p.name+' '+p.brand+' '+p.range).toLowerCase().includes(w))).map(p=>({...p,inRack:1}));
   if(!words.length)return rack.slice(0,12);
   const res=CATP.filter(p=>(!brand||p.brand===brand)&&words.every(w=>(p.name+' '+p.brand+' '+p.range).toLowerCase().includes(w)));
-  res.sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||(a.brand==='Citadel'?0:1)-(b.brand==='Citadel'?0:1)||a.name.localeCompare(b.name));
+  const rr=p=>/spray|air|primer|technical/i.test(p.range)?1:0;res.sort((a,b)=>(a.name.toLowerCase()===q?0:1)-(b.name.toLowerCase()===q?0:1)||(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||rr(a)-rr(b)||(a.brand==='Citadel'?0:1)-(b.brand==='Citadel'?0:1)||a.name.localeCompare(b.name));
   const keys=new Set(rack.map(pkey));return rack.filter(p=>!brand||p.brand===brand).concat(res.filter(p=>!keys.has(pkey(p)))).slice(0,40)}
 function paintRows(list,attr){return list.map((p,i)=>`<button type="button" ${attr}="${i}">${swatch(p.hex,30)}<span class="tx"><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${esc(p.range)}${p.inRack?' · in your rack':''}</small></span>${p.inRack?`<span class="tag t-${p.st}">${PSTAT[p.st]}</span>`:`<span class="chev" style="color:var(--acc)">${ic('plus',20)}</span>`}</button>`).join('')}
 function addPaint(){let brand='',mode='have',added=0,res=[];
@@ -948,7 +957,7 @@ function addPaint(){let brand='',mode='have',added=0,res=[];
     if(b.dataset.pb!==undefined){brand=b.dataset.pb;m.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('on',x===b));draw(m);return}
     if(b.dataset.pp!==undefined){const p=res[+b.dataset.pp];if(p.inRack){openPaint(S.paints.find(x=>x.id===p.id));return}
       S.paints.push({id:uid('c'),brand:p.brand,range:p.range,name:p.name,hex:p.hex,cont:pcont(p.brand,p.range),st:mode,qty:mode==='have'?1:0,price:'',notes:''});added++;
-      commit(true);m.querySelector('#ps-n').textContent=`${added} added to your rack.`;draw(m);return}
+      commit(true);m.querySelector('#ps-n').textContent=mode==='have'?`${added} added to your rack.`:`${added} added to your shopping list.`;draw(m);return}
     if('cp' in b.dataset){const n=m.querySelector('#cp-n').value.trim();if(!n){m.querySelector('#cp-n').focus();return}
       const br=m.querySelector('#cp-b').value.trim()||'Other',rg=m.querySelector('#cp-r').value.trim()||'Custom';
       S.paints.push({id:uid('c'),brand:br,range:rg,name:n,hex:m.querySelector('#cp-h').value.slice(1),cont:m.querySelector('#cp-c').value,st:mode,qty:1,price:'',notes:'',custom:1});added++;commit(true);
@@ -1906,14 +1915,14 @@ function openDay(k){const M=activity(),o=M.get(k);
     if(t.dataset.gedit){cl();battleSheet(S.games.find(g=>g.id===t.dataset.gedit))}})}
 function logSession(day,pre){const opts=S.units.filter(u=>u.st!=='N/A').sort((a,b)=>(STO[a.st]===2?-1:0)-(STO[b.st]===2?-1:0)||a.name.localeCompare(b.name));let m=(pre&&pre.m)||30;
   const {close}=sheet(`<h3 class="w">Log a painting session</h3>
-  <label class="w">Date<input name="d" type="date" value="${day||tkey()}"></label>
+  <label class="w">Date<input name="d" type="date" max="${tkey()}" value="${day||tkey()}"></label>
   <div class="w"><span class="lbl">How long</span><div class="mins">${[15,30,60,90,120,180].map(x=>`<button type="button" data-m="${x}" class="${x===m?'on':''}">${x<60?x+' min':x/60+' h'}</button>`).join('')}</div><label class="mm">Minutes<input name="mm" type="number" inputmode="numeric" min="1" value="${m}"></label></div>
   <label class="w">Unit (optional)<select name="u"><option value="">Any unit</option>${opts.map(u=>`<option value="${u.id}"${pre&&pre.u===u.id?' selected':''}>${esc(u.name)} · ${esc(u.st)}</option>`).join('')}</select></label>
   <label class="w">Note<input name="note" placeholder="Edge highlights on the shoulder pads"></label>
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,mm)=>{
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.m){m=+t.dataset.m;mm.querySelector('[name=mm]').value=m;mm.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===t))}
-    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));S.log=S.log||[];S.log.push({id:uid('l'),d:f.d||tkey(),t:'ses',m:Math.max(1,+f.mm||m),u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));S.log=S.log||[];S.log.push({id:uid('l'),d:f.d&&f.d<=tkey()?f.d:tkey(),t:'ses',m:Math.max(1,+f.mm||m),u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
 
 /* ---------- pile of shame ---------- */
 function boxGrid(u,seed){const n=+u.n||0,w=n>=10?44:n>=4?34:26,h=n>=10?26:n>=4?22:18,g=Array.from({length:h},()=>Array(w).fill(null));
@@ -1949,10 +1958,10 @@ function pileCard(){const P=pileUnits();if(!S.units.length)return'';
   const boxes=sprue.slice().sort((a,b)=>(+b.n||0)-(+a.n||0)).slice(0,30),minis=[];for(let r=0;minis.length<12&&r<40;r++)built.forEach(u=>{if(r<(+u.n||0)&&minis.length<12)minis.push(u)});
   const months=pace>0?models/pace:0,eta=pace>0?(months<1.5?'within a month':months<18?`in about ${Math.round(months)} months`:`in about ${(months/12).toFixed(1).replace(/\.0$/,'')} years`):'';
   return `<h2>Pile of shame</h2><section class="card pile">
-  <button class="heapwrap" data-pilelist aria-label="Show what’s in the pile">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>16?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-16}</span>`:''}</div>${sprue.length>30?`<span class="more">+${sprue.length-30} boxes</span>`:''}</button>
+  <button class="heapwrap" data-pilelist aria-label="Show what’s in the pile">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>minis.length?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-minis.length}</span>`:''}</div>${sprue.length>30?`<span class="more">+${sprue.length-30} boxes</span>`:''}</button>
   <div class="pilenums"><div><b>${money(val)}</b><span>of unpainted plastic</span></div><div><b class="lnum">${num(models)}</b><span>models · ${pct(all?models/all:0)} of all</span></div></div>
-  <div class="pilerow"><span>${ic('receipt',15)} ${sprue.length} unit${sprue.length==1?'':'s'} still on sprue</span><span>${ic('brush',15)} ${built.reduce((t,u)=>t+(+u.n||0),0)} built, waiting for paint</span>${sprue.length?'<button class="link" data-pilelist>See the list →</button>':''}</div>
-  <p class="hint" style="margin:8px 0 0">${pace>0?`At your pace of about ${Math.round(pace)} model${Math.round(pace)==1?'':'s'} a month, the pile is gone ${eta}.`:'Paint a few models and I can estimate when the pile is gone.'}${added||gone?` This month: ${[added?`<b class="up">+${added} bought</b>`:'',gone?`<b class="down">−${gone} painted</b>`:''].filter(Boolean).join(' · ')}.`:''}</p></section>`}
+  <div class="pilerow"><span>${ic('receipt',15)} ${num(sprue.reduce((t,u)=>t+(+u.n||0),0))} on sprue</span><span>${ic('brush',15)} ${num(built.reduce((t,u)=>t+(+u.n||0),0))} built, waiting for paint</span>${sprue.length?'<button class="link" data-pilelist>See the list →</button>':''}</div>
+  <p class="hint" style="margin:8px 0 0">${pace>0?(pace<1?`At your pace of about one model every ${Math.round(1/pace)>1?Math.round(1/pace)+' months':'month'}, the pile is gone ${eta}.`:`At your pace of about ${Math.round(pace)} model${Math.round(pace)==1?'':'s'} a month, the pile is gone ${eta}.`):(undated().length?'Add rough finish dates to your painted units and I can estimate when the pile is gone.':'Paint a few models and I can estimate when the pile is gone.')}${added||gone?` This month: ${[added?`<b class="up">+${added} bought</b>`:'',gone?`<b class="down">${gone} painted</b>`:''].filter(Boolean).join(' · ')}.`:''}</p></section>`}
 
 /* ---------- servo-skull ---------- */
 const SKULL=[
@@ -2237,7 +2246,7 @@ async function yearReview(y){try{await Promise.all([document.fonts.load('700 40p
   y=y||new Date().getFullYear();const yrs=[...new Set([...S.units.map(u=>(u.pd||'').slice(0,4)),...S.buys.map(b=>(b.date||'').slice(0,4)),String(new Date().getFullYear())].filter(Boolean))].sort().reverse();
   const st=yearStats(y),cv=yearCard(st),url=cv.toDataURL('image/png');
   sheet(`<h3 class="w">Your year in review</h3>${yrs.length>1?`<div class="w"><span class="seg">${yrs.slice(0,4).map(v=>`<button type="button" data-yr="${v}" class="${+v===+y?'on':''}">${v}</button>`).join('')}</span></div>`:''}
-  ${undated().length?`<p class="w hint" style="margin:0">${undated().length} finished units have no date. <button type="button" class="link" data-bf>Fill in dates</button> to count them in the right year.</p>`:''}
+  ${undated().length?`<p class="w hint yrhint" style="margin:0">${undated().length} finished units have no date. <button type="button" class="link" data-bf>Fill in dates</button> to count them in the right year.</p>`:''}
   <div class="w"><img class="yrimg" src="${url}" alt="${st.y} in review: ${st.models} models painted, best streak ${st.best} days, ${st.days} painting days, CHF ${Math.round(st.spent)} spent"></div>
   <div class="acts w"><button type="button" data-x>Close</button><span class="sp"></span><button type="button" class="pri" data-yshare>Share</button></div>`,async(e,cl)=>{
     const b=e.target.closest('button');if(!b)return;
@@ -2258,6 +2267,8 @@ PXI.swords=['#..........#','.#........#.','..#......#..','...#....#...','....#..
 PXI.scroll=['.##########.','#..........#','.#.######.#.','.#........#.','.#.######.#.','.#........#.','.#.####...#.','.#........#.','.#.######.#.','#..........#','.##########.','............'];
 PXI.flag=['.#..........','.##########.','.#########..','.##########.','.#########..','.##########.','.#..........','.#..........','.#..........','.#..........','.#..........','###.........'];
 PXI.timer=['....####....','.....##.....','...######...','..#......#..','.#...#....#.','.#...#....#.','.#...###..#.','.#........#.','.#........#.','..#......#..','...######...','............'];
+PXI.tag=['......####..','.....#....#.','....#..##.#.','...#...##.#.','..#.......#.','.#.......#..','#.......#...','#......#....','.#....#.....','..#..#......','...##.......','............'];
+PXI.cal=['..#....#....','############','#..........#','############','#..........#','#.##.##.##.#','#..........#','#.##.##.##.#','#..........#','#.##.##....#','#..........#','############'];
 const RES={W:'Win',L:'Loss',D:'Draw'};
 function ensurePlay(){S.lists=S.lists||[];S.games=S.games||[];S.projects=S.projects||[]}
 const unitBy=id=>S.units.find(u=>u.id===id);
@@ -2601,7 +2612,7 @@ function addBox(pre,fromWish){
     sg.innerHTML=v?res.map((b,i)=>`<button type="button" data-pick-box="${i}"><b>${esc(b.n)}</b><span>${esc(b.t)}${b.f?' · '+esc(b.f):''}${b.y?' · '+b.y:''} · ${b.u.reduce((t,x)=>t+(+x.n||0),0)} models</span></button>`).join('')+`<button type="button" data-custom><b>Custom: “${esc(v)}”</b><span>Second-hand, bits, anything else. You add the units.</span></button>`:'<p class="hint" style="margin:4px 0">Battleforces, Combat Patrols, boxes you bought before and single kits all show up here.</p>';
     sg._res=res}
   function totals(){const minis=st.rows.reduce((t,r)=>t+(+r.n||0),0),pts=st.rows.reduce((t,r)=>t+(+r.pts||0),0),p=(+st.list||0)*(1-(+st.disc||0)/100),unk=st.rows.filter(r=>r.name&&r.pts==null).length;
-    return `${minis} models · ${num(pts)} pts${p&&pts?` · ${dec(pts/p)} pts per CHF`:''}${unk?` · <span style="color:#c98a00">${unk} without points yet</span>`:''}`}
+    return `${minis} models · ${num(pts)} pts${p&&pts?` · ${dec(pts/p)} pts per CHF`:''}${unk?` · <span style="color:light-dark(#9a6200,#e0a83a)">${unk} without points yet</span>`:''}`}
   function body(){if(!st.pick&&!st.custom){bd.innerHTML='';sv.disabled=true;return}sv.disabled=false;
     const mixed=new Set(st.rows.map(r=>r.fac)).size>1;
     bd.innerHTML=`<div class="abgrid"><label class="w">Box name<input data-s="name" value="${esc(st.name)}"></label>
@@ -2672,11 +2683,11 @@ function webFile(){const K='wh-file',g=k=>localStorage.getItem(K+k),s=(k,v)=>loc
     createFile:async({content})=>pick(true,content),openFile:async()=>pick(false),
     forget:async()=>{localStorage.removeItem(K+'-mode')},canFiles:!!window.showOpenFilePicker}}
 const serialize=()=>JSON.stringify(strip(S),null,1);
-function parseData(txt){const o=JSON.parse(txt);if(!o||!Array.isArray(o.units)||!Array.isArray(o.buys))throw new Error('This file isn’t a Servo collection file.');
+function parseData(txt){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('This file is damaged or isn’t a Servo collection file.')}if(!o||!Array.isArray(o.units)||!Array.isArray(o.buys))throw new Error('This file isn’t a Servo collection file.');
   o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.lists=o.lists||[];o.games=o.games||[];o.projects=o.projects||[];o.rev=o.rev||0;return o}
-function commit(quiet){trackStages();S.rev=(S.rev||0)+1;try{const o=strip(S);delete o.photos;localStorage.setItem(LP,JSON.stringify({base:seen.rev,data:o}))}catch(e){}dirty=true;if(!quiet)render();else setSync();schedule()}
+function commit(quiet){S.units.forEach(u=>{if(u.st!=='Painted'&&u.st!=='Based'&&u.pd){delete u.pd;delete u.pdEst}const n=Math.round(+u.n);if(!(n>=1))u.n=1;else if(n!==u.n&&typeof u.n==='number')u.n=n});trackStages();S.rev=(S.rev||0)+1;try{const o=strip(S);delete o.photos;localStorage.setItem(LP,JSON.stringify({base:seen.rev,data:o}))}catch(e){}dirty=true;if(!quiet)render();else setSync();schedule()}
 function schedule(){clearTimeout(timer);timer=setTimeout(flush,900);setSync()}
-const busy=()=>document.querySelector('.modal')||(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('table,.bar,label'));
+const busy=()=>document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&!/^(checkbox|radio|file|date|month)$/.test(document.activeElement.type)&&document.activeElement.closest('table,.bar,label,.modal');
 async function flush(force){
   if(!dirty||saving||!FI.mode||FI.mode==='none')return setSync();
   if(!force&&busy()){schedule();return}
@@ -2706,7 +2717,7 @@ function showConflict(other,modified){
 function setSync(){const el=document.getElementById('sync');if(!el)return;
   el.textContent=FI.error?'⚠ Not saved':saving?'Saving…':dirty?'Saving…':FI.mode==='cloud'?'Saved ✓':FI.mode==='local'?'On this device':'';}
 function keepUI(){try{localStorage.setItem(LU,JSON.stringify(UI))}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty&&!document.querySelector('.modal')){clearTimeout(timer);flush(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty){clearTimeout(timer);flush(true)}});
 
 async function loadFromFile(first){
   try{const r=await FileP.read();const o=parseData(r.content);FI={...r,error:''};delete FI.content;
@@ -2720,7 +2731,7 @@ function shell(inner){return `<header><h1>Servo</h1></header><main>${inner}</mai
 function fileError(e){root.innerHTML=shell(`<div class="onb"><h2>Can’t open your collection file</h2><p>${esc(e&&e.message||e)}</p>
   <p class="hint">If it’s in iCloud Drive or Google Drive, check that you’re online and signed in, then try again. You can also pick the file again.</p>
   <button class="pri big-b" data-ob="retry"><b>Try again</b></button><button class="big-b" data-ob="open"><b>Pick the file again</b></button><button class="big-b" data-ob="new"><b>Start a new file</b></button><p class="hint" id="ob-msg"></p></div>`)}
-function onboarding(){if(!NATIVE){root.innerHTML=shell(`<div class="onb"><h2>Welcome to Servo</h2><p>Servo keeps your collection on your own devices. Nothing is uploaded anywhere.</p><button class="pri big-b" data-ob="local"><b>Start a new collection</b><span>Add your first box with + on the Overview.</span></button>${window.showOpenFilePicker?`<button class="big-b" data-ob="open"><b>Open your collection file</b><span>The file the phone app uses, e.g. in iCloud Drive or Google Drive.</span></button><button class="big-b" data-ob="new"><b>Create a collection file</b><span>Save it in iCloud Drive or Google Drive to share it with the phone app.</span></button>`:''}<label class="big-b wbtn"><b>Open a backup file</b><span>From the phone app or another browser.</span><input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label><p class="hint" id="ob-msg"></p></div>`);return}
+function onboarding(){if(!NATIVE){root.innerHTML=shell(`<div class="onb"><div class="onbsk">${skullSVG(2.2)}</div><h2>Welcome to Servo</h2><p>Servo keeps your collection on your own devices. Nothing is uploaded anywhere.</p><button class="pri big-b" data-ob="local"><b>Start a new collection</b><span>Add your first box with + on the Overview.</span></button>${window.showOpenFilePicker?`<button class="big-b" data-ob="open"><b>Open your collection file</b><span>The file the phone app uses, e.g. in iCloud Drive or Google Drive.</span></button><button class="big-b" data-ob="new"><b>Create a collection file</b><span>Save it in iCloud Drive or Google Drive to share it with the phone app.</span></button>`:''}<label class="big-b wbtn"><b>Open a backup file</b><span>From the phone app or another browser.</span><input class="wopen" type="file" accept=".json,application/json,text/plain" hidden></label><p class="hint" id="ob-msg"></p></div>`);return}
   root.innerHTML=shell(`<div class="onb"><h2>Where should your collection live?</h2>
   <p>Everything is saved in one file that only you control. Put it in ${IOS?'iCloud Drive':'Google Drive or another cloud folder'} and every device that opens it sees the same collection.</p>
   <button class="pri big-b" data-ob="new"><b>Create a collection file</b><span>Pick a folder${IOS?' such as iCloud Drive':' such as Google Drive'}. Then bring over your collection from the web version.</span></button>
@@ -2761,7 +2772,7 @@ function parsePoints(html){
   return{t1:t1.sort((x,y)=>x[0]-y[0]),t3:t3.sort((x,y)=>x[0]-y[0])}}
 async function fetchPoints(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const t=parsePoints(await r.text());if(!t.t1.length)throw new Error('No points table found');return t}
 const guessUrl=u=>{const s=FSLUG[u.fac];return s?`https://wahapedia.ru/wh40k11ed/factions/${s}/${u.name.trim().replace(/[’']/g,'-').replace(/\s+/g,'-')}`:''};
-async function checkPoints(btn){const viaFeed=!NATIVE;if(viaFeed){btn.disabled=true;btn.textContent='Loading the weekly points…';try{FEED=null;await loadFeed()}catch(e){btn.disabled=false;btn.textContent='Couldn’t load the weekly points. Try again';return}}
+async function checkPoints(btn){const viaFeed=!NATIVE;if(viaFeed){btn.disabled=true;btn.textContent='Loading the weekly points…';try{FEED=null;await loadFeed()}catch(e){btn.disabled=false;btn.textContent='Check for new points';toast('Couldn’t reach the points feed. Check your connection and try again.');return}}
   const keys=Object.keys(S.cat).filter(k=>/^https:\/\/wahapedia\.ru\//.test(S.cat[k].url||'')&&S.units.some(u=>u.ds===k));
   const got={},fail=[];let i=0;btn.disabled=true;
   for(const k of keys){btn.textContent=`Checking ${++i} of ${keys.length}…`;try{if(viaFeed){const e=feedEntry(k,S.cat[k].fac);if(!e)throw 0;got[k]={t1:e.t,t3:S.cat[k].t3||[]}}else got[k]=await fetchPoints(S.cat[k].url)}catch(e){fail.push(k)}}
@@ -2802,7 +2813,7 @@ root.addEventListener('click',e=>{
   if(d.editWish)return editWish(S.wish.find(w=>w.id===d.editWish));
   if(d.dup){const u=S.units.find(x=>x.id===d.dup);const c={...strip(u),id:uid('u'),done:''};S.units.splice(S.units.indexOf(u)+1,0,c);return commit()}
   if(d.delbuy){if(t.dataset.sure){S.buys=S.buys.filter(b=>b.id!==d.delbuy);return commit()}t.dataset.sure=1;t.textContent='Sure?';return}
-  if(d.gotit){const w=S.wish.find(x=>x.id===d.gotit);if(w.kind==='paint'){const p=rackBy(w.k);if(p){p.st='have';p.qty=Math.max(1,p.qty||0)}S.wish=S.wish.filter(x=>x!==w);return commit()}return addBox({q:w.item,list:w.price||''},w)}
+  if(d.gotit){const w=S.wish.find(x=>x.id===d.gotit);if(w.kind==='paint'){let p=rackBy(w.k);if(!p){const q=w.p||(()=>{const[b,r]=(w.notes||'').replace('Paint · ','')&&[w.item.split(' ')[0],(w.notes||'').replace('Paint · ','')];const c=catPaint(w.item.replace(/^\S+\s/,''),r);return c&&{brand:c.brand||b,range:c.range||r,name:c.name,hex:c.hex}})();if(q){p={id:uid('c'),brand:q.brand,range:q.range,name:q.name,hex:q.hex,cont:pcont(q.brand,q.range),st:'have',qty:1,price:'',notes:''};S.paints.push(p)}}if(p){p.st='have';p.qty=Math.max(1,p.qty||0)}S.wish=S.wish.filter(x=>x!==w);return commit()}return addBox({q:w.item,list:w.price||''},w)}
   if('pick' in d){picked.has(d.pick)?picked.delete(d.pick):picked.add(d.pick);return render()}
   if('pickall' in d){const us=unitRows();picked=picked.size===us.length?new Set():new Set(us.map(u=>u.id));return render()}
   if('bulkclr' in d){picked.clear();return render()}
