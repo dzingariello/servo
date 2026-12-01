@@ -367,6 +367,130 @@ button.heapwrap:active .heap{transform:translateY(1px)}
 .yrimg{width:100%;display:block;clip-path:var(--n);box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .yteaser{display:flex!important;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px!important;margin:14px 0 0;color:var(--ink)!important;background:var(--card)!important}
 .yteaser span{flex:1;display:flex;flex-direction:column}.yteaser small{color:var(--mute);font-size:13px}.yteaser .skull{flex:none}
+/* ===== v8 polish (design review) ===== */
+:root{
+  --edge:light-dark(#dcd5c6,#2c2c32);--card:light-dark(#fffdf8,#1c1c20);--card2:light-dark(#ece8de,#29292d);
+  --faint:light-dark(#7c7c80,#8a8a90);--on-acc:light-dark(#fff,#06210f);--deep:light-dark(#17583a,#2b8a5d);
+  --s0:light-dark(#b9b4a8,#5a5a60);--s1:light-dark(#d6b37a,#9c7a45);--s2:light-dark(#4b5560,#7d8894);--s3:light-dark(#6fb58a,#3e9d6c);--s4:var(--acc);
+}
+/* dark cards keep their pixel edge and get a faint top light */
+@media(prefers-color-scheme:dark){.card,.glist,.list,.dlist,.pbox{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}
+/* text on the accent colour stays readable in dark mode */
+button.pri,.pri,.big-b.pri,.fchip.on,.chip.on,.mins button.on,.cnt,.bulk{color:var(--on-acc)!important}
+.ucinfo .tag{color:var(--on-acc)!important}
+/* sheets: clear boundary in dark, never under the status bar */
+.modal{background:light-dark(rgb(0 0 0/.38),rgb(0 0 0/.62))}
+.modal form{background:light-dark(var(--bg),#1c1c20);box-shadow:inset 0 3px 0 light-dark(#fff,#34343a);max-height:calc(100dvh - var(--sa-top) - 10px)}
+/* status-bar scrim so scrolled content never sits under the clock */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sa-top);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:6;pointer-events:none}
+/* numbers: Chakra Petch, tabular */
+.kpi b,.pilenums b,.amt,.row b,.hl b,.rackhead b,.lnum,.big{font-family:var(--px)!important;font-weight:700!important;font-variant-numeric:tabular-nums}
+.modal h3{font:700 22px/1.2 var(--px)}
+.yteaser small{font:400 14px/1.35 var(--sys)!important}
+/* inactive tabs: muted, not disabled-looking */
+nav a{color:var(--mute)}nav a.on{color:var(--acc)}
+nav a.on::before{content:"";position:absolute;top:-3px;left:22%;right:22%;height:3px;background:var(--acc)}
+nav a{position:relative}
+/* edit sheet: actions in a tidy footer */
+.modal .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1;position:sticky;bottom:calc(-20px - var(--sa-bottom));background:inherit;padding:10px 0 calc(10px + var(--sa-bottom));margin-bottom:calc(-20px - var(--sa-bottom));z-index:2}
+.modal .acts [data-x],.modal .acts [data-save],.modal .acts button.pri{flex:1 1 40%;min-height:46px}
+.modal .acts [data-del],.modal .acts [data-extra]{order:-1;flex:0 0 auto;background:none!important;box-shadow:none!important;clip-path:none!important;min-height:36px;padding:0 6px;font-size:14px}
+.modal .acts [data-extra]{color:var(--acc-ink)}
+.modal .acts .sp{display:none}
+/* overview legend and bar */
+.legend{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start;gap:0 18px;row-gap:0!important}
+.legend button{min-height:34px;justify-content:flex-start;padding-top:0!important;padding-bottom:0!important;margin:0!important}
+.muster,.seg-bar{min-height:20px}
+/* spending chart: fewer, readable month labels */
+.cols small{font-size:11px!important;overflow:visible;text-align:center;white-space:nowrap}
+.cols>*:not(:nth-child(3n+1)) small{visibility:hidden}
+.cols>*.sel small{visibility:visible;color:var(--acc-ink)}
+/* header: stable height, comfortable "+" */
+.topbar{min-height:44px}
+.addbtn{width:44px!important;height:44px!important;margin:-5px -5px -5px 0}
+/* stage selects look tappable */
+.item select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6' viewBox='0 0 4 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h4v1H3v1H2v1H2V2H1V1H0z' fill='%23777'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:8px 6px;padding-right:22px!important;min-height:36px;-webkit-appearance:none;appearance:none}
+/* segmented control: selected tab is the lighter one, also in dark */
+.seg{background:light-dark(#e4dfd3,#29292d)}
+.seg button.on{background:light-dark(#fffdf8,#3d3d44)!important;box-shadow:inset 0 -3px 0 light-dark(#dcd5c6,#1a1a1e)!important}
+/* cabinet: softer glass in dark, two-line centred labels */
+@media(prefers-color-scheme:dark){.cab{background:linear-gradient(118deg,transparent 0 22%,rgba(255,255,255,.06) 22% 25%,transparent 25% 27%,rgba(255,255,255,.04) 27% 28.5%,transparent 28.5% 70%,rgba(255,255,255,.05) 70% 72%,transparent 72%),#141c24!important}}
+.tlab{font-size:11px!important;text-align:center;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;overflow:hidden}
+/* lists: names in ink, long names ellipsis */
+.bars button{color:var(--ink)}
+.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* pile heap centred; primed minis visible in dark */
+.heapwrap{justify-content:center}
+@media(prefers-color-scheme:dark){.heap,.waiting svg{filter:drop-shadow(1px 0 0 #3a3a40) drop-shadow(-1px 0 0 #3a3a40) drop-shadow(0 -1px 0 #3a3a40)}}
+/* calendar: visible empty days in dark, first month label not clipped */
+.dc.l0{background:light-dark(#e4ded1,#2e2e34)!important}.dc.l1{background:light-dark(#b7d7bf,#24533a)!important}
+.calmon{padding-left:0}
+/* section headers line up with card content */
+h2,.grp{margin:28px 6px 8px!important}
+/* highlights secondary text */
+.hl small,.glist small{color:var(--mute)}
+/* log-session chips in an even grid */
+.mins{display:grid!important;grid-template-columns:repeat(3,1fr)}
+.mins button{width:100%}
+/* frame captions follow the theme */
+.frame span{color:light-dark(#3a2c1c,#e9dcc6)!important}
+/* chips in the pile list are lighter */
+.pbu .chip{box-shadow:inset 0 -2px 0 var(--edge);clip-path:none}
+/* welcome screen mascot */
+.onb .servo{margin:4px 0 12px}
+.big-b span{font-weight:400!important}
+/* points: "new" tag */
+.tag-new{display:inline-block;font:700 11px/1 var(--px);letter-spacing:.6px;text-transform:uppercase;padding:3px 6px;background:var(--acc-bg);color:var(--acc-ink);margin-left:6px;vertical-align:1px}
+/* units toolbar: same fill for every input */
+.tools input,.tools select,.bar input[type=search]{background:var(--card)!important;box-shadow:inset 0 -3px 0 var(--edge)}
+/* touch targets */
+.fchip{min-height:38px}.link{min-height:40px}
+
+.modal .acts [data-extra]{order:-2}.modal .acts [data-del]{margin-left:auto}
+.modal .acts:has([data-del],[data-extra]) .sp{display:block;flex:0 0 100%;height:0}
+.logbtns button{white-space:nowrap;padding-left:12px;padding-right:12px}
+/* ===== lists, battles, projects, timer ===== */
+.pbar{display:flex;gap:2px;margin-top:8px}.pbar i{flex:1;height:10px;background:var(--s0);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.pbar i.on{background:var(--acc)}.pbar.over i.on{background:#c0392b}
+.neg{color:#c0392b!important}
+.lcards{display:flex;flex-direction:column;gap:10px}
+.lcard{display:block;width:100%;text-align:left;padding:14px 16px!important;color:var(--ink)!important;background:var(--card)!important}
+.lch{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.lch b{font:700 18px/1.2 var(--px)}.lch span{font-size:13px;color:var(--mute);white-space:nowrap}
+.lcn{margin-top:4px;font-size:14px;color:var(--mute)}.lcn b{font:700 16px var(--px);color:var(--ink);font-variant-numeric:tabular-nums}
+.lhero{padding:16px}.lbig{display:flex;align-items:baseline;gap:8px;margin-top:8px}.lbig b{font:700 40px/1 var(--px);font-variant-numeric:tabular-nums}.lbig span{color:var(--mute);font-size:14px}
+.lrow{grid-template-columns:1fr auto auto!important}
+.lrow .lpts{font:700 16px var(--px);font-variant-numeric:tabular-nums;align-self:center}
+.lrow .lact{display:flex;gap:2px;align-self:center}.lrow .lact .link{min-height:40px;min-width:36px;padding:0;font-size:17px}
+.wl{color:#c9a24a}
+.stg{display:inline-block;padding:0 6px;font:600 11px/18px var(--px);background:color-mix(in srgb,var(--c) 35%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.lbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.lbtns button{min-height:42px}
+.addl .chk{display:flex;align-items:center;gap:10px}.addl .tx{flex:1;display:flex;flex-direction:column}.addl small{color:var(--mute)}.addl .dot{width:10px;height:10px;flex:none}
+.empty-play{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 18px!important}
+.empty-play h3{font:700 21px var(--px);margin:6px 0 0}.empty-play p{color:var(--mute);margin:0 0 8px;max-width:320px}
+.empty-play .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.res .on{font-weight:700}
+.res-tag{align-self:center;font:700 13px var(--px);padding:4px 8px;white-space:nowrap}
+.res-tag.rW{background:var(--acc-bg);color:var(--acc-ink)}.res-tag.rL{background:color-mix(in srgb,#c0392b 16%,var(--card));color:#c0392b}.res-tag.rD{background:var(--card2);color:var(--mute)}
+.mvpc{display:flex;align-items:center;gap:12px;padding:12px 16px!important}.mvpc span{display:flex;flex-direction:column}.mvpc small{color:var(--mute)}
+.seal{width:40px;height:40px;flex:none!important;display:flex!important;align-items:center;justify-content:center;background:#b0281f;color:#f6d46b;font:700 20px var(--px);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.frow{display:flex;justify-content:space-between;padding:8px 0}.frow+.frow{border-top:2px dotted var(--line)}.frow b{font:700 15px var(--px)}
+.proj{padding:14px 16px!important}.projh{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:none!important;box-shadow:none!important;clip-path:none!important;padding:0!important;min-height:0!important;color:var(--ink)!important;text-align:left;gap:10px}
+.projh b{font:700 17px var(--px)}.projh span{font-size:13px;color:var(--mute);white-space:nowrap}
+.pnext{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;text-align:left;padding:10px 12px!important;background:var(--card2)!important;color:var(--ink)!important}
+.pnext span{font:700 11px var(--px);text-transform:uppercase;letter-spacing:1px;color:var(--mute)}.pnext b{flex:1}.pnext small{color:var(--mute)}
+.okc{display:inline-flex;align-items:center;gap:6px;color:var(--acc-ink)}
+.bfc{border-left:4px solid var(--s1)}.bfc b{font:700 16px var(--px)}
+.tmr{display:flex;align-items:center;gap:12px;padding:12px 16px!important;color:var(--acc-ink)}.tmr span{flex:1;display:flex;flex-direction:column}.tmr b{font:700 22px var(--px);color:var(--ink);font-variant-numeric:tabular-nums}.tmr small{color:var(--mute)}
+.logbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.logbtns .pri{flex:1}
+.dc.bt{box-shadow:inset 0 0 0 2px #c0392b!important}
+.callg .dc.bt{background:transparent!important;margin-left:6px}
+.mm{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}.mm input{width:90px}
+.tray.ghost svg{opacity:.32;filter:grayscale(1)}.tray.ghost .plinth{opacity:.4}.tray.ghost .tlab{opacity:.6;font-style:italic}
+.mvp{color:#c9a24a;margin-right:2px}
+.chip.pj{background:var(--acc-bg)!important;color:var(--acc-ink)!important;display:inline-flex;align-items:center;gap:4px}
+.chk2{display:flex;align-items:center;gap:8px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--sa-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font:600 14px var(--px);z-index:40;clip-path:var(--ns);transition:opacity .4s;max-width:86vw;text-align:center}
+.toast.out{opacity:0}
 </style>
 </head>
 <body>
@@ -465,7 +589,7 @@ function pxPaths(n){if(PXC[n])return PXC[n];const g=PXI[n];if(!g)return '';let r
 const ic=(n,s=24)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${pxPaths(n)}" fill="currentColor"/></svg>`;
 /* ---------- shell ---------- */
 const TABS=[['dashboard','Overview','chart-donut-3'],['units','Units','users-group'],['cabinet','Cabinet','cabinet'],['paints','Paints','palette'],['more','More','dots']];
-const SUB={purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
+const SUB={lists:'Army lists',battles:'Battles',purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
 const TITLES={cabinet:'Display cabinet',dashboard:'Muster roll',units:'Units',purchases:'Bought',paints:'Paints',more:'More'};
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const GREET=['The Rock awaits its paint.','Thin your paints. Then thin them again.','Every painted model is a battle already won.','A steady hand serves the Emperor.','The pile of shame won’t paint itself.','Brushes ready, battle-brother?','Even a primarch started on the sprue.','Edge highlights win wars.'];
@@ -475,7 +599,7 @@ function render(){
   allocate();const v=view();UI.tab=v;keepUI();
   const ae=document.activeElement,aid=ae&&ae.id;
   const sub=SUB[v],tab=sub?'more':v,addK={dashboard:'buy',units:'unit',purchases:'buy',paints:'paint',wishlist:'wish'}[v];
-  const body=({dashboard:dash,cabinet:cabinetV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
+  const body=({dashboard:dash,cabinet:cabinetV,lists:listsV,battles:battlesV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
   root.innerHTML=`<header><div class="topbar">${sub?`<a class="back" href="#more">${ic('chevron-left',26)}More</a>`:''}<a id="sync" href="#data"></a>${addK?`<button class="addbtn" data-add="${addK}" aria-label="Add">${ic('plus',20)}</button>`:''}</div>
   <div class="titlerow"><h1>${sub?SUB[v]:TITLES[v]}</h1></div>${v==='dashboard'&&S.units.length?skullHTML().replace('<button class="bubble"','<i class="tail"></i><button class="bubble"'):''}</header>
   <nav>${TABS.map(([k,l,i])=>`<a href="#${k}" class="${k===tab?'on':''}"${k===tab?' aria-current="page"':''}>${ic(i,25)}${l}</a>`).join('')}</nav>
@@ -488,7 +612,9 @@ function moreV(){
   const row=(href,col,icon,t,s)=>`<a href="${href}"><span class="ico" style="background:${col}">${ic(icon,18)}</span><span class="tx">${t}<small>${s}</small></span><span class="chev">${ic('chevron-right',18)}</span></a>`;
   return `<div class="glist" style="margin-top:8px">
   ${row('#purchases','#8a6038','receipt','Bought',`${S.buys.length} purchase${S.buys.length==1?'':'s'} · ${money(S.buys.reduce((a,b)=>a+paid(b),0))}`)}
-  ${row('#wishlist','#c8961c','star','Wishlist',`${S.wish.length} item${S.wish.length==1?'':'s'} · ${money(S.wish.reduce((a,w)=>a+(+w.price||0),0))}`)}
+  ${row('#lists','#7a3b2e','scroll','Army lists',(()=>{ensurePlay();const b=S.lists.map(L=>({L,s:listStats(L)})).sort((a,b)=>b.s.ready-a.s.ready)[0];return S.lists.length?`${S.lists.length} list${S.lists.length==1?'':'s'}${b?` · ${esc(b.L.name)} ${pct(b.s.ready)} painted`:''}`:'Build a list from models you own'})())}
+  ${row('#battles','#5a3a7a','swords','Battles',(()=>{ensurePlay();const g=S.games,w=g.filter(x=>x.res==='W').length,l=g.filter(x=>x.res==='L').length,d=g.length-w-l;return g.length?`${g.length} game${g.length==1?'':'s'} · ${w}–${l}–${d}`:'Log your games and MVPs'})())}
+  ${row('#wishlist','#a87a00','star','Wishlist',`${S.wish.length} item${S.wish.length==1?'':'s'} · ${money(S.wish.reduce((a,w)=>a+(+w.price||0),0))}`)}
   ${row('#points','var(--acc)','swords','Points',S.catChecked?`Wahapedia, checked ${fdate(S.catChecked)}`:'Wahapedia points')}
   ${row('#data','#5b6f94','cloud','Collection file',esc(where))}</div>
   ${NATIVE?'':'<!--'}<div class="glist" style="margin-top:14px"><button data-wprev><span class="ico" style="background:#6b5b94">${ic('widget',18)}</span><span class="tx">Home-screen widget<small>Painting progress and streak at a glance</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>${NATIVE?'':'-->'}
@@ -502,7 +628,7 @@ function emptyV(){return `<div class="onb"><h2>Bring over your collection</h2>
   <textarea id="imp" placeholder="Paste your backup here"></textarea>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pri" data-import>Import</button><label class="link" style="cursor:pointer">Choose a backup file…<input id="impf" type="file" accept=".json,application/json,text/plain" hidden></label><span id="imsg" class="hint"></span></div>
   <p class="hint">Starting from scratch? Add your first box on the Bought tab with +.</p></div>`}
-function pickNext(){const order={'Primed':0,'Assembled':1,'On Sprue':2};let c=S.units.filter(u=>u.st==='Primed'||u.st==='Assembled');if(!c.length)c=S.units.filter(u=>u.st==='On Sprue');
+function pickNext(){if(typeof activeProjects==='function'){const pj=activeProjects().map(p=>projStats(p).next).filter(Boolean);if(pj.length)return pj[0]}const order={'Primed':0,'Assembled':1,'On Sprue':2};let c=S.units.filter(u=>u.st==='Primed'||u.st==='Assembled');if(!c.length)c=S.units.filter(u=>u.st==='On Sprue');
   return c.map(u=>({u,d:waitingSince(u)})).sort((a,b)=>a.d.localeCompare(b.d)||order[a.u.st]-order[b.u.st]||(+b.u.pts||0)-(+a.u.pts||0)).map(x=>x.u)[0]}
 function dash(){
   if(!S.units.length&&!S.buys.length)return emptyV();
@@ -536,7 +662,7 @@ function dash(){
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
-  ${yearTeaser()}${pointsNews()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up on the painting table</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
+  ${timerCard()}${pointsNews()}${projectCards()}${backfillCard()}${yearTeaser()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
   <h2>At a glance</h2><div class="kpis">${[['Spent',money(c.spent)],['Points per CHF',dec(ppc(c.pts,c.spent)),'new'],['Points',num(c.pts)],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Saved on discounts',money(c.saved)],['Boxes',num(c.boxes)]].map(([l,v,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
   <h2>Armies</h2><div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}"><span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts · ${money(s.spent)} · ${dec(ppc(s.pts,s.spent))} pts/CHF</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>
@@ -547,7 +673,7 @@ function dash(){
    ${bv?`<span>Cheapest per model<br><small>${esc(bv.p.box)}</small></span><b>${money(bv.a/bv.n)}</b>`:''}
    ${top?`<span>Biggest spend<br><small>${esc(top.p.box)}</small></span><b>${money(top.a)}</b>`:''}
    ${big?`<span>Biggest unit<br><small>${esc(big.name)}</small></span><b>${num(big.pts)} pts</b>`:''}
-   ${last?`<span>Last purchase<br><small>${esc(last.p.box)}</small></span><b>${Math.max(0,Math.round((Date.now()-new Date(last.p.date+'T12:00'))/864e5))} days ago</b>`:''}
+   ${last?`<span>Last purchase<br><small>${esc(last.p.box)}</small></span><b>${(d=>d===0?'today':d===1?'yesterday':d+' days ago')(Math.max(0,Math.round((Date.now()-new Date(last.p.date+'T12:00'))/864e5)))}</b>`:''}
    <span>Units still on sprue</span><b>${c.byS['On Sprue'].units}</b></div></div></div>`;
 }
 
@@ -622,9 +748,9 @@ function pointsV(){
   const last=S.ptsLog[S.ptsLog.length-1];
   const tierTxt=c=>c.t1.map(x=>`${x[0]}: ${x[1]}`).join(' · ')+(c.t3&&c.t3.length?` <span class="hint">(3rd+: ${c.t3.map(x=>x[1]).join(' / ')})</span>`:'');
   return `<div class="card"><p style="margin:0 0 6px"><b>${esc(S.catSrc||'No points list yet')}</b>${S.catChecked?` · checked ${fdate(S.catChecked)}`:''}</p>
-  <p class="hint" style="margin:0">${NATIVE?'Tap “Check for new points” to re-read every linked datasheet on Wahapedia. You’ll see what changes before anything is saved.':'Points can be refreshed from Wahapedia in the iPhone and Android app.'} Points use the 1st–2nd unit price for your model count.</p>${NATIVE?'<button class="pri" data-ptcheck style="margin-top:10px">Check for new points</button>':''}
+  <p class="hint" style="margin:0">Points update by themselves every week from Wahapedia. Tap “Check for new points” to look right now; you’ll see what changes before anything is saved. Points use the 1st–2nd unit price for your model count.</p><button class="pri" data-ptcheck style="margin-top:10px">Check for new points</button>
   ${pend.length?`<div class="warn">${pend.length} unit${pend.length>1?'s differ':' differs'} from the list. <button data-applypts class="pri" style="margin-left:8px">Apply list points</button></div>`:''}</div>
-  ${last?`<h2>Latest update · ${fdate(last.date)}</h2><div class="card">${last.ch.length?`<div class="scroll" style="border:0;max-height:none"><table class="pt"><tbody>${last.ch.map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.from??'–'} → <b>${x.to}</b></td><td class="${x.to>(x.from||0)?'up':'down'}">${x.from==null?'new':(x.to>x.from?'+':'')+(x.to-x.from)}</td></tr>`).join('')}</tbody></table></div>
+  ${last?`<h2>Latest update · ${fdate(last.date)}</h2><div class="card">${last.ch.length?`<div class="scroll" style="border:0;max-height:none"><table class="pt"><tbody>${last.ch.map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.from==null?'<b>'+x.to+'</b> pts':x.from+' → <b>'+x.to+'</b>'}</td><td class="${x.from==null?'':x.to>x.from?'up':'down'}">${x.from==null?'<span class="tag-new">new</span>':(x.to>x.from?'+':'')+(x.to-x.from)}</td></tr>`).join('')}</tbody></table></div>
    <div class="row" style="margin-top:10px"><span>Net change ${(()=>{const d=last.ch.reduce((t,x)=>t+x.to-(x.from||0),0);return(d>0?'+':'')+d})()} pts</span><button data-undopts>Undo this update</button></div>`:'<p class="hint" style="margin:0">No changes in the last check.</p>'}</div>`:''}
   ${unl.length?`<h2>Not linked to a datasheet</h2><div class="card"><p class="hint" style="margin-top:0">These keep the points you typed. Pick a datasheet, or let the app find it on Wahapedia.</p><datalist id="dl-ds">${opts(Object.keys(S.cat))}</datalist>${unl.map(u=>`<label class="row" style="align-items:center;margin:6px 0"><span style="flex:1">${esc(u.name)} · ${u.pts??'–'} pts</span><input style="flex:1" data-u="${u.id}" data-k="ds" list="dl-ds" placeholder="Datasheet name"></label>${NATIVE?`<div class="row" style="gap:6px;margin:0 0 4px"><input style="flex:2" id="wu-${u.id}" placeholder="Wahapedia link (optional)" inputmode="url" autocapitalize="off"><button data-wfind="${u.id}">Find points</button></div><p class="hint" id="wm-${u.id}" style="margin:0 0 10px"></p>`:''}`).join('')}</div>`:''}
   <h2>Your datasheets</h2><datalist id="dl-fac2">${opts(S.units.flatMap(armies).concat(['Space Marines']))}</datalist><p class="hint">“Also playable as” marks datasheets your models can field in another army. Generic Space Marines datasheets (Intercessors, Captains…) count for Space Marines automatically; Dark Angels-only ones like Deathwing Knights don’t. Change any of them here.</p><div class="scroll" style="max-height:none"><table class="pt"><thead><tr><th>Datasheet</th><th>Points by models</th><th>Units</th><th>Also playable as</th><th></th></tr></thead><tbody>${Object.entries(S.cat).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,c])=>{const us=S.units.filter(u=>u.ds===k);return `<tr><td class="l">${c.url&&/^https:\/\//.test(c.url)?`<a href="${esc(c.url)}" style="color:var(--ink)">${esc(k)}</a>`:esc(k)}</td><td>${tierTxt(c)}</td><td>${us.length}</td><td><input data-catalso="${esc(k)}" list="dl-fac2" aria-label="Also playable as" value="${esc(defAlso(k).join(', '))}" style="min-width:150px;min-height:36px;padding:4px 8px;font-size:15px"></td><td>${us.some(u=>u.lock)?'<span class="hint">manual</span>':''}</td></tr>`}).join('')}</tbody></table></div>`;
@@ -763,8 +889,8 @@ function rackV(){
   ${order.map(b=>`<h2>${esc(b)} <span style="font-weight:400">· ${groups[b].length}</span></h2>${UI.pview==='list'?`<div class="glist">${groups[b].sort((x,y)=>x.name.localeCompare(y.name)).map(p=>`<button data-paint="${p.id}">${swatch(p.hex,30)}<span class="tx">${esc(p.name)}<small>${esc(p.range)}${p.qty>1?' · '+p.qty+' pots':''}</small></span>${stTag(p.st)}</button>`).join('')}</div>`:`<div class="rack"><div class="shelf">${groups[b].sort((x,y)=>tOrd.indexOf(ptype(x.range))-tOrd.indexOf(ptype(y.range))||lum(y.hex)-lum(x.hex)).map(p=>`<button class="pot" data-paint="${p.id}" aria-label="${esc(p.name)}, ${PSTAT[p.st]}" title="${esc(p.name)}">${potSVG(p)}<span class="pn">${esc(p.name)}</span></button>`).join('')}</div></div>`}`).join('')||'<p class="empty">No paints match.</p>'}`;
 }
 function recipesList(){
-  if(!S.recipes.length)return `<div class="onb" style="text-align:center;align-items:center;margin-top:24px"><span class="crest" style="width:56px;height:56px">${ic('brush',28)}</span><p style="font-weight:600;font-size:17px">Write down your first scheme</p><p class="hint">A recipe is the list of paints and steps for one part of a model, like your armour or your bases. Give an army its recipes once, and every unit in it inherits them.</p><button class="pri" data-add="recipe">Create recipe</button></div>`;
-  return `<div class="glist" style="margin-top:4px">${S.recipes.map(r=>{const us=S.units.filter(u=>unitRecipes(u).includes(r)),miss=r.steps.filter(s=>stepStatus(s)!=='have').length;
+  if(!S.recipes.length)return `<div class="onb" style="text-align:center;align-items:center;margin-top:24px"><span class="crest" style="width:56px;height:56px">${ic('brush',28)}</span><p style="font-weight:600;font-size:17px">Write down your first scheme</p><p class="hint">A recipe is the list of paints and steps for one part of a model, like your armour or your bases. Give an army its recipes once, and every unit in it inherits them.</p><button class="pri" data-schemes>Start from a classic scheme</button><button data-add="recipe" style="margin-top:8px">Create my own recipe</button></div>`;
+  return `<p class="hint" style="margin:4px 0 8px"><button class="link" data-schemes>+ Starter paint schemes</button></p><div class="glist" style="margin-top:4px">${S.recipes.map(r=>{const us=S.units.filter(u=>unitRecipes(u).includes(r)),miss=r.steps.filter(s=>stepStatus(s)!=='have').length;
     return `<button data-recipe="${r.id}"><span class="strip">${r.steps.slice(0,6).map(s=>`<i style="background:#${esc(hx(s.hex))}"></i>`).join('')||'<i></i>'}</span><span class="tx">${esc(r.name)}<small>${r.steps.length} step${r.steps.length==1?'':'s'} · used on ${us.length} unit${us.length==1?'':'s'}${miss?` · <span style="color:var(--warn)">${miss} to restock</span>`:''}</small></span><span class="chev">${ic('chevron-right',18)}</span></button>`}).join('')}</div>
   <p class="hint" style="margin:10px 4px">Tip: set army defaults inside a recipe. Units can still swap recipes in their own edit screen.</p>`;
 }
@@ -1164,7 +1290,7 @@ const BASIC=new Set(['Basecoat','Contrast','Layer','Technical','Glaze']);
 function pick(steps,areas,prefer){const s=steps.filter(x=>areas.includes(x.area));if(!s.length)return null;
   for(const t of prefer){const f=s.find(x=>x.tech===t);if(f)return f.hex}return s[0].hex}
 function miniColors(u){const st=u.st;
-  if(st==='Assembled')return{plain:'9aa0a8',base:'9aa0a8',rim:'7c828a'};
+  if(st==='Assembled'||st==='On Sprue')return{plain:'9aa0a8',base:'9aa0a8',rim:'7c828a'};
   const steps=(typeof unitRecipes==='function'?unitRecipes(u):[]).flatMap(r=>r.steps||[]);
   const prime=pick(steps,['Armour',''],['Prime'])||steps.find(s=>s.tech==='Prime')?.hex;
   if(st==='Primed'){const p=prime&&lum(prime)>.6?'d8d3c4':'2c2d31';return{plain:p,base:p,rim:p}}
@@ -1745,8 +1871,9 @@ function trackStages(){S.log=S.log||[];S.photos=S.photos||{};
 function activity(){const M=new Map(),add=(d,sc,it)=>{if(!d)return;const o=M.get(d)||{s:0,it:[]};o.s+=sc;o.it.push(it);M.set(d,o)},logged=new Set(),U=new Map(S.units.map(u=>[u.id,u]));
   (S.log||[]).forEach(e=>{if(e.t==='st'){add(e.d,Math.max(1,Math.round((e.n||1)*((W[e.b]||0)-(W[e.a]||0))*2)),{k:'st',e,u:U.get(e.u)});logged.add(e.u+'|'+e.b)}
     else if(e.t==='ses')add(e.d,Math.max(1,Math.round((+e.m||30)/30)),{k:'ses',e,u:U.get(e.u)})});
-  S.units.forEach(u=>{if(u.pd&&!logged.has(u.id+'|Painted')&&!logged.has(u.id+'|Based'))add(u.pd,Math.max(1,Math.round((+u.n||1)*.7)),{k:'pd',u});
-    if(u.done&&u.done!==u.pd&&!logged.has(u.id+'|Based'))add(u.done,1,{k:'done',u})});
+  (S.games||[]).forEach(g=>add(g.d,2,{k:'game',e:g}));
+  S.units.forEach(u=>{if(u.pd&&!u.pdEst&&!logged.has(u.id+'|Painted')&&!logged.has(u.id+'|Based'))add(u.pd,Math.max(1,Math.round((+u.n||1)*.7)),{k:'pd',u});
+    if(u.done&&u.done!==u.pd&&!u.pdEst&&!logged.has(u.id+'|Based'))add(u.done,1,{k:'done',u})});
   return M}
 const lvl=s=>!s?0:s<3?1:s<6?2:s<10?3:4;
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1762,11 +1889,12 @@ function logCard(){const M=activity(),s=streaks(M),{cells,mon}=calGrid(M,53);
   return `<h2>Painting log</h2><section class="card logc">
   <div class="logtop"><div><b class="lnum">${s.cur}</b><span>day streak</span></div><div><b class="lnum">${s.best}</b><span>best streak</span></div><div><b class="lnum">${s.days}</b><span>days in ${new Date().getFullYear()}</span></div></div>
   <div class="calwrap" id="calwrap"><div class="calmon">${mon.map(([w,m])=>`<span style="grid-column:${w+1}">${m}</span>`).join('')}</div>
-  <div class="cal">${cells.map(c=>c.fut?'<i></i>':`<button class="dc l${c.l}" data-day="${c.k}" aria-label="${fdate(c.k)}${c.o?': '+c.o.it.length+' entries':''}"></button>`).join('')}</div></div>
-  <div class="calfoot"><span class="callg">Less ${[0,1,2,3,4].map(i=>`<i class="dc l${i}"></i>`).join('')} More</span><button class="pri sm" data-logses>${ic('brush',16)} Log a session</button></div></section>`}
+  <div class="cal">${cells.map(c=>c.fut?'<i></i>':`<button class="dc l${c.l}${c.o&&c.o.it.some(i=>i.k==='game')?' bt':''}" data-day="${c.k}" aria-label="${fdate(c.k)}${c.o?': '+c.o.it.length+' entries':''}"></button>`).join('')}</div></div>
+  <div class="calfoot"><span class="callg">Less ${[0,1,2,3,4].map(i=>`<i class="dc l${i}"></i>`).join('')} More <i class="dc l0 bt"></i> battle</span></div><div class="logbtns"><button class="pri sm" data-logses>${ic('brush',16)} Log a session</button><button class="sm" data-tstart>${ic('timer',16)} Timer</button><button class="sm" data-lbat>${ic('swords',16)} Battle</button></div></section>`}
 function dayItem(it){const u=it.u,nm=u?esc(u.name):'Removed unit';
   if(it.k==='st')return `<div class="dli"><i style="background:${SC[it.e.b]}"></i><span><b>${nm}</b><small>${esc(it.e.a)} → ${esc(it.e.b)} · ${it.e.n} model${it.e.n==1?'':'s'}</small></span></div>`;
   if(it.k==='ses')return `<div class="dli"><i class="ses">${ic('brush',14)}</i><span><b>${it.e.m?it.e.m+' min painting':'Painting session'}</b><small>${u?nm+' · ':''}${esc(it.e.note||'')}</small></span><button type="button" class="link" data-delses="${it.e.id}">Remove</button></div>`;
+  if(it.k==='game'){const g=it.e;return `<div class="dli"><i class="ses">${ic('swords',14)}</i><span><b>${RES[g.res]} vs ${esc(g.oppFac||g.opp||'?')}</b><small>${esc(g.fac)}${g.vp!==''&&g.vp!=null?' · '+esc(g.vp)+'–'+esc(g.ovp||0):''}${g.mission?' · '+esc(g.mission):''}</small></span><button type="button" class="link" data-gedit="${g.id}">Edit</button></div>`}
   return `<div class="dli"><i style="background:${SC[it.k==='done'?'Based':'Painted']}"></i><span><b>${nm}</b><small>${it.k==='done'?'Finished':'Painted'} · ${u?u.n:0} model${u&&u.n==1?'':'s'}</small></span></div>`}
 function openDay(k){const M=activity(),o=M.get(k);
   const {close}=sheet(`<h3 class="w">${new Date(k+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3>
@@ -1774,17 +1902,18 @@ function openDay(k){const M=activity(),o=M.get(k);
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Close</button><button type="button" class="pri" data-addses>Log a session</button></div>`,(e,cl)=>{
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.delses){S.log=S.log.filter(x=>x.id!==t.dataset.delses);cl();commit();openDay(k)}
-    if('addses' in t.dataset){cl();logSession(k)}})}
-function logSession(day){const opts=S.units.filter(u=>u.st!=='N/A').sort((a,b)=>(STO[a.st]===2?-1:0)-(STO[b.st]===2?-1:0)||a.name.localeCompare(b.name));let m=30;
+    if('addses' in t.dataset){cl();logSession(k)}
+    if(t.dataset.gedit){cl();battleSheet(S.games.find(g=>g.id===t.dataset.gedit))}})}
+function logSession(day,pre){const opts=S.units.filter(u=>u.st!=='N/A').sort((a,b)=>(STO[a.st]===2?-1:0)-(STO[b.st]===2?-1:0)||a.name.localeCompare(b.name));let m=(pre&&pre.m)||30;
   const {close}=sheet(`<h3 class="w">Log a painting session</h3>
   <label class="w">Date<input name="d" type="date" value="${day||tkey()}"></label>
-  <div class="w"><span class="lbl">How long</span><div class="mins">${[15,30,60,90,120,180].map(x=>`<button type="button" data-m="${x}" class="${x===m?'on':''}">${x<60?x+' min':x/60+' h'}</button>`).join('')}</div></div>
-  <label class="w">Unit (optional)<select name="u"><option value="">—</option>${opts.map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.st)}</option>`).join('')}</select></label>
+  <div class="w"><span class="lbl">How long</span><div class="mins">${[15,30,60,90,120,180].map(x=>`<button type="button" data-m="${x}" class="${x===m?'on':''}">${x<60?x+' min':x/60+' h'}</button>`).join('')}</div><label class="mm">Minutes<input name="mm" type="number" inputmode="numeric" min="1" value="${m}"></label></div>
+  <label class="w">Unit (optional)<select name="u"><option value="">Any unit</option>${opts.map(u=>`<option value="${u.id}"${pre&&pre.u===u.id?' selected':''}>${esc(u.name)} · ${esc(u.st)}</option>`).join('')}</select></label>
   <label class="w">Note<input name="note" placeholder="Edge highlights on the shoulder pads"></label>
   <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,mm)=>{
     const t=e.target.closest('button');if(!t)return;
-    if(t.dataset.m){m=+t.dataset.m;mm.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===t))}
-    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));S.log=S.log||[];S.log.push({id:uid('l'),d:f.d||tkey(),t:'ses',m,u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
+    if(t.dataset.m){m=+t.dataset.m;mm.querySelector('[name=mm]').value=m;mm.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===t))}
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(mm.querySelector('form')));S.log=S.log||[];S.log.push({id:uid('l'),d:f.d||tkey(),t:'ses',m:Math.max(1,+f.mm||m),u:f.u||undefined,note:f.note.trim()});cl();commit()}})}
 
 /* ---------- pile of shame ---------- */
 function boxGrid(u,seed){const n=+u.n||0,w=n>=10?44:n>=4?34:26,h=n>=10?26:n>=4?22:18,g=Array.from({length:h},()=>Array(w).fill(null));
@@ -1865,6 +1994,9 @@ function skullLines(){const L=[],M=activity(),s=streaks(M),P=pileUnits(),pm=P.re
   if(bought>painted&&bought)L.push(`This month: ${bought} models bought, ${painted} painted. Bold strategy.`);
   if(pm)L.push(`Pile of shame: ${num(pm)} models, ${money(val)}. I am only counting. Silently.`);
   if(next){const w=waitText(waitingSince(next));L.push(`${next.name} has been ${next.st.toLowerCase()} ${w?w.replace('waiting ','for ').replace('since today','since today'):'for a while'}. Its turn, surely?`)}
+  (typeof activeProjects==='function'?activeProjects():[]).slice(0,1).forEach(P=>{const ps=projStats(P);if(ps.left>0&&ps.days!=null&&ps.days>=0)L.unshift(`${P.name}: ${ps.days===0?'due today':ps.days+' day'+(ps.days==1?'':'s')+' left'}, ${ps.left} model${ps.left==1?'':'s'} to go.${ps.next?' Start with '+ps.next.name+'.':''}`);else if(ps.left===0&&ps.total)L.unshift(`${P.name} is done. Glorious. Close it and pick the next one.`)});
+  if(S.timer&&S.timer.start)L.unshift(`Timer running: ${fmtDur(Date.now()-S.timer.start)}. Keep those brushes wet.`);
+  const gs=(S.games||[]);if(gs.length){const w=gs.filter(g=>g.res==='W').length;L.push(`${gs.length} battle${gs.length==1?'':'s'} logged, ${w} won. The Emperor approves of statistics.`)}else if(S.units.some(u=>STO[u.st]>=3))L.push('Your painted models have never seen a table. Log a battle when they do.');
   if(low.length)L.push(`${low[0].name} is ${low[0].st==='empty'?'empty':'running low'}. Add it to the wishlist?`);
   if(h>=23||h<5)L.push('It’s late. Steady hands need sleep, battle-brother.');
   const done=S.units.filter(u=>u.st==='Painted'||u.st==='Based').reduce((t,u)=>t+(+u.n||0),0);if(done)L.push(`${num(done)} models in the cabinet, painted. Glorious.`);
@@ -1884,24 +2016,25 @@ function formation(m,n,s){const fw=m.w*s,fh=m.h*s,step=Math.max(1,Math.round(fw*
   for(let i=0;i<front;i++)html+=`<span class="fig" style="left:${dx+i*step}px;bottom:0">${svg}</span>`;
   return{html,w:Math.max(back?(back-1)*step+fw:0,dx+(front-1)*step+fw),h:fh+dy}}
 function trayHTML(u,n,s=1,label=true){const f=formation(miniGrid(u),n,s),tw=Math.max(f.w+10,label?60:0);
-  return{w:tw,h:f.h,html:`<button class="tray" data-ucard="${u.id}" style="width:${tw}px" aria-label="${esc(u.name)}: ${n} model${n==1?'':'s'}, ${esc(u.st)}"><span class="tfig" style="width:${f.w}px;height:${f.h}px">${f.html}</span><span class="plinth"><i style="background:${SC[u.st]}"></i></span>${label?`<span class="tlab">${esc(u.name)}</span>`:''}</button>`}}
+  const mv=typeof mvps==='function'?mvps(u.id):0;
+  return{w:tw,h:f.h,html:`<button class="tray${u.st==='On Sprue'?' ghost':''}" data-ucard="${u.id}" style="width:${tw}px" aria-label="${esc(u.name)}: ${n} model${n==1?'':'s'}, ${esc(u.st)}"><span class="tfig" style="width:${f.w}px;height:${f.h}px">${f.html}</span><span class="plinth"><i style="background:${SC[u.st]}"></i></span>${label?`<span class="tlab">${mv?'<b class="mvp">★</b>':''}${esc(u.name)}</span>`:''}</button>`}}
 function shelvesFor(us){const W0=cabW(),items=[];
   us.forEach(u=>squads(u).forEach(n=>items.push({u,...trayHTML(u,n)})));
   items.sort((a,b)=>a.h-b.h||STO[b.u.st]-STO[a.u.st]||a.u.name.localeCompare(b.u.name));
   const shelves=[];let cur=[],w=0;
   items.forEach(it=>{if(w+it.w>W0&&cur.length){shelves.push(cur);cur=[];w=0}cur.push(it);w+=it.w+10});if(cur.length)shelves.push(cur);
   return shelves.map(sh=>`<div class="cshelf">${sh.map(it=>it.html).join('')}</div>`).join('')}
-function cabinetV(){UI.cseg=UI.cseg||'cab';const all=S.units.filter(onShow),facs=[...new Set(all.map(u=>u.fac||'No faction'))].sort(),cf=facs.includes(UI.cfac)?UI.cfac:'';
+function cabinetV(){UI.cseg=UI.cseg||'cab';const all=S.units.filter(onShow),gh=UI.ghost===false?[]:S.units.filter(u=>u.st==='On Sprue'),facs=[...new Set(all.concat(gh).map(u=>u.fac||'No faction'))].sort(),cf=facs.includes(UI.cfac)?UI.cfac:'';
   const us=all.filter(u=>!cf||(u.fac||'No faction')===cf),models=us.reduce((t,u)=>t+(+u.n||0),0),painted=us.filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.n||0),0),ph=Object.keys(S.photos||{}).length;
   const head=`<div class="bar"><span class="seg"><button data-cseg="cab" class="${UI.cseg==='cab'?'on':''}">Cabinet</button><button data-cseg="gal" class="${UI.cseg==='gal'?'on':''}">Photos${ph?' '+ph:''}</button></span></div>
   ${facs.length>1?`<div class="fchips">${['',...facs].map(f=>`<button class="fchip ${f===cf?'on':''}" data-cfac="${esc(f)}">${f?esc(f):'All'}</button>`).join('')}</div>`:''}`;
   if(UI.cseg==='gal'){const list=S.units.filter(u=>S.photos&&S.photos[u.id]&&(!cf||(u.fac||'No faction')===cf)).sort((a,b)=>(b.pd||b.done||'').localeCompare(a.pd||a.done||''));
     return head+(list.length?`<div class="gal">${list.map(u=>`<button class="frame" data-ucard="${u.id}"><img src="${S.photos[u.id]}" alt="${esc(u.name)}" loading="lazy"><span>${esc(u.name)}</span></button>`).join('')}</div>`:`<div class="card hint">No photos yet. Open a unit and tap <b>Add photo</b>. One photo per unit, it shows up here like a frame on the wall.</div>`)}
-  if(!all.length)return head+`<div class="card hint">The cabinet fills up as soon as you build something. Set a unit to <b>Assembled</b> and it moves in here.</div>`;
+  if(!all.length&&!gh.length)return head+`<div class="card hint">The cabinet fills up as soon as you build something. Set a unit to <b>Assembled</b> and it moves in here.</div>`;
   const groups=cf?[cf]:facs;
   return head+cabSearchBox()+`<p class="hint">${num(models)} models on display · ${num(painted)} painted. Each unit stands together on its own plinth, split into its smallest legal size. Grey is bare plastic, dark is primed, colours come from your recipes. Tap a unit.</p>`+
-   groups.map(f=>{const g=us.filter(u=>(u.fac||'No faction')===f);if(!g.length)return'';const gm=g.reduce((t,u)=>t+(+u.n||0),0),gp=g.filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.n||0),0);
-     return `<h2>${esc(f)} <span class="hcount">${gp}/${gm} painted</span></h2><div class="cab"><div class="cabtop"></div>${shelvesFor(g)}</div>`}).join('');}
+   groups.map(f=>{const g=us.filter(u=>(u.fac||'No faction')===f),gg=gh.filter(u=>(u.fac||'No faction')===f);if(!g.length&&!gg.length)return'';const gm=g.reduce((t,u)=>t+(+u.n||0),0),gp=g.filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.n||0),0);
+     return `<h2>${esc(f)} <span class="hcount">${gm?gp+'/'+gm+' painted':'nothing built yet'}</span></h2><div class="cab"><div class="cabtop"></div>${shelvesFor(g.concat(gg))}</div>`}).join('')+(S.units.some(u=>u.st==='On Sprue')?`<p class="hint" style="text-align:center"><button class="link" data-ghost>${UI.ghost===false?'Show':'Hide'} unbuilt units</button></p>`:'');}
 function photoField(u){const p=u&&S.photos&&S.photos[u.id];return `<div class="w photo" id="photobox">${photoInner(p)}</div>`}
 function photoInner(p){return `${p?`<img src="${p}" alt="">`:''}<div class="pacts"><label class="pbtn">${ic('camera',18)} ${p?'Replace photo':'Add photo'}<input type="file" accept="image/*" hidden data-photo></label>${p?'<button type="button" class="link" data-rmphoto>Remove</button>':''}</div>`}
 function shrink(file){return new Promise((ok,bad)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(url);bad(new Error('That picture couldn’t be opened.'))};im.src=url})}
@@ -1915,13 +2048,14 @@ function baseFields(u){const fi=facIndex(u.fac),fg=figOf({...u,shape:''}),auto=f
 function unitCard(u){if(!u)return;const p=S.photos&&S.photos[u.id],rec=unitRecipes(u);
   const {close}=sheet(`<h3 class="w">${esc(u.name)}</h3>
   <div class="w ucard"><div class="ucfig">${(()=>{const q=squads(u),t2=trayHTML(u,q[0]||1,2,false),t=t2.w>190?trayHTML(u,q[0]||1,1,false):t2;return t.html.replace('<button','<span').replace('</button>','</span>')})()}</div>
-   <div class="ucinfo"><span class="tag" style="background:${SC[u.st]};color:${STO[u.st]>=2?'#fff':'var(--ink)'}">${esc(u.st)}</span><span>${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'no pts':u.pts+' pts'}</span><span>${esc(baseLabel(baseOf(u)))} base${squads(u).length>1?` · ${squads(u).length} squads of ${minSize(u)}+`:''}</span>${rec.length?`<span class="dots">${rec.flatMap(r=>r.steps).slice(0,8).map(s=>`<i style="background:#${esc(hx(s.hex))}"></i>`).join('')}</span>`:''}${u.pd?`<span>Painted ${fdate(u.pd)}</span>`:''}</div></div>
+   <div class="ucinfo"><span class="tag" style="background:${SC[u.st]};color:${STO[u.st]==3?'#0f2e1d':STO[u.st]>=2?'#fff':'var(--ink)'}">${esc(u.st)}</span><span>${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'no pts':u.pts+' pts'}</span><span>${esc(baseLabel(baseOf(u))).replace(/^(.*)$/,m=>/base\)?$/i.test(m)?m:m+' base')}${squads(u).length>1?` · ${squads(u).length} squads of ${minSize(u)}+`:''}</span>${rec.length?`<span class="dots">${rec.flatMap(r=>r.steps).slice(0,8).map(s=>`<i style="background:#${esc(hx(s.hex))}"></i>`).join('')}</span>`:''}${u.pd?`<span>${u.pdEst?'Painted around':'Painted'} ${u.pdEst?new Date(u.pd).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):fdate(u.pd)}</span>`:''}${(()=>{const g=gamesOf(u.id),mv=mvps(u.id);return g||mv?`<span>${g} game${g==1?'':'s'}${mv?` · ★ ${mv}× MVP`:''}</span>`:''})()}</div></div>
   ${photoField(u)}
-  <div class="acts w"><span class="sp"></span><button type="button" data-x>Close</button><button type="button" class="pri" data-ued>Edit unit</button></div>`,(e,cl)=>{if(e.target.closest('[data-ued]')){cl();editUnit(u)}});
+  <div class="acts w">${STO[u.st]>=0&&STO[u.st]<4?`<button type="button" data-unext="${u.id}">Mark ${esc(['Assembled','Primed','Painted','Based'][STO[u.st]])}</button>`:''}<span class="sp"></span><button type="button" data-x>Close</button><button type="button" class="pri" data-ued>Edit unit</button></div>`,(e,cl)=>{if(e.target.closest('[data-ued]')){cl();editUnit(u)}const nx=e.target.closest('[data-unext]');if(nx){playClick(nx,nx.dataset)}});
   wirePhoto(u)}
 
 /* ---------- clicks ---------- */
 function featClick(t,d){
+  if(typeof playClick==='function'&&playClick(t,d))return true;
   if(d.day){openDay(d.day);return true}
   if('logses' in d){logSession();return true}
   if('skull' in d){UI.sk=(UI.sk||0)+1;const L=skullLines();const b=document.querySelector('.bubble');if(b){b.textContent=L[UI.sk%L.length];b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}const k=document.querySelector('.skbtn');if(k){k.classList.remove('zap');void k.offsetWidth;k.classList.add('zap')}keepUI();return true}
@@ -1934,6 +2068,7 @@ function featClick(t,d){
   if('wprev' in d){widgetPreview();return true}
   if('wdl' in d){webDownload();return true}
   if('pnok' in d){UI.pnews=null;keepUI();render();return true}
+  if('ghost' in d){UI.ghost=UI.ghost===false;keepUI();render();return true}
   return false}
 function afterRender(v){webBoot();if(v==='cabinet'&&UI.cq)cabSearch(UI.cq,true,true);if(!STG&&S&&S.units)trackStages();const c=document.getElementById('calwrap');if(c)c.scrollLeft=c.scrollWidth;scheduleWidget()}
 let rsz=null;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(view()==='cabinet'&&!document.querySelector('.modal'))render()},250)});
@@ -2061,9 +2196,9 @@ function pileList(){const sprue=S.units.filter(u=>u.st==='On Sprue'),built=S.uni
   const boxes={};sprue.forEach(u=>{const k=u.box||'Without a box';(boxes[k]=boxes[k]||{name:k,units:[],val:0,n:0});boxes[k].units.push(u);boxes[k].val+=u._cost||0;boxes[k].n+=+u.n||0});
   const list=Object.values(boxes).sort((a,b)=>b.val-a.val),tot=list.reduce((t,b)=>t+b.val,0)+built.reduce((t,u)=>t+(u._cost||0),0);
   sheet(`<h3 class="w">Pile of shame</h3><p class="w hint" style="margin:0">${money(tot)} of unpainted plastic. Boxes still on the sprue, most valuable first. Tap a unit to open it.</p>
-  ${list.length?`<div class="w plist">${list.map(b=>`<div class="pbox"><div class="pbh"><b>${esc(b.name)}</b><span>${money(b.val)}</span></div><div class="pbu">${b.units.map(u=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)}${u.n>1?' ×'+u.n:''}</button>`).join('')}</div></div>`).join('')}</div>`:'<p class="w hint">Nothing left on the sprue.</p>'}
+  ${list.length?`<div class="w plist">${list.map(b=>`<div class="pbox"><div class="pbh"><b>${esc(b.name)}</b><span>${money(b.val)}</span></div><div class="pbu">${Object.values(b.units.reduce((a,u)=>{const k=u.name;(a[k]=a[k]||{u,c:0}).c++;return a},{})).map(({u,c})=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)}${c>1?' ×'+c:u.n>1?' · '+u.n:''}</button>`).join('')}<button type="button" class="chip pj" data-pbox="${esc(b.name)}">${ic('flag',12)} Make it a project</button></div></div>`).join('')}</div>`:'<p class="w hint">Nothing left on the sprue.</p>'}
   ${built.length?`<h3 class="w" style="margin-top:14px">Built, waiting for paint</h3><div class="w plist"><div class="pbox"><div class="pbu">${built.sort((a,b)=>(waitingSince(a)||'').localeCompare(waitingSince(b)||'')).map(u=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)} · ${esc(u.st.toLowerCase())}${waitText(waitingSince(u))?' · '+waitText(waitingSince(u)).replace('waiting ',''):''}</button>`).join('')}</div></div></div>`:''}
-  <div class="acts w"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`,(e,cl)=>{const b=e.target.closest('[data-pu]');if(b){cl();unitCard(S.units.find(u=>u.id===b.dataset.pu))}})}
+  <div class="acts w"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`,(e,cl)=>{const b=e.target.closest('[data-pu]');if(b){cl();unitCard(S.units.find(u=>u.id===b.dataset.pu))}const pb=e.target.closest('[data-pbox]');if(pb){cl();playClick(pb,pb.dataset)}})}
 
 /* ---------- year in review: a shareable pixel card ---------- */
 function yearStats(y){const ys=String(y),M=activity(),days=[...M.keys()].filter(k=>k.startsWith(ys)).sort();
@@ -2076,9 +2211,11 @@ function yearStats(y){const ys=String(y),M=activity(),days=[...M.keys()].filter(
   const fav=Object.entries(paint).sort((a,b)=>b[1]-a[1])[0];
   const arm={};fin.forEach(u=>{arm[u.fac||'—']=(arm[u.fac||'—']||0)+(+u.n||0)});const top=Object.entries(arm).sort((a,b)=>b[1]-a[1])[0];
   const minis=[];fin.slice().sort((a,b)=>(+b.pts||0)-(+a.pts||0)).forEach(u=>{if(minis.length<9&&!minis.some(m=>m.fac===u.fac&&shapeOf(m)===shapeOf(u)&&m.name===u.name))minis.push(u)});
-  return{y,models,units:fin.length,days:days.length,best,spent,boxes:buys.length,fav:fav?fav[0]:'',top:top?top[0]:'',minis,pile:pileUnits().reduce((t,u)=>t+(+u.n||0),0)}}
+  const games=(S.games||[]).filter(g=>(g.d||'').startsWith(ys)),gr={W:0,L:0,D:0};games.forEach(g=>gr[g.res]++);
+  const mins=(S.log||[]).filter(e=>e.t==='ses'&&(e.d||'').startsWith(ys)).reduce((t,e)=>t+(+e.m||0),0);
+  return{y,models,units:fin.length,days:days.length,best,spent,boxes:buys.length,fav:fav?fav[0]:'',top:top?top[0]:'',minis,pile:pileUnits().reduce((t,u)=>t+(+u.n||0),0),games:games.length,gr,hours:Math.round(mins/60)}}
 function yearCard(st){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  const bands=['#0b231a','#0f2e22','#123d2b','#16492f'];for(let i=0;i<H;i+=30){x.fillStyle=bands[Math.min(3,Math.floor((1-Math.abs(i-H*.45)/(H*.6))*4))]||bands[0];x.fillRect(0,i,W,30)}
+  x.fillStyle='#0f2e22';x.fillRect(0,0,W,H);for(let y=0;y<60;y+=6)for(let xx=(y/6)%2*6;xx<W;xx+=12){x.fillStyle='#0b231a';x.fillRect(xx,y,6,6);x.fillRect(xx,H-6-y,6,6)}
   const T=(t,px,py,sz,col,al)=>{x.font=`700 ${sz}px "Chakra Petch"`;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py)};
   const P=(t,px,py,sz,col,al)=>{x.font=`600 ${sz}px "Chakra Petch"`;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,px,py)};
   /* skull */const g=skullGrid(),s=6;g.forEach((r,j)=>r.forEach((cl,i)=>{if(!cl)return;x.fillStyle=cl.c==='acc'?'#4cc38a':cl.c;x.fillRect(80+i*s,70+j*s,s,s)}));
@@ -2086,24 +2223,26 @@ function yearCard(st){const W=1080,H=1350,c=document.createElement('canvas');c.w
   /* stat tiles */const tile=(i,big,lab)=>{const col=i%2,row=Math.floor(i/2),tx=80+col*470,ty=330+row*190;x.fillStyle='rgba(255,255,255,.06)';x.fillRect(tx,ty,440,165);x.fillStyle='#4cc38a';x.fillRect(tx,ty+159,440,6);
     let sz=72;x.font=`700 ${sz}px "Chakra Petch"`;while(x.measureText(big).width>400&&sz>28){sz-=4;x.font=`700 ${sz}px "Chakra Petch"`}T(big,tx+24,ty+60+sz*.55,sz,'#f2efe6');P(lab,tx+24,ty+140,30,'#9fc9b0')};
   const chf=Math.round(st.spent).toLocaleString('de-CH');
-  tile(0,String(st.models),`model${st.models==1?'':'s'} painted`);tile(1,String(st.best),`day best streak`);
-  tile(2,String(st.days),`painting day${st.days==1?'':'s'}`);tile(3,`${chf}`,`CHF spent · ${st.boxes} box${st.boxes==1?'':'es'}`);
-  /* favourite paint + army */x.fillStyle='rgba(255,255,255,.06)';x.fillRect(80,920,910,120);P('Favourite paint',110,965,28,'#9fc9b0');
-  let fs=46;const fav=st.fav||'—';x.font=`700 ${fs}px "Chakra Petch"`;while(x.measureText(fav.toUpperCase()).width>850&&fs>22){fs-=3;x.font=`700 ${fs}px "Chakra Petch"`}T(fav.toUpperCase(),110,1018,fs,'#f2efe6');
+  const cand=[[st.models,String(st.models),`model${st.models==1?'':'s'} painted`],[st.best,String(st.best),`day best streak`],[st.games,`${st.gr.W}–${st.gr.L}–${st.gr.D}`,`${st.games} battle${st.games==1?'':'s'} · W–L–D`],[st.hours,String(st.hours),`hour${st.hours==1?'':'s'} painted`],[st.days,String(st.days),`painting day${st.days==1?'':'s'}`],[st.spent,chf,`CHF spent · ${st.boxes} box${st.boxes==1?'':'es'}`],[st.units,String(st.units),`unit${st.units==1?'':'s'} finished`]].filter(c=>c[0]>0).slice(0,4);
+  if(!cand.length)cand.push([0,'0','models painted']);cand.forEach((c,i)=>tile(i,c[1],c[2]));
+  /* favourite paint (or the army you painted most) */const fy=330+Math.ceil(cand.length/2)*190+10;const favL=st.fav?'Favourite paint':'Most painted army',favV=st.fav||st.top||'';if(favV){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(80,fy,910,120);P(favL,110,fy+45,28,'#9fc9b0')}
+  let fs=46;const fav=favV;x.font=`700 ${fs}px "Chakra Petch"`;while(x.measureText(fav.toUpperCase()).width>850&&fs>22){fs-=3;x.font=`700 ${fs}px "Chakra Petch"`}if(fav)T(fav.toUpperCase(),110,fy+98,fs,'#f2efe6');
   /* shelf of what got painted */const shelfY=1230;x.fillStyle='#6b4a2c';x.fillRect(60,shelfY,W-120,14);x.fillStyle='#4a321e';x.fillRect(60,shelfY+14,W-120,8);
-  let mx=90;const grids=st.minis.map(u=>miniGrid(u)),sc=Math.max(2,Math.min(3,Math.floor(170/Math.max(1,...grids.map(m=>m.h)))));
-  grids.forEach(m=>{if(mx+m.w*sc>W-90)return;m.g.forEach((r,j)=>r.forEach((cl,i)=>{if(!cl)return;x.fillStyle=cl;x.fillRect(mx+i*sc,shelfY-m.h*sc+j*sc,sc,sc)}));mx+=m.w*sc+14});
+  let mx=90;const grids=st.minis.map(u=>miniGrid(u));
+  grids.forEach(m=>{const sc=Math.max(1,Math.min(4,Math.round(110/m.h)));if(mx+m.w*sc>W-90)return;m.g.forEach((r,j)=>r.forEach((cl,i)=>{if(!cl)return;x.fillStyle=cl;x.fillRect(mx+i*sc,shelfY-m.h*sc+j*sc,sc,sc)}));mx+=m.w*sc+14});
   if(!grids.length)P('Paint something and it stands here next year.',W/2,shelfY-40,30,'#9fc9b0','center');
-  P(st.top?`Most painted: ${st.top}`:'',80,1300,28,'#9fc9b0');P('dzingariello.github.io/servo',W-80,1300,26,'#5f8f74','right');
+  P(st.fav&&st.top?`Most painted: ${st.top}`:'',80,1300,28,'#9fc9b0');P('dzingariello.github.io/servo',W-80,1300,30,'#8fbfa3','right');
   return c}
 async function yearReview(y){try{await Promise.all([document.fonts.load('700 40px "Chakra Petch"'),document.fonts.load('600 30px "Chakra Petch"')])}catch(e){}
   y=y||new Date().getFullYear();const yrs=[...new Set([...S.units.map(u=>(u.pd||'').slice(0,4)),...S.buys.map(b=>(b.date||'').slice(0,4)),String(new Date().getFullYear())].filter(Boolean))].sort().reverse();
   const st=yearStats(y),cv=yearCard(st),url=cv.toDataURL('image/png');
   sheet(`<h3 class="w">Your year in review</h3>${yrs.length>1?`<div class="w"><span class="seg">${yrs.slice(0,4).map(v=>`<button type="button" data-yr="${v}" class="${+v===+y?'on':''}">${v}</button>`).join('')}</span></div>`:''}
+  ${undated().length?`<p class="w hint" style="margin:0">${undated().length} finished units have no date. <button type="button" class="link" data-bf>Fill in dates</button> to count them in the right year.</p>`:''}
   <div class="w"><img class="yrimg" src="${url}" alt="${st.y} in review: ${st.models} models painted, best streak ${st.best} days, ${st.days} painting days, CHF ${Math.round(st.spent)} spent"></div>
   <div class="acts w"><button type="button" data-x>Close</button><span class="sp"></span><button type="button" class="pri" data-yshare>Share</button></div>`,async(e,cl)=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.yr){cl();yearReview(+b.dataset.yr);return}
+    if('bf' in b.dataset){cl();backfillSheet();return}
     if('yshare' in b.dataset){buzz();const b64=url.split(',')[1],name=`servo-${st.y}.png`;
       try{if(NATIVE){const P=wplug();if(P)await P.shareImage({png:b64,name});return}
         const blob=await (await fetch(url)).blob(),file=new File([blob],name,{type:'image/png'});
@@ -2113,6 +2252,214 @@ function yearTeaser(){const m=new Date().getMonth();if(m!==11&&m!==0)return'';co
   return `<button class="card yteaser" data-yreview="${y}">${skullSVG(1)}<span><b>Your ${y} in review</b><small>Models painted, best streak, favourite paint. Ready to share.</small></span>${ic('chevron-right',18)}</button>`}
 function promptPainted(u){return promptFinished(u)}
 function cabSearchBox(){return `<div class="csearch">${ic('search',16)}<input id="cabq" type="search" inputmode="search" enterkeyhint="search" placeholder="Find a unit in the cabinet" value="${esc(UI.cq||'')}" autocomplete="off"><span id="cabn"></span></div>`}
+
+/* ================= play, plan, paint: lists · battles · projects · backfill · schemes · timer ================= */
+PXI.swords=['#..........#','.#........#.','..#......#..','...#....#...','....#..#....','.....##.....','.....##.....','....#..#....','.##.#..#.##.','.###....###.','##........##','#..........#'];
+PXI.scroll=['.##########.','#..........#','.#.######.#.','.#........#.','.#.######.#.','.#........#.','.#.####...#.','.#........#.','.#.######.#.','#..........#','.##########.','............'];
+PXI.flag=['.#..........','.##########.','.#########..','.##########.','.#########..','.##########.','.#..........','.#..........','.#..........','.#..........','.#..........','###.........'];
+PXI.timer=['....####....','.....##.....','...######...','..#......#..','.#...#....#.','.#...#....#.','.#...###..#.','.#........#.','.#........#.','..#......#..','...######...','............'];
+const RES={W:'Win',L:'Loss',D:'Draw'};
+function ensurePlay(){S.lists=S.lists||[];S.games=S.games||[];S.projects=S.projects||[]}
+const unitBy=id=>S.units.find(u=>u.id===id);
+const facNames=()=>[...new Set(S.units.flatMap(u=>armies(u)))].filter(Boolean).sort();
+const allFactions=()=>FIG.FACTIONS.map(F=>F.n);
+
+/* ---------- army lists from owned models ---------- */
+function listEntries(L){return(L.units||[]).map(e=>({...e,unit:unitBy(e.u)})).filter(e=>e.unit)}
+function listStats(L){const es=listEntries(L),seen={};
+  const pts=es.map(e=>{const u=e.unit,c=S.cat&&S.cat[u.ds],k=u.ds||u.name;seen[k]=(seen[k]||0)+1;if(u.lock||!c)return +u.pts||0;
+    const t=(seen[k]>=3&&c.t3&&c.t3.length)?c.t3:c.t1;const p=pickPts(t,u.n);return p==null?(+u.pts||0):p});
+  const tot=pts.reduce((a,b)=>a+b,0),models=es.reduce((t,e)=>t+(+e.unit.n||0),0),painted=es.filter(e=>STO[e.unit.st]>=3).reduce((t,e)=>t+(+e.unit.n||0),0);
+  const g=S.games.filter(x=>x.list===L.id),rec={W:0,L:0,D:0};g.forEach(x=>rec[x.res]=(rec[x.res]||0)+1);
+  return{es,pts,tot,models,painted,ready:models?painted/models:0,games:g.length,rec}}
+const eligible=fac=>S.units.filter(u=>u.st!=='N/A'&&armies(u).includes(fac));
+function paintedPts(fac){return eligible(fac).filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.pts||0),0)}
+function bestArmy(){let b=null;facNames().forEach(f=>{const p=paintedPts(f);if(!b||p>b.p)b={f,p}});return b}
+function fillPainted(L){const inL=new Set(L.units.map(e=>e.u));let added=0;
+  eligible(L.fac).filter(u=>STO[u.st]>=3&&!inL.has(u.id)).sort((a,b)=>(+b.pts||0)-(+a.pts||0)).forEach(u=>{
+    L.units.push({u:u.id});if(listStats(L).tot>L.limit)L.units.pop();else added++});return added}
+function ptsBar(tot,limit){const n=20,f=Math.min(n,Math.round(tot/Math.max(1,limit)*n)),over=tot>limit;
+  return `<div class="pbar${over?' over':''}">${Array.from({length:n},(_,i)=>`<i class="${i<f?'on':''}"></i>`).join('')}</div>`}
+function listsV(){ensurePlay();const L=S.lists.find(x=>x.id===UI.li);if(L)return listDetail(L);
+  const head=`<div class="bar"><div class="kpi" style="flex:1"><b>${S.lists.length}</b><span>army list${S.lists.length==1?'':'s'} from models you own</span></div><button class="pri" data-lnew>+ New list</button></div>`;
+  if(!S.lists.length){const b=bestArmy();
+    return head+`<div class="card empty-play">${skullSVG(1.5)}<h3>Build a list from your shelf</h3><p>${b&&b.p?`Your ${esc(b.f)} have <b>${num(b.p)} painted points</b>. ${b.p>=2000?'That’s enough for a fully painted '+num(2000)+'-point army.':b.p>=1000?'That’s a fully painted '+num(1000)+'-point army already.':'A painted Combat Patrol is within reach.'}`:'Pick an army and a points limit; only units you own can go in, and you see straight away how much of it is painted.'}</p>
+      <div class="acts">${b&&b.p?`<button class="pri" data-lbuild="${esc(b.f)}">Build it for me</button>`:''}<button data-lnew>Empty list</button></div></div>`}
+  return head+`<div class="lcards">${S.lists.map(L=>{const s=listStats(L);return `<button class="card lcard" data-li="${L.id}"><div class="lch"><b>${esc(L.name)}</b><span>${esc(L.fac)}</span></div>
+    <div class="lcn"><b class="${s.tot>L.limit?'neg':''}">${num(s.tot)}</b> / ${num(L.limit)} pts · ${pct(s.ready)} painted${s.games?` · ${s.rec.W}–${s.rec.L}–${s.rec.D}`:''}</div>${ptsBar(s.tot,L.limit)}</button>`}).join('')}</div>`}
+function listDetail(L){const s=listStats(L);
+  return `<div class="bar"><button class="link" data-lback>‹ All lists</button><span class="sp"></span><button class="link" data-lren>Rename</button></div>
+  <div class="card lhero"><div class="lch"><b>${esc(L.name)}</b><span>${esc(L.fac)} · ${num(L.limit)} pts</span></div>
+   <div class="lbig"><b class="${s.tot>L.limit?'neg':''}">${num(s.tot)}</b><span>/ ${num(L.limit)} pts${s.tot>L.limit?' · '+num(s.tot-L.limit)+' over':L.limit-s.tot?' · '+num(L.limit-s.tot)+' left':' · exactly on the limit'}</span></div>
+   ${ptsBar(s.tot,L.limit)}<p class="hint" style="margin:8px 0 0">${s.models} models · <b>${pct(s.ready)} painted</b>${s.ready>=1&&s.models?' · battle-ready':''}${s.games?` · ${s.games} game${s.games==1?'':'s'}: ${s.rec.W}–${s.rec.L}–${s.rec.D}`:''}</p></div>
+  <h2>Units</h2>${s.es.length?`<div class="list">${s.es.map((e,i)=>`<div class="item lrow" style="--c:${SC[e.unit.st]}"><button class="nm" data-ucard="${e.unit.id}">${e.warlord?'<b class="wl">★</b> ':''}${esc(e.unit.name)}</button>
+    <span class="sub">${e.unit.n} model${e.unit.n==1?'':'s'} · <span class="stg" style="--c:${SC[e.unit.st]}">${esc(e.unit.st)}</span></span><b class="lpts">${num(s.pts[i])}</b>
+    <span class="lact"><button class="link" data-lwar="${i}" aria-label="Warlord">${e.warlord?'★':'☆'}</button><button class="link" data-lrm="${i}" aria-label="Remove">✕</button></span></div>`).join('')}</div>`:'<div class="card hint">No units yet. Add some, or let the app fill the list with painted units.</div>'}
+  <div class="lbtns"><button class="pri" data-ladd>+ Add units</button><button data-lfill>Fill with painted</button><button data-lcopy>Copy as text</button><button data-lproj>Make a project</button><button data-lbattle>Log a battle</button><button data-ldup>Duplicate</button><button class="danger" data-ldel>Delete list</button></div>
+  <p class="hint">Points follow Wahapedia: 1st and 2nd copies of a datasheet at the normal price, the 3rd and later at the higher one. Units you set to “keep my own points” use your number.</p>`}
+function listSheet(L){const isNew=!L;L=L||{id:uid('L'),name:'',fac:(bestArmy()||{}).f||facNames()[0]||'',limit:2000,units:[],created:tkey()};
+  sheet(`<h3 class="w">${isNew?'New army list':'Rename list'}</h3>
+  <label class="w">Name<input name="name" value="${esc(L.name)}" placeholder="Deathwing 2k"></label>
+  <label>Army<select name="fac">${facNames().map(f=>`<option${f===L.fac?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
+  <label>Points limit<select name="limit">${[500,1000,1500,2000,2500,3000].map(v=>`<option${v===+L.limit?' selected':''}>${v}</option>`).join('')}</select></label>
+  <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,m)=>{
+    if(!e.target.closest('[data-save]'))return;const f=Object.fromEntries(new FormData(m.querySelector('form')));
+    L.name=f.name.trim()||`${f.fac} ${(+f.limit/1000)}k`;if(L.fac!==f.fac)L.units=[];L.fac=f.fac;L.limit=+f.limit;
+    if(isNew)S.lists.push(L);UI.li=L.id;keepUI();cl();commit();if(view()!=='lists')location.hash='lists'})}
+function addUnitsSheet(L){const inL=new Set(L.units.map(e=>e.u)),us=eligible(L.fac).filter(u=>!inL.has(u.id)).sort((a,b)=>STO[b.st]-STO[a.st]||a.name.localeCompare(b.name));
+  sheet(`<h3 class="w">Add units · ${esc(L.fac)}</h3>${us.length?`<div class="w glist addl">${us.map(u=>`<label class="chk"><input type="checkbox" value="${u.id}"><span class="tx">${esc(u.name)}<small>${u.n} model${u.n==1?'':'s'} · ${u.pts??'–'} pts · ${esc(u.st)}${u.fac!==L.fac?' · '+esc(u.fac):''}</small></span><i class="dot" style="background:${SC[u.st]}"></i></label>`).join('')}</div>`:'<p class="w hint">Every unit of this army is already in the list.</p>'}
+  <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Add</button></div>`,(e,cl,m)=>{
+    if(!e.target.closest('[data-save]'))return;m.querySelectorAll('.addl input:checked').forEach(x=>L.units.push({u:x.value}));L.updated=tkey();cl();commit()})}
+function listText(L){const s=listStats(L);return `${L.name} (${L.fac}) · ${s.tot} / ${L.limit} pts\n\n`+s.es.map((e,i)=>`${e.warlord?'★ ':''}${e.unit.name} · ${e.unit.n} model${e.unit.n==1?'':'s'} · ${s.pts[i]} pts`).join('\n')+`\n\n${pct(s.ready)} painted · made with Servo`}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+
+/* ---------- battle log ---------- */
+function battleSheet(g,pre){ensurePlay();const isNew=!g;g=g||{id:uid('g'),d:tkey(),list:pre&&pre.list||'',fac:pre&&pre.fac||(bestArmy()||{}).f||'',opp:'',oppFac:'',mission:'',res:'W',vp:'',ovp:'',mvp:'',note:''};
+  if(g.list){const L=S.lists.find(x=>x.id===g.list);if(L)g.fac=L.fac}
+  const mvpOpts=()=>{const L=S.lists.find(x=>x.id===g.list),us=L?listEntries(L).map(e=>e.unit):eligible(g.fac);return `<option value="">—</option>`+us.map(u=>`<option value="${u.id}"${u.id===g.mvp?' selected':''}>${esc(u.name)}</option>`).join('')};
+  const {close}=sheet(`<h3 class="w">${isNew?'Log a battle':'Battle'}</h3>
+  <label>Date<input name="d" type="date" value="${g.d}"></label>
+  <label>List<select name="list"><option value="">No list</option>${S.lists.map(L=>`<option value="${L.id}"${L.id===g.list?' selected':''}>${esc(L.name)}</option>`).join('')}</select></label>
+  <label>Your army<select name="fac">${facNames().map(f=>`<option${f===g.fac?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
+  <label>Opponent’s army<select name="oppFac"><option value="">—</option>${allFactions().map(f=>`<option${f===g.oppFac?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
+  <label>Opponent<input name="opp" value="${esc(g.opp)}" placeholder="Name (optional)"></label>
+  <label>Mission<input name="mission" value="${esc(g.mission)}" placeholder="e.g. Take and Hold"></label>
+  <div class="w"><span class="lbl">Result</span><span class="seg res">${['W','D','L'].map(r=>`<button type="button" data-res="${r}" class="${g.res===r?'on':''}">${RES[r]}</button>`).join('')}</span></div>
+  <label>Your VP<input name="vp" type="number" inputmode="numeric" value="${esc(g.vp)}"></label>
+  <label>Their VP<input name="ovp" type="number" inputmode="numeric" value="${esc(g.ovp)}"></label>
+  <label class="w">MVP unit<select name="mvp" id="mvpSel">${mvpOpts()}</select></label>
+  <label class="w">Note<input name="note" value="${esc(g.note)}" placeholder="Deathwing Knights held the centre all game"></label>
+  <div class="acts w">${isNew?'':'<button type="button" class="danger" data-gdel>Delete</button>'}<span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,m)=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.res){g.res=t.dataset.res;m.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('on',b===t));buzz('select')}
+    if('gdel' in t.dataset){if(t.dataset.sure){S.games=S.games.filter(x=>x.id!==g.id);cl();commit()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(m.querySelector('form')));Object.assign(g,{d:f.d||tkey(),list:f.list,fac:f.fac,oppFac:f.oppFac,opp:f.opp.trim(),mission:f.mission.trim(),vp:f.vp,ovp:f.ovp,mvp:f.mvp,note:f.note.trim()});
+      if(isNew)S.games.push(g);buzz('done');cl();commit()}},(e,m)=>{const n=e.target.name;if(n==='list'||n==='fac'){g.list=m.querySelector('[name=list]').value;g.fac=m.querySelector('[name=fac]').value;if(g.list){const L=S.lists.find(x=>x.id===g.list);if(L){g.fac=L.fac;m.querySelector('[name=fac]').value=L.fac}}m.querySelector('#mvpSel').innerHTML=mvpOpts()}})}
+function battlesV(){ensurePlay();const gs=S.games.slice().sort((a,b)=>b.d.localeCompare(a.d)),rec={W:0,L:0,D:0};gs.forEach(g=>rec[g.res]++);
+  const byFac={};gs.forEach(g=>{const r=byFac[g.fac]=byFac[g.fac]||{W:0,L:0,D:0};r[g.res]++});
+  const mvp={};gs.forEach(g=>{if(g.mvp)mvp[g.mvp]=(mvp[g.mvp]||0)+1});const top=Object.entries(mvp).sort((a,b)=>b[1]-a[1])[0];
+  const head=`<div class="bar"><div class="kpi" style="flex:1"><b>${rec.W}–${rec.L}–${rec.D}</b><span>${gs.length} battle${gs.length==1?'':'s'} · wins–losses–draws</span></div><button class="pri" data-gnew>+ Battle</button></div>`;
+  if(!gs.length)return head+`<div class="card empty-play">${skullSVG(1.5)}<h3>No battles logged yet</h3><p>Your painted models are waiting for a table. Log a game in a few taps: result, victory points and the unit that carried it.</p><div class="acts"><button class="pri" data-gnew>Log a battle</button></div></div>`;
+  return head+`${top?`<div class="card mvpc"><span class="seal">★</span><span><b>${esc((unitBy(top[0])||{}).name||'A unit you sold')}</b><small>MVP unit ${top[1]}×</small></span></div>`:''}
+  <h2>By army</h2><div class="card">${Object.entries(byFac).map(([f,r])=>`<div class="frow"><span>${esc(f)}</span><b>${r.W}–${r.L}–${r.D}</b></div>`).join('')}</div>
+  <h2>Games</h2><div class="list">${gs.map(g=>`<div class="item" style="--c:${g.res==='W'?'var(--acc)':g.res==='L'?'#c0392b':'var(--s1)'}"><button class="nm" data-gedit="${g.id}">${esc(g.fac)} vs ${esc(g.oppFac||g.opp||'?')}</button>
+    <span class="sub">${fdate(g.d)}${g.mission?' · '+esc(g.mission):''}${g.mvp&&unitBy(g.mvp)?' · ★ '+esc(unitBy(g.mvp).name):''}</span><span class="res-tag r${g.res}">${RES[g.res]}${g.vp!==''&&g.vp!=null?` ${esc(g.vp)}–${esc(g.ovp||0)}`:''}</span></div>`).join('')}</div>`}
+const mvps=id=>(S.games||[]).filter(g=>g.mvp===id).length;
+const gamesOf=id=>(S.games||[]).filter(g=>{const L=g.list&&(S.lists||[]).find(x=>x.id===g.list);return L?L.units.some(e=>e.u===id):false}).length;
+
+/* ---------- projects ---------- */
+function projStats(P){const us=P.units.map(unitBy).filter(Boolean),tgt=STO[P.target||'Painted'],total=us.reduce((t,u)=>t+(+u.n||0),0),done=us.filter(u=>STO[u.st]>=tgt).reduce((t,u)=>t+(+u.n||0),0);
+  const days=P.due?Math.round((new Date(P.due+'T12:00')-new Date(tkey()+'T12:00'))/864e5):null,left=total-done;
+  const next=us.filter(u=>STO[u.st]<tgt).sort((a,b)=>STO[b.st]-STO[a.st]||(waitingSince(a)||'').localeCompare(waitingSince(b)||''))[0];
+  return{us,total,done,left,days,next,pace:days&&days>0?left/Math.max(1,days/7):null}}
+const activeProjects=()=>(S.projects||[]).filter(p=>!p.closed);
+function projectSheet(P,pre){ensurePlay();const isNew=!P;P=P||{id:uid('P'),name:pre&&pre.name||'',units:pre&&pre.units||[],target:'Painted',due:'',created:tkey()};
+  sheet(`<h3 class="w">${isNew?'New painting project':'Project'}</h3>
+  <label class="w">Name<input name="name" value="${esc(P.name)}" placeholder="Paint the Combat Patrol"></label>
+  <label>Done when<select name="target"><option${P.target==='Painted'?' selected':''}>Painted</option><option${P.target==='Based'?' selected':''}>Based</option></select></label>
+  <label>Deadline<input name="due" type="date" value="${P.due||''}"></label>
+  <div class="w"><span class="lbl">${P.units.length} unit${P.units.length==1?'':'s'}</span><div class="pbu">${P.units.map(unitBy).filter(Boolean).map(u=>`<span class="chip" style="box-shadow:inset 3px 0 0 ${SC[u.st]}">${esc(u.name)}</span>`).join('')}</div></div>
+  <div class="acts w">${isNew?'':`<button type="button" class="danger" data-pdel>Delete</button><button type="button" data-pclose>${P.closed?'Reopen':'Close project'}</button>`}<span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`,(e,cl,m)=>{
+    const t=e.target.closest('button');if(!t)return;
+    if('pdel' in t.dataset){if(t.dataset.sure){S.projects=S.projects.filter(x=>x.id!==P.id);cl();commit()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+    if('pclose' in t.dataset){P.closed=P.closed?'':tkey();cl();commit()}
+    if('save' in t.dataset){const f=Object.fromEntries(new FormData(m.querySelector('form')));P.name=f.name.trim()||'Painting project';P.target=f.target;P.due=f.due;if(isNew)S.projects.push(P);cl();commit()}})}
+function projectCards(){const ps=activeProjects();if(!ps.length)return'';
+  return `<h2>Projects</h2>${ps.map(P=>{const s=projStats(P),done=s.total&&s.left===0;return `<section class="card proj">
+    <button class="projh" data-pedit="${P.id}"><b>${esc(P.name)}</b><span>${s.days==null?'no deadline':s.days<0?`${-s.days} day${s.days==-1?'':'s'} overdue`:s.days===0?'due today':`${s.days} day${s.days==1?'':'s'} left`}</span></button>
+    ${ptsBar(s.done,Math.max(1,s.total))}<p class="hint" style="margin:6px 0 0">${s.done} of ${s.total} models ${P.target==='Based'?'finished':'painted'}${s.pace&&!done?` · about ${Math.ceil(s.pace)} a week to make it`:''}</p>
+    ${done?`<div class="acts"><b class="okc">${ic('check',16)} Done!</b><span class="sp"></span><button class="pri" data-pdone="${P.id}">Close it</button></div>`:s.next?`<button class="pnext" data-ucard="${s.next.id}"><span>Next</span><b>${esc(s.next.name)}</b><small>${esc(s.next.st)}</small></button>`:''}</section>`}).join('')}`}
+
+/* ---------- finish dates for older painted units ---------- */
+function undated(){const logged=new Set((S.log||[]).filter(e=>e.t==='st'&&STO[e.b]>=3).map(e=>e.u));return S.units.filter(u=>STO[u.st]>=3&&!u.pd&&!logged.has(u.id))}
+function backfillCard(){const n=undated();if(!n.length||UI.bfoff===n.length)return'';const m=n.reduce((t,u)=>t+(+u.n||0),0);
+  return `<section class="card bfc"><b>${n.length} finished unit${n.length==1?' has':'s have'} no date</b><p class="hint" style="margin:4px 0 10px">${m} painted models don’t show up in your painting history or year in review. Fill in roughly when you finished them; it takes a minute.</p><div class="acts"><button class="link" data-bfno>Not now</button><span class="sp"></span><button class="pri" data-bf>Fill in dates</button></div></section>`}
+function backfillSheet(){const n=undated(),bd={};S.buys.forEach(b=>{if(b.box&&b.date)bd[b.box]=bd[b.box]&&bd[b.box]<b.date?bd[b.box]:b.date});
+  const groups={};n.forEach(u=>{(groups[u.box||'—']=groups[u.box||'—']||[]).push(u)});const now=tkey().slice(0,7);
+  sheet(`<h3 class="w">When did you finish them?</h3><p class="w hint" style="margin:0">One month per box is enough. Dates you fill in here count as painted that month, but not toward streaks.</p>
+  <div class="w plist">${Object.entries(groups).map(([b,us],i)=>`<div class="pbox"><div class="pbh"><b>${esc(b)}</b><input type="month" data-bfm="${i}" value="${(bd[b]||tkey()).slice(0,7)}" max="${now}"></div><div class="pbu">${us.map(u=>`<span class="chip">${esc(u.name)}</span>`).join('')}</div></div>`).join('')}</div>
+  <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save dates</button></div>`,(e,cl,m)=>{
+    if(!e.target.closest('[data-save]'))return;Object.values(groups).forEach((us,i)=>{const v=m.querySelector(`[data-bfm="${i}"]`).value;if(!v)return;us.forEach(u=>{u.pd=v+'-15';u.pdEst=1})});cl();commit()})}
+
+/* ---------- starter paint schemes (Citadel) ---------- */
+const SCHEMES=[
+ {n:'Dark Angels',f:['Dark Angels'],r:[['Dark Angels armour',[['Caliban Green','Base','Basecoat','Armour'],['Nuln Oil','Shade','Wash','Armour'],['Warpstone Glow','Layer','Layer','Armour'],['Moot Green','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Mephiston Red','Base','Basecoat','Lenses'],['Leadbelcher','Base','Basecoat','Weapons']]],
+   ['Deathwing bone',[['Wraithbone','Base','Basecoat','Armour'],['Skeleton Horde','Contrast','Contrast','Armour'],['Ushabti Bone','Layer','Layer','Armour'],['Screaming Skull','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Mephiston Red','Base','Basecoat','Lenses']]],
+   ['Bone robes',[['Rakarth Flesh','Base','Basecoat','Cloth'],['Seraphim Sepia','Shade','Wash','Cloth'],['Ushabti Bone','Layer','Layer','Cloth']]]]},
+ {n:"Emperor's Children",f:["Emperor's Children"],r:[["Emperor's Children pink",[['Wraithbone','Base','Prime','Armour'],['Emperor Children','Layer','Basecoat','Armour'],['Druchii Violet','Shade','Wash','Armour'],['Fulgrim Pink','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Leadbelcher','Base','Basecoat','Weapons'],['Temple Guard Blue','Layer','Layer','Lenses']]]]},
+ {n:'Tyranids (Leviathan)',f:['Tyranids'],r:[['Leviathan carapace',[['Naggaroth Night','Base','Basecoat','Armour'],['Xereus Purple','Layer','Layer','Armour'],['Genestealer Purple','Layer','Edge highlight','Armour']]],['Bone skin',[['Wraithbone','Base','Basecoat','Skin'],['Skeleton Horde','Contrast','Contrast','Skin'],['Mephiston Red','Base','Basecoat','Gems']]]]},
+ {n:"T'au Sept",f:["T'au Empire"],r:[["T'au ochre",[['XV-88','Base','Basecoat','Armour'],['Seraphim Sepia','Shade','Wash','Armour'],['Tau Light Ochre','Layer','Layer','Armour'],['Ushabti Bone','Layer','Edge highlight','Armour'],['Abaddon Black','Base','Basecoat','Weapons'],['Temple Guard Blue','Layer','Layer','Lenses']]]]},
+ {n:'Chaos Knights (red & black)',f:['Chaos Knights'],r:[['Knight red',[['Khorne Red','Base','Basecoat','Armour'],['Nuln Oil','Shade','Wash','Armour'],['Evil Sunz Scarlet','Layer','Layer','Armour'],['Wild Rider Red','Layer','Edge highlight','Armour'],['Abaddon Black','Base','Basecoat','Cloth'],['Balthasar Gold','Base','Basecoat','Trim'],['Leadbelcher','Base','Basecoat','Metal']]]]},
+ {n:'Ultramarines',f:['Space Marines','Ultramarines'],r:[['Ultramarine blue',[['Macragge Blue','Base','Basecoat','Armour'],['Nuln Oil','Shade','Wash','Armour'],['Calgar Blue','Layer','Layer','Armour'],['Fenrisian Grey','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Mephiston Red','Base','Basecoat','Lenses']]]]},
+ {n:'Blood Angels',f:['Blood Angels'],r:[['Blood Angels red',[['Mephiston Red','Base','Basecoat','Armour'],['Carroburg Crimson','Shade','Wash','Armour'],['Evil Sunz Scarlet','Layer','Layer','Armour'],['Wild Rider Red','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Warpstone Glow','Layer','Layer','Lenses']]]]},
+ {n:'Black Templars',f:['Black Templars'],r:[['Templar black',[['Abaddon Black','Base','Basecoat','Armour'],['Eshin Grey','Layer','Layer','Armour'],['Dawnstone','Layer','Edge highlight','Armour'],['White Scar','Layer','Basecoat','Cloth'],['Retributor Armour','Base','Basecoat','Trim']]]]},
+ {n:'Necrons',f:['Necrons'],r:[['Necron metal',[['Leadbelcher','Base','Basecoat','Armour'],['Nuln Oil','Shade','Wash','Armour'],['Necron Compound','Dry','Drybrush','Armour'],['Runefang Steel','Layer','Edge highlight','Armour'],['Tesseract Glow','Technical','Technical','Lenses']]]]},
+ {n:'Ork skin',f:['Orks'],r:[['Ork skin',[['Waaagh! Flesh','Base','Basecoat','Skin'],['Biel-Tan Green','Shade','Wash','Skin'],['Warboss Green','Layer','Layer','Skin'],['Skarsnik Green','Layer','Edge highlight','Skin']]]]},
+ {n:'Death Guard',f:['Death Guard'],r:[['Plague armour',[['Death Guard Green','Base','Basecoat','Armour'],['Agrax Earthshade','Shade','Wash','Armour'],['Ushabti Bone','Layer','Edge highlight','Armour'],['Balthasar Gold','Base','Basecoat','Trim'],['Nurgles Rot','Technical','Technical','Gems']]]]},
+ {n:'Thousand Sons',f:['Thousand Sons'],r:[['Thousand Sons blue',[['Thousand Sons Blue','Base','Basecoat','Armour'],['Nuln Oil','Shade','Wash','Armour'],['Ahriman Blue','Layer','Layer','Armour'],['Temple Guard Blue','Layer','Edge highlight','Armour'],['Retributor Armour','Base','Basecoat','Trim'],['Liberator Gold','Layer','Layer','Trim']]]]},
+ {n:'Adeptus Custodes',f:['Adeptus Custodes'],r:[['Custodian gold',[['Retributor Armour','Base','Basecoat','Armour'],['Reikland Fleshshade','Shade','Wash','Armour'],['Auric Armour Gold','Layer','Layer','Armour'],['Liberator Gold','Layer','Edge highlight','Armour'],['Khorne Red','Base','Basecoat','Cloth']]]]},
+ {n:'Battlefield bases',f:['*'],r:[['Dusty bases',[['Armageddon Dust','Technical','Technical','Base'],['Agrax Earthshade','Shade','Wash','Base'],['Ushabti Bone','Layer','Drybrush','Base'],['Steel Legion Drab','Base','Basecoat','Rim']]]]},
+];
+function catPaint(name,range){const C=window.PAINT_CATALOG;if(!C)return null;const nk2=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');const want=nk2(name);
+  let hit=C.p.find(p=>p[1]===0&&nk2(p[0])===want&&C.r[p[2]]===range)||C.p.find(p=>p[1]===0&&nk2(p[0])===want);
+  return hit?{brand:C.b[hit[1]],range:C.r[hit[2]],name:hit[0],hex:hit[3]}:null}
+function schemeSheet(){ensurePaintData();const mine=new Set(facNames()),sorted=SCHEMES.slice().sort((a,b)=>(b.f.some(f=>mine.has(f))?1:0)-(a.f.some(f=>mine.has(f))?1:0));
+  sheet(`<h3 class="w">Starter paint schemes</h3><p class="w hint" style="margin:0">Classic Citadel recipes to start from; change any step afterwards. Your armies come first.</p>
+  <div class="w glist">${sorted.map((sc,i)=>{const first=sc.r[0][1];return `<label class="chk"><input type="checkbox" value="${SCHEMES.indexOf(sc)}" ${sc.f.some(f=>mine.has(f))&&!S.recipes.some(r=>r.name===sc.r[0][0])?'checked':''}><span class="strip">${first.slice(0,5).map(s=>{const p=catPaint(s[0],s[1]);return `<i style="background:#${p?p.hex:'888'}"></i>`}).join('')}</span><span class="tx">${esc(sc.n)}<small>${sc.r.map(r=>esc(r[0])).join(' · ')}</small></span></label>`}).join('')}</div>
+  <label class="w chk2"><input type="checkbox" id="schWant" checked> Put paints I don’t have on my rack as “want”</label>
+  <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Add schemes</button></div>`,(e,cl,m)=>{
+    if(!e.target.closest('[data-save]'))return;const want=m.querySelector('#schWant').checked;let nr=0,np=0;
+    m.querySelectorAll('.glist input:checked').forEach(x=>{const sc=SCHEMES[+x.value],ids=[];
+      sc.r.forEach(([name,steps])=>{let R=S.recipes.find(r=>r.name===name);if(!R){R={id:uid('r'),name,notes:'Starter scheme',steps:[]};
+        steps.forEach(([pn,range,tech,area])=>{const p=catPaint(pn,range);if(!p)return;R.steps.push({k:pkey(p),name:p.name,brand:p.brand,range:p.range,hex:p.hex,tech,area,note:''});
+          if(want&&!S.paints.some(q=>pkey(q)===pkey(p))){S.paints.push({id:uid('c'),brand:p.brand,range:p.range,name:p.name,hex:p.hex,cont:pcont(p.brand,p.range),st:'want',qty:0,price:'',notes:''});np++}});
+        S.recipes.push(R);nr++}ids.push(R.id)});
+      const facs=sc.f[0]==='*'?facNames():sc.f.filter(f=>mine.has(f));facs.forEach(f=>{const cur=S.armyRec[f]||[];S.armyRec[f]=[...new Set(sc.f[0]==='*'?[...cur,...ids]:[...ids,...cur])]})});
+    cl();commit();toast(`${nr} recipe${nr==1?'':'s'} added${np?`, ${np} paint${np==1?'':'s'} on your wish rack`:''}.`)})}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),2600);setTimeout(()=>d.remove(),3100)}
+
+/* ---------- hobby timer ---------- */
+function timerCard(){const T=S.timer;if(!T||!T.start)return'';const u=T.u&&unitBy(T.u);
+  return `<section class="card tmr">${ic('timer',20)}<span><b id="tmrv">${fmtDur(Date.now()-T.start)}</b><small>painting${u?' · '+esc(u.name):''}</small></span><button class="pri" data-tstop>Stop</button></section>`}
+const fmtDur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+setInterval(()=>{const el=document.getElementById('tmrv');if(el&&S.timer&&S.timer.start)el.textContent=fmtDur(Date.now()-S.timer.start)},20000);
+function startTimer(){const next=activeProjects().map(p=>projStats(p).next).find(Boolean)||pickNext();
+  sheet(`<h3 class="w">Start painting</h3><label class="w">Working on<select name="u"><option value="">—</option>${S.units.filter(u=>STO[u.st]<4&&u.st!=='N/A').sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<option value="${u.id}"${next&&u.id===next.id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+  <p class="w hint" style="margin:0">The timer keeps running when you close the app, also on your other devices. Stop it to log the session.</p>
+  <div class="acts w"><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Start</button></div>`,(e,cl,m)=>{if(!e.target.closest('[data-save]'))return;S.timer={start:Date.now(),u:m.querySelector('[name=u]').value};buzz();cl();commit()})}
+function stopTimer(){const T=S.timer;if(!T)return;const mins=Math.max(1,Math.round((Date.now()-T.start)/6e4));S.timer=null;commit(true);logSession(tkey(),{m:mins,u:T.u})}
+
+/* ---------- clicks ---------- */
+function playClick(t,d){
+  if('lnew' in d){listSheet();return true}
+  if(d.lbuild){ensurePlay();const L={id:uid('L'),name:`${d.lbuild} 2k`,fac:d.lbuild,limit:2000,units:[],created:tkey()};S.lists.push(L);fillPainted(L);UI.li=L.id;keepUI();commit();location.hash='lists';return true}
+  if(d.li){UI.li=d.li;keepUI();render();scrollTo(0,0);return true}
+  if('lback' in d){UI.li='';keepUI();render();return true}
+  const L=(S.lists||[]).find(x=>x.id===UI.li);
+  if(L){
+    if('lren' in d){listSheet(L);return true}
+    if('ladd' in d){addUnitsSheet(L);return true}
+    if(d.lrm!==undefined){L.units.splice(+d.lrm,1);commit();return true}
+    if(d.lwar!==undefined){const w=!L.units[+d.lwar].warlord;L.units.forEach(e=>delete e.warlord);if(w)L.units[+d.lwar].warlord=true;buzz('select');commit();return true}
+    if('lfill' in d){const n=fillPainted(L);commit();toast(n?`Added ${n} painted unit${n==1?'':'s'}.`:'No more painted units fit.');return true}
+    if('lcopy' in d){copyText(listText(L)).then(ok=>toast(ok?'List copied.':'Couldn’t copy.'));return true}
+    if('lproj' in d){projectSheet(null,{name:`Paint ${L.name}`,units:L.units.map(e=>e.u)});return true}
+    if('lbattle' in d){battleSheet(null,{list:L.id,fac:L.fac});return true}
+    if('ldup' in d){const C={...JSON.parse(JSON.stringify(L)),id:uid('L'),name:L.name+' (copy)'};S.lists.push(C);UI.li=C.id;keepUI();commit();return true}
+    if('ldel' in d){if(t.dataset.sure){S.lists=S.lists.filter(x=>x.id!==L.id);UI.li='';keepUI();commit()}else{t.dataset.sure=1;t.textContent='Tap again to delete'}return true}}
+  if('gnew' in d){battleSheet();return true}
+  if(d.gedit){battleSheet(S.games.find(g=>g.id===d.gedit));return true}
+  if(d.pedit){projectSheet(S.projects.find(p=>p.id===d.pedit));return true}
+  if(d.pdone){const P=S.projects.find(p=>p.id===d.pdone);if(P){P.closed=tkey();buzz('done');commit()}return true}
+  if(d.pbox){const us=S.units.filter(u=>u.box===d.pbox&&u.st!=='N/A');document.querySelectorAll('.modal').forEach(m=>m.remove());projectSheet(null,{name:`Finish ${d.pbox}`,units:us.map(u=>u.id)});return true}
+  if('bf' in d){backfillSheet();return true}
+  if('bfno' in d){UI.bfoff=undated().length;keepUI();render();return true}
+  if('schemes' in d){schemeSheet();return true}
+  if('tstart' in d){startTimer();return true}
+  if('tstop' in d){stopTimer();return true}
+  if('lbat' in d){battleSheet();return true}
+  if(d.unext){const u=unitBy(d.unext),order=['On Sprue','Assembled','Primed','Painted','Based'],i=order.indexOf(u.st);if(i>=0&&i<4){u.st=order[i+1];if(u.st==='Painted'&&!u.pd)u.pd=tkey();document.querySelectorAll('.modal').forEach(m=>m.remove());commit();unitCard(u)}return true}
+  return false}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
@@ -2326,7 +2673,7 @@ function webFile(){const K='wh-file',g=k=>localStorage.getItem(K+k),s=(k,v)=>loc
     forget:async()=>{localStorage.removeItem(K+'-mode')},canFiles:!!window.showOpenFilePicker}}
 const serialize=()=>JSON.stringify(strip(S),null,1);
 function parseData(txt){const o=JSON.parse(txt);if(!o||!Array.isArray(o.units)||!Array.isArray(o.buys))throw new Error('This file isn’t a Servo collection file.');
-  o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.rev=o.rev||0;return o}
+  o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.lists=o.lists||[];o.games=o.games||[];o.projects=o.projects||[];o.rev=o.rev||0;return o}
 function commit(quiet){trackStages();S.rev=(S.rev||0)+1;try{const o=strip(S);delete o.photos;localStorage.setItem(LP,JSON.stringify({base:seen.rev,data:o}))}catch(e){}dirty=true;if(!quiet)render();else setSync();schedule()}
 function schedule(){clearTimeout(timer);timer=setTimeout(flush,900);setSync()}
 const busy=()=>document.querySelector('.modal')||(document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('table,.bar,label'));
