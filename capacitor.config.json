@@ -1,0 +1,22 @@
+{
+  "appId": "io.github.dzingariello.servo",
+  "appName": "Servo",
+  "webDir": "www",
+  "backgroundColor": "#0b1a14",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "backgroundColor": "#123d2b",
+      "showSpinner": false
+    }
+  }
+}
