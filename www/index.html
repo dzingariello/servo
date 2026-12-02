@@ -508,6 +508,41 @@ button:disabled,button[disabled]{opacity:.45!important;cursor:default!important;
 body:has(.modal) .toast{bottom:auto;top:calc(var(--sa-top) + 14px);z-index:60}
 .proj.late .projh span{color:#c0392b;font-weight:600}
 .calmon{padding-left:2px}
+/* ===== December round ===== */
+.femb{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;color:#fff;clip-path:var(--ns,none);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.femb .ic{width:18px;height:18px}
+.glist>button .femb{margin-right:10px}
+details.fold{margin:0}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;margin:18px 0 8px;-webkit-tap-highlight-color:transparent;min-height:40px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .ft{flex:1;font:700 13px var(--px);text-transform:uppercase;letter-spacing:1.2px;color:var(--mute)}
+details.fold>summary .fchev{color:var(--mute);transition:transform .15s;display:flex}
+details.fold[open]>summary .fchev{transform:rotate(90deg)}
+details.ufold{margin-bottom:8px}
+details.ufold>summary{background:var(--card);padding:10px 12px;margin:0;box-shadow:0 2px 0 var(--edge);clip-path:var(--ns,none)}
+details.ufold>summary .ft{font:700 16px/1.2 var(--px);text-transform:none;letter-spacing:0;color:var(--ink);display:flex;flex-direction:column}
+details.ufold>summary .ft small{font:400 13px var(--px);color:var(--mute);margin-top:2px}
+details.ufold[open]>summary{margin-bottom:6px}
+details.ufold>.list{margin-bottom:10px}
+.buyl .item{position:relative}.buyl .item .nm::after{content:'';position:absolute;inset:0}
+.buyl .item .nm{position:static}
+.bsheet .bpic{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.bpic img{width:100%;max-height:240px;object-fit:contain;background:var(--card2);display:block}
+.bpic0{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card2);color:var(--mute);font-size:13px}
+.bpicb{display:flex;gap:8px;flex-wrap:wrap}.bpicb>*{min-height:38px;font-size:14px}
+.bpicb label.btn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;padding:0 14px;background:var(--card2);color:var(--acc-ink);font-weight:600;cursor:pointer;clip-path:var(--ns,none)}
+.bpicb button{display:inline-flex;align-items:center;gap:6px}
+.bunits{display:flex;flex-direction:column;gap:6px}
+.bu{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px!important;background:var(--card2)!important;color:var(--ink)!important;box-shadow:inset 4px 0 0 var(--c,var(--s0))!important;min-height:0!important}
+.bu .tx{flex:1;display:flex;flex-direction:column;font-weight:600}.bu small{color:var(--mute);font-weight:400}
+.abr:has(.alt){flex-wrap:wrap}.abr:has(.alt)>input[data-k=name]{flex:1 1 0;min-width:0}
+.chip.alt{flex:0 1 auto;max-width:calc(100% - 66px);margin:0 0 6px 66px;background:var(--card2)!important;color:var(--acc-ink)!important;font-size:13px;min-height:30px;justify-content:flex-start;text-align:left}
+.modal>form{will-change:transform}
+body:has(.modal){overflow:hidden}
+.modal,.modal>form{overscroll-behavior:contain}
+.danger{color:#c0392b!important}
+.bsheet .acts .danger{flex:0 0 auto!important;background:none!important;box-shadow:none!important;padding:0 6px!important}
+.bsheet .acts{flex-wrap:nowrap!important}.bsheet .acts .sp{display:none!important}
 </style>
 </head>
 <body>
@@ -675,24 +710,15 @@ function dash(){
   const now=new Date(),mk=now.toISOString().slice(0,7);
   const painted=S.units.filter(u=>!u.pdEst&&(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   const next=pickNext(),nextRec=next&&typeof unitRecipes==='function'?unitRecipes(next):[];
-  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:'<span>Tap a stage, army, month or store to filter.</span>'}</div>
+  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:'<span>Tap a stage or army to filter.</span>'}</div>
   <section class="card"><div class="hero-top"><div><div class="big">${pct(c.prog)}</div><div class="hint" style="margin-top:6px">Progress, counting built and primed models partly · ${num(c.minis)} models</div></div>
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
   ${timerCard()}${pointsNews()}${projectCards()}${backfillCard()}${yearTeaser()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
-  <h2>At a glance</h2><div class="kpis">${[['Spent',money(c.spent)],['Points per CHF',dec(ppc(c.pts,c.spent)),'new'],['Points',num(c.pts)],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Saved on discounts',money(c.saved)],['Boxes',num(c.boxes)]].map(([l,v,k])=>`<div class="kpi ${k||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  ${fold('o:glance','At a glance',`<div class="kpis">${[['Points',num(c.pts)],['Models',num(c.minis)],['Painted',num(c.painted)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Units on sprue',num(c.byS['On Sprue'].units)],['Armies',num(facs.length)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`,true)}
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
-  <h2>Armies</h2><div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}"><span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts · ${money(s.spent)} · ${dec(ppc(s.pts,s.spent))} pts/CHF</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>
-  <h2>Spending per month</h2><div class="card"><div class="cols">${show.map((x,i)=>`<button data-f="month" data-v="${x.key}" class="${x.v?'has':''}${x.v&&x.v===mx?' top':''} ${F.month===x.key?'sel':F.month?'dim':''}" aria-label="${MON[x.m]} ${x.y}: ${money(x.v)}"><small>${x.v?num(x.v):''}</small><i style="height:${x.v/mx*100}%"></i><small>${x.m===0||i===0?MON[x.m]+' '+String(x.y).slice(2):MON[x.m][0]}</small></button>`).join('')}</div></div>
-  <div class="grid"><div><h2>Stores</h2><div class="card bars" style="padding:8px 12px">${st.map(([k,v,p])=>`<button data-f="store" data-v="${esc(k)}" class="${F.store===k?'sel':F.store?'dim':''}"><span>${esc(k)}</span><div class="t" style="width:${v/smx*100}%"></div><span class="v">${money(v)}<small>${dec(ppc(p,v))} pts/CHF</small></span></button>`).join('')}</div></div>
-  <div><h2>Highlights</h2><div class="card hl">
-   ${bp?`<span>Most points per CHF<br><small>${esc(bp.p.box)}</small></span><b>${dec(bp.pts/bp.a)}</b>`:''}
-   ${bv?`<span>Cheapest per model<br><small>${esc(bv.p.box)}</small></span><b>${money(bv.a/bv.n)}</b>`:''}
-   ${top?`<span>Biggest spend<br><small>${esc(top.p.box)}</small></span><b>${money(top.a)}</b>`:''}
-   ${big?`<span>Biggest unit<br><small>${esc(big.name)}</small></span><b>${num(big.pts)} pts</b>`:''}
-   ${last?`<span>Last purchase<br><small>${esc(last.p.box)}</small></span><b>${(d=>d===0?'today':d===1?'yesterday':d+' days ago')(Math.max(0,Math.round((Date.now()-new Date(last.p.date+'T12:00'))/864e5)))}</b>`:''}
-   <span>Units still on sprue</span><b>${c.byS['On Sprue'].units}</b></div></div></div>`;
+  ${fold('o:armies','Armies',`<div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}">${femb(f,18)}<span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>`,true)}`;
 }
 
 /* ---------- units ---------- */
@@ -726,12 +752,7 @@ function unitsV(){
     <td class="ro">${money(u._cost)}</td><td class="ro">${u._cost&&u.pts?dec(u.pts/u._cost):'–'}</td>
     <td><button data-dup="${u.id}" title="Duplicate" aria-label="Duplicate ${esc(u.name)}" style="min-height:36px;padding:0 10px">⧉</button></td></tr>`).join('')}</tbody></table></div>`;
   }
-  let g='',out='';
-  us.forEach(u=>{if(u.fac!==g){g=u.fac;out+=`${out?'</div>':''}<div class="grp">${esc(g||'No faction')}</div><div class="list">`}
-    out+=`<div class="item" style="--c:${SC[u.st]||SC['On Sprue']}"><button class="nm" data-edit-unit="${u.id}">${esc(u.name)}</button>
-    <span class="sub">${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'<b style="color:light-dark(#9a6200,#e0a83a)">no pts</b>':u.pts+' pts'} · ${esc(u.box)}${armies(u).length>1?' · <b>+'+esc(armies(u).slice(1).join(', '))+'</b>':''}${recDots(u)}</span>
-    <span class="side"><select data-u="${u.id}" data-k="st" aria-label="Stage of ${esc(u.name)}">${ST.map(s=>`<option${s===u.st?' selected':''}>${s}</option>`).join('')}</select></span></div>`});
-  return toolbar('u')+sum+(out?out+'</div>':'<div class="list"><p class="empty">No units match.</p></div>');
+  return toolbar('u')+sum+splitBanner()+(us.length?unitGroups(us):'<div class="list"><p class="empty">No units match.</p></div>');
 }
 function bulkBar(){if(!picked.size)return'';return `<div class="bulk"><b>${picked.size} selected</b><select id="bulkst" aria-label="Set stage"><option value="">Set stage…</option>${ST.map(s=>`<option>${s}</option>`).join('')}</select><button data-bulkdel style="color:#c0392b">Delete</button><button data-bulkclr>Done</button></div>`}
 const opts=a=>[...new Set(a.filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
@@ -740,12 +761,12 @@ const opts=a=>[...new Set(a.filter(Boolean))].sort().map(x=>`<option value="${es
 function buysV(){
   const c=stats({A:AL,U:S.units}),bs=S.buys.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const info=b=>{const as=AL.filter(a=>a.p===b),n=Math.round(as.reduce((t,a)=>t+(a.u&&a.u.st!=='N/A'?(+a.u.n||0)*(a.w||1):0),0)),pts=Math.round(as.reduce((t,a)=>t+(a.u?(+a.u.pts||0)*(a.w||1):0),0)),any=as.some(a=>a.u);return{n,pts,any}};
-  const head=`<div class="bar"><div class="kpi" style="flex:1 1 200px"><b>${money(c.spent)}</b><span>${S.buys.length} boxes · ${money(c.saved)} saved · ${dec(ppc(c.pts,c.spent))} pts per CHF</span></div></div>`;
+  const sold=F.store||F.month?0:soldTotal(),head=`<div class="bar"><div class="kpi" style="flex:1 1 200px"><b>${money(c.spent-sold)}</b><span>${sold?`spent ${money(c.spent)} · sold ${money(sold)} · `:''}${S.buys.length} box${S.buys.length==1?'':'es'}</span></div></div>`;
   if(UI.bmode==='table')return head+toolbar('b')+`<p class="hint">Edit any cell. Renaming a box renames it on its units too.</p><datalist id="dl-store">${opts(S.buys.map(b=>b.store))}</datalist><div class="scroll"><table class="ed"><thead><tr><th>Date</th><th>Box</th><th>Store</th><th>List price</th><th>Disc %</th><th>Paid</th><th>Minis</th><th>Pts</th><th>Pts/CHF</th><th></th></tr></thead><tbody>
     ${bs.map(b=>{const i=info(b);return `<tr><td><input class="w3" data-b="${b.id}" data-k="date" type="date" value="${esc(b.date)}"></td><td><input class="w1" data-b="${b.id}" data-k="box" value="${esc(b.box)}"></td><td><input class="w2" data-b="${b.id}" data-k="store" list="dl-store" value="${esc(b.store)}"></td>
     <td><input class="n" style="width:90px" data-b="${b.id}" data-k="list" type="number" step="any" inputmode="decimal" value="${esc(b.list)}"></td><td><input class="n" data-b="${b.id}" data-k="disc" type="number" step="any" inputmode="decimal" value="${b.disc?Math.round(b.disc*1000)/10:''}"></td>
     <td class="ro">${money(paid(b))}</td><td class="ro">${i.n||'<b style="color:light-dark(#9a6200,#e0a83a)">0</b>'}</td><td class="ro">${num(i.pts)}</td><td class="ro">${i.pts?dec(i.pts/paid(b)):'–'}</td><td><button data-delbuy="${b.id}" aria-label="Delete ${esc(b.box)}" style="min-height:36px;padding:0 10px;color:#c0392b">✕</button></td></tr>`}).join('')}</tbody></table></div>`;
-  return head+toolbar('b')+`<div class="list">${bs.map(b=>{const i=info(b),p=paid(b);return `<div class="item" style="--c:${i.n?'var(--deep)':'light-dark(#9a6200,#e0a83a)'}"><button class="nm" data-edit-buy="${b.id}">${esc(b.box)}</button>
+  const fb=bs.filter(b=>(!F.store||(b.store||'Unknown')===F.store)&&(!F.month||(b.date||'').startsWith(F.month)));return head+moneyBlock()+salesList()+toolbar('b')+`<h2>Boxes${fb.length<bs.length?` · ${fb.length} of ${bs.length}`:''}</h2><div class="list buyl">${fb.map(b=>{const i=info(b),p=paid(b);return `<div class="item" style="--c:${i.n?'var(--deep)':'light-dark(#9a6200,#e0a83a)'}"><button class="nm" data-edit-buy="${b.id}">${esc(b.box)}</button>
   <span class="sub">${fdate(b.date)} · ${esc(b.store)}${+b.disc?` · ${Math.round(b.disc*100)}% off`:''} · ${i.n?`${i.n} model${i.n==1?'':'s'} · ${money(p/i.n)}/model · ${dec(i.pts/p)} pts/CHF`:(i.any?'only placeholder units':'<b style="color:light-dark(#9a6200,#e0a83a)">no units linked yet</b>')}</span>
   <span class="side"><span class="amt">${money(p)}</span></span></div>`}).join('')||'<p class="empty">No purchases yet.</p>'}</div>`;
 }
@@ -1886,7 +1907,7 @@ function trackStages(){S.log=S.log||[];S.photos=S.photos||{};
       if(STO[u.st]>STO[was]){S.log.push({d,t:'st',u:u.id,a:was,b:u.st,n:+u.n||0});buzz(STO[u.st]>=3?'done':'')}
       else{const i=S.log.findIndex(e=>e.t==='st'&&e.u===u.id&&e.d===d&&e.b===was);if(i>=0){const e=S.log[i];if(STO[e.a]>=STO[u.st])S.log.splice(i,1);else e.b=u.st}}}
     STG.set(u.id,u.st)});
-  const ids=new Set(S.units.map(u=>u.id));Object.keys(S.photos).forEach(k=>{if(!ids.has(k))delete S.photos[k]})}
+  const ids=new Set(S.units.map(u=>u.id).concat(S.buys.map(b=>b.id),(S.sales||[]).flatMap(x=>x.units.map(u=>u.id))));Object.keys(S.photos).forEach(k=>{if(!ids.has(k))delete S.photos[k]})}
 function activity(){const M=new Map(),add=(d,sc,it)=>{if(!d)return;const o=M.get(d)||{s:0,it:[]};o.s+=sc;o.it.push(it);M.set(d,o)},logged=new Set(),U=new Map(S.units.map(u=>[u.id,u]));
   (S.log||[]).forEach(e=>{if(e.t==='st'){add(e.d,Math.max(1,Math.round((e.n||1)*((W[e.b]||0)-(W[e.a]||0))*2)),{k:'st',e,u:U.get(e.u)});logged.add(e.u+'|'+e.b)}
     else if(e.t==='ses')add(e.d,Math.max(1,Math.round((+e.m||30)/30)),{k:'ses',e,u:U.get(e.u)})});
@@ -1965,11 +1986,11 @@ function pileCard(){const P=pileUnits();if(!S.units.length)return'';
   const mk=today().slice(0,7),bdate={};S.buys.forEach(b=>{if(b.box)bdate[b.box]=b.date||''});
   const added=S.units.filter(u=>(bdate[u.box]||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0),gone=S.units.filter(u=>!u.pdEst&&(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   if(!P.length)return `<h2>Pile of shame</h2><section class="card pile"><p class="pdone">${ic('check',18)} No pile of shame. Every model you own is painted.</p></section>`;
-  const boxes=sprue.slice().sort((a,b)=>(+b.n||0)-(+a.n||0)).slice(0,30),minis=[];for(let r=0;minis.length<12&&r<40;r++)built.forEach(u=>{if(r<(+u.n||0)&&minis.length<12)minis.push(u)});
+  const bxs=Object.values(sprue.reduce((o,u)=>{const k=u.box||u.id;(o[k]=o[k]||{n:0,box:k}).n+=+u.n||0;return o},{})).sort((a,b)=>b.n-a.n),boxes=bxs.slice(0,30),minis=[];for(let r=0;minis.length<12&&r<40;r++)built.forEach(u=>{if(r<(+u.n||0)&&minis.length<12)minis.push(u)});
   const months=pace>0?models/pace:0,eta=pace>0?(months<1.5?'within a month':months<18?`in about ${Math.round(months)} months`:`in about ${(months/12).toFixed(1).replace(/\.0$/,'')} years`):'';
   return `<h2>Pile of shame</h2><section class="card pile">
-  <button class="heapwrap" data-pilelist aria-label="Show what’s in the pile">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>minis.length?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-minis.length}</span>`:''}</div>${sprue.length>30?`<span class="more">+${sprue.length-30} boxes</span>`:''}</button>
-  <div class="pilenums"><div><b>${money(val)}</b><span>of unpainted plastic</span></div><div><b class="lnum">${num(models)}</b><span>models · ${pct(all?models/all:0)} of all</span></div></div>
+  <button class="heapwrap" data-pilelist aria-label="Show what’s in the pile">${pileSVG(boxes)}<div class="waiting">${minis.map(u=>gridSVG(miniGrid(u).g,1)).join('')}${built.reduce((t,u)=>t+(+u.n||0),0)>minis.length?`<span class="more">+${built.reduce((t,u)=>t+(+u.n||0),0)-minis.length}</span>`:''}</div>${bxs.length>30?`<span class="more">+${bxs.length-30} boxes</span>`:''}</button>
+  <div class="pilenums"><div><b class="lnum">${num(models)}</b><span>models to paint</span></div><div><b class="lnum">${pct(all?models/all:0)}</b><span>of everything you own</span></div></div>
   <div class="pilerow"><span>${ic('receipt',15)} ${num(sprue.reduce((t,u)=>t+(+u.n||0),0))} on sprue</span><span>${ic('brush',15)} ${num(built.reduce((t,u)=>t+(+u.n||0),0))} built, waiting for paint</span>${sprue.length?'<button class="link" data-pilelist>See the list →</button>':''}</div>
   <p class="hint" style="margin:8px 0 0">${pace>0?(pace<1?`At your pace of about one model every ${Math.round(1/pace)>1?Math.round(1/pace)+' months':'month'}, the pile is gone ${eta}.`:`At your pace of about ${Math.round(pace)} model${Math.round(pace)==1?'':'s'} a month, the pile is gone ${eta}.`):(undated().length?'Add rough finish dates to your painted units and I can estimate when the pile is gone.':'Paint a few models and I can estimate when the pile is gone.')}${added||gone?` This month: ${[added?`<b class="up">+${added} bought</b>`:'',gone?`<b class="down">${gone} painted</b>`:''].filter(Boolean).join(' · ')}.`:''}</p></section>`}
 
@@ -2011,7 +2032,7 @@ function skullLines(){const L=[],M=activity(),s=streaks(M),P=pileUnits(),pm=P.re
   if(M.has(tkey()))L.push('You painted today. My logs record it with approval.');
   else if(since!==null&&since>=7)L.push(`${since} days since your last brushstroke. My lens is gathering dust.`);
   if(bought>painted&&bought)L.push(`This month: ${bought} models bought, ${painted} painted. Bold strategy.`);
-  if(pm)L.push(`Pile of shame: ${num(pm)} models, ${money(val)}. I am only counting. Silently.`);
+  if(pm)L.push(`Pile of shame: ${num(pm)} models. I am only counting. Silently.`);
   if(next){const w=waitText(waitingSince(next));L.push(`${next.name} has been ${next.st.toLowerCase()} ${w?w.replace('waiting ','for ').replace('since today','since today'):'for a while'}. Its turn, surely?`)}
   (typeof activeProjects==='function'?activeProjects():[]).slice(0,1).forEach(P=>{const ps=projStats(P);if(ps.left>0&&ps.days!=null&&ps.days>=0)L.unshift(`${P.name}: ${ps.days===0?'due today':ps.days+' day'+(ps.days==1?'':'s')+' left'}, ${ps.left} model${ps.left==1?'':'s'} to go.${ps.next?' Start with '+ps.next.name+'.':''}`);else if(ps.left===0&&ps.total)L.unshift(`${P.name} is done. Glorious. Close it and pick the next one.`)});
   if(S.timer&&S.timer.start)L.unshift(`Timer running: ${fmtDur(Date.now()-S.timer.start)}. Keep those brushes wet.`);
@@ -2213,9 +2234,9 @@ root.addEventListener('keydown',e=>{if(e.target.id==='cabq'&&e.key==='Enter'){e.
 /* ---------- what's in the pile ---------- */
 function pileList(){const sprue=S.units.filter(u=>u.st==='On Sprue'),built=S.units.filter(u=>u.st==='Assembled'||u.st==='Primed');
   const boxes={};sprue.forEach(u=>{const k=u.box||'Without a box';(boxes[k]=boxes[k]||{name:k,units:[],val:0,n:0});boxes[k].units.push(u);boxes[k].val+=u._cost||0;boxes[k].n+=+u.n||0});
-  const list=Object.values(boxes).sort((a,b)=>b.val-a.val),tot=list.reduce((t,b)=>t+b.val,0)+built.reduce((t,u)=>t+(u._cost||0),0);
-  sheet(`<h3 class="w">Pile of shame</h3><p class="w hint" style="margin:0">${money(tot)} of unpainted plastic. Boxes still on the sprue, most valuable first. Tap a unit to open it.</p>
-  ${list.length?`<div class="w plist">${list.map(b=>`<div class="pbox"><div class="pbh"><b>${esc(b.name)}</b><span>${money(b.val)}</span></div><div class="pbu">${Object.values(b.units.reduce((a,u)=>{const k=u.name;(a[k]=a[k]||{u,c:0}).c++;return a},{})).map(({u,c})=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)}${c>1?' ×'+c:u.n>1?' · '+u.n:''}</button>`).join('')}<button type="button" class="chip pj" data-pbox="${esc(b.name)}">${ic('flag',12)} Make it a project</button></div></div>`).join('')}</div>`:'<p class="w hint">Nothing left on the sprue.</p>'}
+  const list=Object.values(boxes).sort((a,b)=>b.n-a.n),tot=list.reduce((t,b)=>t+b.n,0)+built.reduce((t,u)=>t+(+u.n||0),0);
+  sheet(`<h3 class="w">Pile of shame</h3><p class="w hint" style="margin:0">${num(tot)} models waiting for paint. Boxes still on the sprue, biggest first; built and primed models below. Tap a unit to open it.</p>
+  ${list.length?`<div class="w plist">${list.map(b=>`<div class="pbox"><div class="pbh"><b>${esc(b.name)}</b><span>${b.n} model${b.n==1?'':'s'}</span></div><div class="pbu">${Object.values(b.units.reduce((a,u)=>{const k=u.name;(a[k]=a[k]||{u,c:0}).c++;return a},{})).map(({u,c})=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)}${c>1?' ×'+c:u.n>1?' · '+u.n:''}</button>`).join('')}<button type="button" class="chip pj" data-pbox="${esc(b.name)}">${ic('flag',12)} Make it a project</button></div></div>`).join('')}</div>`:'<p class="w hint">Nothing left on the sprue.</p>'}
   ${built.length?`<h3 class="w" style="margin-top:14px">Built, waiting for paint</h3><div class="w plist"><div class="pbox"><div class="pbu">${built.sort((a,b)=>(waitingSince(a)||'').localeCompare(waitingSince(b)||'')).map(u=>`<button type="button" class="chip" data-pu="${u.id}">${esc(u.name)} · ${esc(u.st.toLowerCase())}${waitText(waitingSince(u))?' · '+waitText(waitingSince(u)).replace('waiting ',''):''}</button>`).join('')}</div></div></div>`:''}
   <div class="acts w"><span class="sp"></span><button type="button" class="pri" data-x>Done</button></div>`,(e,cl)=>{const b=e.target.closest('[data-pu]');if(b){cl();unitCard(S.units.find(u=>u.id===b.dataset.pu))}const pb=e.target.closest('[data-pbox]');if(pb){cl();playClick(pb,pb.dataset)}})}
 
@@ -2242,7 +2263,7 @@ function yearCard(st){const W=1080,H=1350,c=document.createElement('canvas');c.w
   /* stat tiles */const tile=(i,big,lab)=>{const col=i%2,row=Math.floor(i/2),tx=80+col*470,ty=330+row*190;x.fillStyle='rgba(255,255,255,.06)';x.fillRect(tx,ty,440,165);x.fillStyle='#4cc38a';x.fillRect(tx,ty+159,440,6);
     let sz=72;x.font=`700 ${sz}px "Chakra Petch"`;while(x.measureText(big).width>400&&sz>28){sz-=4;x.font=`700 ${sz}px "Chakra Petch"`}T(big,tx+24,ty+60+sz*.55,sz,'#f2efe6');P(lab,tx+24,ty+140,30,'#9fc9b0')};
   const chf=Math.round(st.spent).toLocaleString('de-CH');
-  const cand=[[st.models,String(st.models),`model${st.models==1?'':'s'} painted`],[st.best,String(st.best),`day best streak`],[st.games,`${st.gr.W}–${st.gr.L}–${st.gr.D}`,`${st.games} battle${st.games==1?'':'s'} · W–L–D`],[st.hours,String(st.hours),`hour${st.hours==1?'':'s'} painted`],[st.days,String(st.days),`painting day${st.days==1?'':'s'}`],[st.spent,chf,`CHF spent · ${st.boxes} box${st.boxes==1?'':'es'}`],[st.units,String(st.units),`unit${st.units==1?'':'s'} finished`]].filter(c=>c[0]>0).slice(0,4);
+  const cand=[[st.models,String(st.models),`model${st.models==1?'':'s'} painted`],[st.best,String(st.best),`day best streak`],[st.games,`${st.gr.W}–${st.gr.L}–${st.gr.D}`,`${st.games} battle${st.games==1?'':'s'} · W–L–D`],[st.hours,String(st.hours),`hour${st.hours==1?'':'s'} painted`],[st.days,String(st.days),`painting day${st.days==1?'':'s'}`],[st.units,String(st.units),`unit${st.units==1?'':'s'} finished`]].filter(c=>c[0]>0).slice(0,4);
   if(!cand.length)cand.push([0,'0','models painted']);cand.forEach((c,i)=>tile(i,c[1],c[2]));
   /* favourite paint (or the army you painted most) */const fy=330+Math.ceil(cand.length/2)*190+10;const favL=st.fav?'Favourite paint':'Most painted army',favV=st.fav||st.top||'';if(favV){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(80,fy,910,120);P(favL,110,fy+45,28,'#9fc9b0')}
   let fs=46;const fav=favV;x.font=`700 ${fs}px "Chakra Petch"`;while(x.measureText(fav.toUpperCase()).width>850&&fs>22){fs-=3;x.font=`700 ${fs}px "Chakra Petch"`}if(fav)T(fav.toUpperCase(),110,fy+98,fs,'#f2efe6');
@@ -2257,7 +2278,7 @@ async function yearReview(y){try{await Promise.all([document.fonts.load('700 40p
   const st=yearStats(y),cv=yearCard(st),url=cv.toDataURL('image/png');
   sheet(`<h3 class="w">Your year in review</h3>${yrs.length>1?`<div class="w"><span class="seg">${yrs.slice(0,4).map(v=>`<button type="button" data-yr="${v}" class="${+v===+y?'on':''}">${v}</button>`).join('')}</span></div>`:''}
   ${undated().length?`<p class="w hint yrhint" style="margin:0">${undated().length} finished units have no date. <button type="button" class="link" data-bf>Fill in dates</button> to count them in the right year.</p>`:''}
-  <div class="w"><img class="yrimg" src="${url}" alt="${st.y} in review: ${st.models} models painted, best streak ${st.best} days, ${st.days} painting days, CHF ${Math.round(st.spent)} spent"></div>
+  <div class="w"><img class="yrimg" src="${url}" alt="${st.y} in review: ${st.models} models painted, best streak ${st.best} days, ${st.days} painting days"></div>
   <div class="acts w"><button type="button" data-x>Close</button><span class="sp"></span><button type="button" class="pri" data-yshare>Share</button></div>`,async(e,cl)=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.yr){cl();yearReview(+b.dataset.yr);return}
@@ -2487,6 +2508,183 @@ function playClick(t,d){
   if('lbat' in d){battleSheet();return true}
   if(d.unext){const u=unitBy(d.unext),order=['On Sprue','Assembled','Primed','Painted','Based'],i=order.indexOf(u.st);if(i>=0&&i<4){u.st=order[i+1];if(u.st==='Painted'&&!u.pd)u.pd=tkey();document.querySelectorAll('.modal').forEach(m=>m.remove());commit();unitCard(u)}return true}
   return false}
+/* ===== December round: emblems, folds, swipe-to-close, sales, purchase sheet, squads, dual builds ===== */
+
+/* ---------- faction emblems (original pixel glyphs, not official logos) ---------- */
+const FEG={
+ shield:['.##########.','.##########.','.##.####.##.','.###.##.###.','.####..####.','.##########.','.##########.','..########..','..########..','...######...','....####....','.....##.....'],
+ sword:['.....##.....','.....##.....','..########..','..########..','.....##.....','....####....','....####....','....####....','....####....','....####....','.....##.....','.....##.....'],
+ halberd:['....###.....','...#####....','..###.###...','..##..###...','.....##.....','.....##.....','.....##.....','.....##.....','.....##.....','.....##.....','.....##.....','....####....'],
+ helm:['..########..','....####....','...######...','..########..','.##########.','.##......##.','.##.####.##.','.####..####.','.####..####.','..###..###..','..###..###..','............'],
+ fleur:['.....##.....','....####....','....####....','.##..##..##.','#..#.##.#..#','#...####...#','.#..####..#.','..########..','.....##.....','....####....','...##..##...','............'],
+ cog:['....#..#....','..########..','.##########.','.###....###.','###......###','.##..##..##.','.##..##..##.','###......###','.###....###.','.##########.','..########..','....#..#....'],
+ chevrons:['............','.#........#.','.##......##.','..##....##..','...##..##...','....####....','.#...##...#.','.##......##.','..##....##..','...##..##...','....####....','.....##.....'],
+ tower:['.#.#.##.#.#.','.##########.','.##########.','..########..','..##....##..','..##.##.##..','..##.##.##..','..########..','..########..','..###..###..','..###..###..','.##########.'],
+ eye:['............','............','...######...','..##....##..','.##..##..##.','##..####..##','##..####..##','.##..##..##.','..##....##..','...######...','............','............'],
+ star8:['.....##.....','.#...##...#.','..#..##..#..','...#.##.#...','....####....','############','############','....####....','...#.##.#...','..#..##..#..','.#...##...#.','.....##.....'],
+ fly:['............','.##......##.','####....####','#####..#####','.####..####.','..##.##.##..','....####....','...######...','...######...','....####....','...#.##.#...','..#......#..'],
+ pyramid:['.....##.....','.....##.....','....####....','....#..#....','...##..##...','...#.##.#...','..##.##.##..','..#......#..','.##########.','.#........#.','############','............'],
+ axe:['...#####....','..#######...','.########...','.#####.##...','.####..##...','..##...##...','.......##...','.......##...','.......##...','.......##...','.......##...','......####..'],
+ notes:['...########.','...########.','...##....##.','...##....##.','...##....##.','...##....##.','...##....##.','.####..####.','#####.#####.','#####.#####.','.###...###..','............'],
+ horns:['#..........#','##........##','.##......##.','.###....###.','..###..###..','..########..','.##########.','.##.####.##.','.##########.','..###..###..','...######...','....#..#....'],
+ crown:['#....##....#','##..####..##','.##########.','.##########.','.###....###.','.##.####.##.','.##########.','..########..','..##.##.##..','..########..','...######...','....####....'],
+ gem:['.....##.....','....####....','...##..##...','..##.##.##..','.##.####.##.','##.######.##','##.######.##','.##.####.##.','..##.##.##..','...##..##...','....####....','.....##.....'],
+ blade:['...######...','..##....##..','.##......#..','.#..........','##..........','##..........','##.......#..','##......##..','.##....###..','.###..###...','..######....','...####.....'],
+ ankh:['...######...','..##....##..','..##....##..','..##....##..','...##..##...','############','############','.....##.....','.....##.....','.....##.....','.....##.....','....####....'],
+ jaw:['............','.##########.','############','##..####..##','##..####..##','############','#.########.#','...######...','.#.#.##.#.#.','.##########.','..########..','............'],
+ orbit:['....####....','..##....##..','.#........#.','.#..####..#.','#..######..#','#..######..#','#..######..#','#..######..#','.#..####..#.','.#........#.','..##....##..','....####....'],
+ claws:['#....#....#.','#....#....#.','##...##...##','##...##...##','.##..##..##.','.##..##..##.','.###.##.###.','..########..','..########..','...######...','....####....','.....##.....'],
+ halo:['...######...','..#......#..','.#..####..#.','#..#....#..#','#..#.##.#..#','#..#.##.#..#','#..#....#..#','.#..####..#.','..#......#..','...######...','....#..#....','...##..##...'],
+ hammer:['.##########.','.##########.','.##########.','.##########.','.....##.....','.....##.....','.....##.....','.....##.....','.....##.....','.....##.....','....####....','....####....'],
+ drop:['.....##.....','.....##.....','....####....','....####....','...######...','..########..','.##########.','.##########.','.##########.','..########..','...######...','....####....'],
+ cross:['....####....','....####....','....####....','############','############','############','############','....####....','....####....','....####....','....####....','....####....'],
+ wolf:['.#........#.','.##......##.','.###....###.','.##########.','############','###.####.###','############','.##########.','..########..','...######...','...#.##.#...','....####....'],
+ dot:['............','....####....','..########..','..########..','.##########.','.##########.','.##########.','.##########.','..########..','..########..','....####....','............']};
+Object.entries(FEG).forEach(([k,g])=>PXI['e_'+k]=g);
+const FEMB={'space marines':['shield','#2f5bb7'],'ultramarines':['shield','#2f5bb7'],'dark angels':['sword','#1f6b45'],'blood angels':['drop','#a01b1b'],'space wolves':['wolf','#5d7a99'],'black templars':['cross','#2a2a2a'],'deathwatch':['shield','#33363b'],'imperial fists':['shield','#c9a227'],'salamanders':['shield','#2f7d3a'],'raven guard':['shield','#2a2a30'],'white scars':['shield','#b03030'],'iron hands':['shield','#3c3c40'],
+ 'grey knights':['halberd','#7d8590'],'adeptus custodes':['helm','#b8902e'],'adepta sororitas':['fleur','#9b1c2c'],'adeptus mechanicus':['cog','#a33224'],'astra militarum':['chevrons','#5a6b3a'],'imperial knights':['tower','#2c4a8a'],'imperial agents':['eye','#4a4a52'],
+ 'chaos space marines':['star8','#7a1818'],'death guard':['fly','#6b7a2a'],'thousand sons':['pyramid','#1f5a8a'],'world eaters':['axe','#a41d1d'],"emperor's children":['notes','#8b2d8f'],'chaos daemons':['horns','#7a2060'],'chaos knights':['crown','#4a1e1e'],
+ 'aeldari':['gem','#2c7a7a'],'drukhari':['blade','#3d2b55'],'necrons':['ankh','#2a8f5a'],'orks':['jaw','#3f7a26'],"t'au empire":['orbit','#c46a1c'],'tyranids':['claws','#6a3a8a'],'genestealer cults':['halo','#6a4fa0'],'leagues of votann':['hammer','#a06a2c']};
+function femb(fac,s=16){const k=nk(fac).replace(/^adeptus astartes /,'');const e=FEMB[k]||FEMB[k.replace(/s$/,'')]||['dot','#6b6b70'];return `<span class="femb" style="background:${e[1]}" aria-hidden="true">${ic('e_'+e[0],s)}</span>`}
+
+/* ---------- folds: collapsible sections that remember their state ---------- */
+function foldOpen(key,def){UI.fold=UI.fold||{};return key in UI.fold?UI.fold[key]:def}
+function fold(key,title,html,def=true,extra=''){return `<details class="fold" data-fold="${esc(key)}"${foldOpen(key,def)?' open':''}><summary><span class="ft">${title}</span>${extra}<span class="fchev">${ic('chevron-right',14)}</span></summary><div class="fbody">${html}</div></details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||!d.dataset.fold||d.hasAttribute('data-nostore'))return;UI.fold=UI.fold||{};UI.fold[d.dataset.fold]=d.open;keepUI()},true);
+
+/* ---------- swipe down to close any sheet ---------- */
+(function swipeSheets(){let st=null;
+  const formOf=m=>m&&m.querySelector(':scope>form');
+  document.addEventListener('touchstart',e=>{const m=e.target.closest&&e.target.closest('.modal');if(!m||m!==[...document.querySelectorAll('.modal')].pop())return;const f=formOf(m);if(!f)return;
+    if(e.target.closest('input,select,textarea,.scroll,.cols,.calwrap'))return;
+    const top=f.getBoundingClientRect().top,y=e.touches[0].clientY;
+    st={m,f,y0:y,t0:Date.now(),dy:0,grab:y-top<56||f.scrollTop<=0,on:false}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const dy=e.touches[0].clientY-st.y0;
+    if(!st.on){if(dy>8&&st.grab&&st.f.scrollTop<=0)st.on=true;else if(Math.abs(dy)>8){st=null;return}}
+    if(st.on){e.preventDefault();st.dy=Math.max(0,dy);st.f.style.transition='none';st.f.style.transform=`translateY(${st.dy}px)`;st.m.style.background=`rgba(0,0,0,${Math.max(0,.45-st.dy/600)})`}},{passive:false});
+  const end=()=>{if(!st)return;const {m,f,dy,t0}=st,fast=dy>50&&dy/(Date.now()-t0)>.6;st=null;
+    if(dy>120||fast){f.style.transition='transform .18s ease-in';f.style.transform='translateY(110%)';setTimeout(()=>{const x=m.querySelector('[data-x]');if(x&&document.body.contains(m))x.click();if(document.body.contains(m))m.remove()},170)}
+    else{f.style.transition='transform .2s';f.style.transform='';m.style.background=''}};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+  /* the page behind an open sheet does not scroll */
+  document.addEventListener('touchmove',e=>{const m=document.querySelector('.modal');if(m&&e.target===m)e.preventDefault()},{passive:false});
+})();
+
+/* ---------- smallest unit sizes ---------- */
+function sizesOf(name){const c=S.cat[name];if(c&&Array.isArray(c.t1)&&c.t1.length)return c.t1.map(x=>+x[0]).filter(Boolean);const e=typeof feedEntry==='function'&&FIDX?feedEntry(name,''):null;return e&&e.t?e.t.map(x=>+x[0]).filter(Boolean):[]}
+function splitCount(name,n){n=+n||0;const s=sizesOf(name);if(!s.length||n<=0)return[n];const m=Math.min(...s);if(m>=n)return[n];
+  const k=Math.floor(n/m),out=Array(k).fill(m),rest=n-k*m;if(rest)out[out.length-1]+=rest;return out}
+function ensureCatFor(name,fac){if(!name||S.cat[name])return!!S.cat[name];const e=FIDX?feedEntry(name,fac):null;if(!e||!e.t)return false;S.cat[name]={url:e.u,t1:e.t,t3:[],fac};return true}
+function splitUnit(u){const parts=splitCount(u.ds||u.name,u.n);if(parts.length<2)return 0;const i=S.units.indexOf(u);
+  u.n=parts[0];if(u.ds&&!u.lock)u.pts=ptsFor(u.ds,u.n);
+  const add=parts.slice(1).map(n=>{const c={...strip(u),id:uid('u'),n};if(c.ds&&!c.lock)c.pts=ptsFor(c.ds,n);return c});S.units.splice(i+1,0,...add);return add.length}
+function splittable(){return S.units.filter(u=>u.st!=='N/A'&&splitCount(u.ds||u.name,u.n).length>1)}
+
+/* ---------- dual builds: one kit, several datasheets ---------- */
+const DUAL=[['Infractors','Tormentors'],['Eightbound','Exalted Eightbound'],['Kill Rig','Hunta Rig'],['Gorkanaut','Morkanaut'],['Norn Emissary','Norn Assimilator'],['Tyrannofex','Tervigon'],['Haruspex','Exocrine'],['Hive Crone','Harpy'],['Zoanthropes','Neurothropes'],['Tyrannocyte','Sporocyst'],
+ ['Tyranid Warriors with Melee Bio-weapons','Tyranid Warriors with Ranged Bio-weapons'],['Commander in Enforcer Battlesuit','Commander in Coldstar Battlesuit'],['Crisis Battlesuits','Crisis Fireknife Battlesuits','Crisis Starscythe Battlesuits','Crisis Sunforge Battlesuits'],['Hammerhead Gunship','Sky Ray Gunship'],['Strike Team','Breacher Team'],
+ ['Knight Paladin','Knight Errant','Knight Warden','Knight Gallant','Knight Crusader','Knight Preceptor'],['Knight Castellan','Knight Valiant'],['Armiger Warglaive','Armiger Helverin'],['War Dog Stalker','War Dog Karnivore','War Dog Brigand','War Dog Executioner','War Dog Huntsman'],
+ ['Lychguard','Triarch Praetorians'],['Catacomb Command Barge','Annihilation Barge'],['Doomsday Ark','Ghost Ark'],['Doom Scythe','Night Scythe'],['Mortifiers','Penitent Engines'],['Seraphim Squad','Zephyrim Squad'],
+ ['Forgefiend','Maulerfiend'],['Raptors','Warp Talons'],['Predator Annihilator','Predator Destructor'],['Chaos Predator Annihilator','Chaos Predator Destructor'],['Repulsor','Repulsor Executioner'],['Gladiator Lancer','Gladiator Reaper','Gladiator Valiant'],
+ ['Storm Speeder Hailstrike','Storm Speeder Hammerstrike','Storm Speeder Thunderstrike'],['Infiltrator Squad','Incursor Squad'],['Kapricus Defenders','Kapricus Carriers'],
+ ['Leman Russ Battle Tank','Leman Russ Demolisher','Leman Russ Eradicator','Leman Russ Executioner','Leman Russ Exterminator','Leman Russ Punisher','Leman Russ Vanquisher'],['Hydra','Wyvern'],['Scout Sentinel','Armoured Sentinel'],['Taurox','Taurox Prime'],
+ ['Sicarian Infiltrators','Sicarian Ruststalkers'],['Skitarii Rangers','Skitarii Vanguard'],['Ironstrider Ballistarii','Sydonian Dragoons with Taser Lances'],['Falcon','Fire Prism','Night Spinner'],['Wraithguard','Wraithblades'],['Talos','Cronos']];
+function altsOf(name){const k=nk(name);const g=DUAL.find(g=>g.some(x=>nk(x)===k));return g?g.filter(x=>nk(x)!==k):[]}
+function switchBuild(u,to){const old=u.ds||u.name;ensureCatFor(to,u.fac);if(nk(u.name)===nk(old)||!u.name.trim())u.name=to;u.ds=S.cat[to]?to:'';if(!u.lock)u.pts=u.ds?ptsFor(u.ds,u.n):null;
+  u.notes=(u.notes||'').replace(/(^|\s·\s)Built as [^·]*$/,'').trim()}
+function buildField(u){const a=altsOf(u.ds||u.name);if(!a.length)return'';const cur=u.ds||u.name;
+  return `<label class="w">Built as<select name="alt"><option value="">${esc(cur)}</option>${a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select><span class="hint" style="margin:2px 0 0">Same kit, different build. Switching changes the datasheet and points.</span></label>`}
+
+/* ---------- sales ---------- */
+function ensureSales(){S.sales=Array.isArray(S.sales)?S.sales:[]}
+const soldTotal=()=>{ensureSales();return S.sales.reduce((t,s)=>t+(+s.price||0),0)};
+function saleSheet(sale,box,pre){ensureSales();const isNew=!sale;const us=isNew?S.units.filter(u=>!box||u.box===box):sale.units;const pick=new Set(isNew?(pre&&pre.length?pre:us.map(u=>u.id)):[]);
+  const d=sale||{d:tkey(),price:'',note:'',box:box||''};
+  const {m,close}=sheet(`<h3 class="w">${isNew?'Sell from your collection':'Sale'}</h3>
+  ${isNew?`<p class="w hint" style="margin:0">Pick what you sold. The money comes off your total spend, and the units leave your collection. You can undo it later.</p>
+  <div class="w addl">${us.map(u=>`<label class="chk"><input type="checkbox" data-sid="${u.id}"${pick.has(u.id)?' checked':''}><span class="tx">${esc(u.name)}<small>${u.n} model${u.n==1?'':'s'} · ${esc(u.st)}${box?'':' · '+esc(u.box)}</small></span></label>`).join('')||'<p class="hint">Nothing left from this box.</p>'}</div>`
+  :`<p class="w hint" style="margin:0">${esc(sale.box||'')}: ${sale.units.map(u=>`${esc(u.name)} (${u.n})`).join(', ')}</p>`}
+  <label>Sold for (CHF)<input name="price" type="number" step="any" inputmode="decimal" value="${esc(d.price)}"></label><label>Date<input name="d" type="date" max="${tkey()}" value="${esc(d.d)}"></label>
+  <label class="w">Note<input name="note" value="${esc(d.note||'')}" placeholder="Who bought it, where"></label>
+  <div class="acts w">${isNew?'':'<button type="button" data-unsale class="danger">Undo sale</button>'}<span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>${isNew?'Sell':'Save'}</button></div>`,(e,cl,m)=>{
+    if(e.target.closest('[data-unsale]')){const b=e.target.closest('[data-unsale]');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: units come back';return}
+      S.units.push(...sale.units);S.sales=S.sales.filter(s=>s!==sale);cl();commit();toast('Sale undone. The units are back.');return}
+    if(!e.target.closest('[data-save]'))return;const f=Object.fromEntries(new FormData(m.querySelector('form')));
+    if(isNew){const ids=[...m.querySelectorAll('[data-sid]')].filter(x=>x.checked).map(x=>x.dataset.sid);if(!ids.length){toast('Pick at least one unit.');return}
+      const sold=S.units.filter(u=>ids.includes(u.id));S.units=S.units.filter(u=>!ids.includes(u.id));
+      const bx=[...new Set(sold.map(u=>u.box))];S.sales.push({id:uid('s'),d:f.d&&f.d<=tkey()?f.d:tkey(),price:+f.price||0,note:f.note.trim(),box:bx.join(', '),units:sold.map(strip)});
+      ensurePlay();S.lists.forEach(L=>L.units=(L.units||[]).filter(e=>!ids.includes(e.u)));cl();commit();toast(`Sold ${sold.length} unit${sold.length==1?'':'s'}${+f.price?' for '+money(+f.price):''}.`)}
+    else{Object.assign(sale,{d:f.d||sale.d,price:+f.price||0,note:f.note.trim()});cl();commit()}})}
+
+/* ---------- a purchase, opened ---------- */
+function buySheet(b){const us=()=>S.units.filter(u=>u.box===b.box),sales=()=>(ensureSales(),S.sales.filter(s=>s.box&&s.box.split(', ').includes(b.box)));
+  const pic=()=>{const p=S.photos&&S.photos[b.id];return `<div class="bpic">${p?`<img src="${p}" alt="${esc(b.box)}">`:`<div class="bpic0">${ic('receipt',28)}<span>No picture yet</span></div>`}
+    <div class="bpicb"><label class="btn"><input type="file" accept="image/*" data-bpic hidden>${ic('camera',14)} ${p?'Change':'Add picture'}</label><button type="button" data-bfind>${ic('search',14)} Find it online</button>${p?'<button type="button" data-bpicx>Remove</button>':''}</div></div>`};
+  const body=()=>`${pic()}
+  <label class="w">Box<input name="box" value="${esc(b.box)}"></label><label>Date<input name="date" type="date" value="${esc(b.date||'')}"></label><label>Store<input name="store" list="m-store" value="${esc(b.store||'')}"><datalist id="m-store">${opts(S.buys.map(x=>x.store))}</datalist></label>
+  <label>List price (CHF)<input name="list" type="number" step="any" inputmode="decimal" value="${esc(b.list??'')}"></label><label>Discount %<input name="disc" type="number" step="any" inputmode="decimal" value="${b.disc?Math.round(b.disc*1000)/10:''}"></label>
+  <p class="w hint" style="margin:0">Paid ${money(paid(b))}${+b.disc?` · saved ${money((+b.list||0)-paid(b))}`:''}</p>
+  <div class="w"><h3 style="margin:10px 0 6px">In this box</h3><div class="bunits">${us().map(u=>`<button type="button" class="bu" data-bu="${u.id}" style="--c:${SC[u.st]||SC['On Sprue']}"><span class="tx">${esc(u.name)}<small>${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'no pts':u.pts+' pts'}</small></span><span class="stg" style="--c:${SC[u.st]||SC['On Sprue']}">${esc(u.st)}</span></button>`).join('')||'<p class="hint">No units linked to this box.</p>'}</div>
+   <div class="lbtns" style="margin:8px 0 0"><button type="button" data-bunew>+ Add unit</button>${us().length?'<button type="button" data-bsell>Sell from this box…</button>':''}</div></div>
+  ${sales().length?`<div class="w"><h3 style="margin:10px 0 6px">Sold</h3>${sales().map(s=>`<button type="button" class="bu" data-bsale="${s.id}"><span class="tx">${esc(s.units.map(u=>u.name).join(', '))}<small>${fdate(s.d)}${s.note?' · '+esc(s.note):''}</small></span><b>${money(+s.price||0)}</b></button>`).join('')}</div>`:''}
+  <div class="acts w"><button type="button" data-bdel class="danger">Delete</button><span class="sp"></span><button type="button" data-x>Cancel</button><button type="button" class="pri" data-save>Save</button></div>`;
+  const read=m=>{const f=Object.fromEntries(new FormData(m.querySelector('form')));return f};
+  const save=m=>{const f=read(m);if(!f.box.trim())return false;const old=b.box;Object.assign(b,{box:f.box.trim(),date:f.date,store:f.store.trim(),list:+f.list||0,disc:(+f.disc||0)/100});if(old!==b.box)S.units.forEach(u=>{if(u.box===old)u.box=b.box});return true};
+  const {m,close}=sheet(`<h3 class="w">${esc(b.box)}</h3>${body()}`,(e,cl,m)=>{const t=e.target.closest('button,[data-bu]');if(!t)return;const d=t.dataset;
+    if('save' in d){if(save(m)){cl();commit()}return}
+    if('bdel' in d){if(!d.sure){d.sure=1;t.textContent='Tap again to delete';return}S.buys=S.buys.filter(x=>x!==b);if(S.photos)delete S.photos[b.id];cl();commit();return}
+    if(d.bu){save(m);cl();commit(true);return editUnit(S.units.find(u=>u.id===d.bu))}
+    if('bunew' in d){save(m);cl();commit(true);return editUnit({n:1,name:'',pts:'',box:b.box,fac:(us()[0]||{}).fac||'',st:'On Sprue',done:'',notes:'',ds:'',lock:false},'add')}
+    if('bsell' in d){save(m);cl();commit(true);return saleSheet(null,b.box)}
+    if(d.bsale){cl();return saleSheet(S.sales.find(s=>s.id===d.bsale))}
+    if('bfind' in d){const q=encodeURIComponent(b.box.replace(/^(Battleforce|Combat Patrol|Kill Team):\s*/i,'')+' Warhammer 40000 box');window.open('https://www.google.com/search?tbm=isch&q='+q,'_blank');return}
+    if('bpicx' in d){if(S.photos)delete S.photos[b.id];commit(true);m.querySelector('.bpic').outerHTML=pic();return}});
+  m.querySelector('form').classList.add('bsheet');
+  m.addEventListener('change',async e=>{if(!e.target.matches('[data-bpic]'))return;const f=e.target.files&&e.target.files[0];if(!f)return;try{const p=await shrink(f);S.photos=S.photos||{};S.photos[b.id]=p;commit(true);m.querySelector('.bpic').outerHTML=pic()}catch(err){toast('Couldn’t read that picture.')}});
+  return {m,close}}
+
+/* ---------- money, kept on the Bought page ---------- */
+function moneyBlock(){const c=stats(scope()),sold=soldTotal();
+  const mS=scope('month'),months=[],ds=S.buys.map(b=>b.date).filter(Boolean).sort();
+  if(ds.length){const s=new Date(ds[0]+'T12:00'),now=new Date();let y=s.getFullYear(),m=s.getMonth();
+    while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){const key=`${y}-${String(m+1).padStart(2,'0')}`;months.push({key,y,m,v:mS.A.filter(a=>(a.p.date||'').startsWith(key)).reduce((t,a)=>t+a.a,0)});if(++m>11){m=0;y++}}}
+  const first=months.findIndex(x=>x.v>0),show=months.slice(Math.max(first<0?0:first,months.length-24)),mx=Math.max(1,...show.map(x=>x.v));
+  const sS=scope('store'),stores={};sS.A.forEach(a=>{const k=a.p.store||'Unknown';stores[k]=stores[k]||{v:0,u:new Set()};stores[k].v+=a.a;if(a.u)stores[k].u.add(a.u)});
+  const st=Object.entries(stores).map(([k,o])=>[k,o.v,[...o.u].reduce((t,u)=>t+(+u.pts||0),0)]).filter(x=>x[1]>0||F.store===x[0]).sort((a,b)=>b[1]-a[1]),smx=Math.max(1,...st.map(x=>x[1]));
+  const byBuy=new Map();scope().A.forEach(a=>{const o=byBuy.get(a.p)||{p:a.p,a:0,n:0,pts:0};o.a+=a.a;if(a.u&&a.u.st!=='N/A'){o.n+=+a.u.n||0;o.pts+=+a.u.pts||0}byBuy.set(a.p,o)});
+  const bl=[...byBuy.values()],top=bl.slice().sort((a,b)=>b.a-a.a)[0],bv=bl.filter(x=>x.n>0).sort((a,b)=>a.a/a.n-b.a/b.n)[0],bp=bl.filter(x=>x.a>0&&x.pts>0).sort((a,b)=>b.pts/b.a-a.pts/a.a)[0];
+  const chip=(k,l)=>F[k]?`<button class="chip" data-clr="${k}">${esc(l)} ✕</button>`:'';
+  const kp=[['Points per CHF',dec(ppc(c.pts,c.spent))],['Price per model',money(c.minis?c.spent/c.minis:0)],['CHF per 100 pts',money(c.pts?c.spent/c.pts*100:0)],['Saved on discounts',money(c.saved)],...(sold&&!F.store&&!F.month?[['Sold for',money(sold)]]:[])];
+  return `${F.store||F.month?`<div class="chips">${chip('store',F.store)}${chip('month',F.month?MON[+F.month.slice(5)-1]+' '+F.month.slice(0,4):'')}</div>`:''}
+  ${fold('b:glance','The numbers',`<div class="kpis">${kp.map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`,true)}
+  ${show.length?fold('b:months','Spending per month',`<div class="card"><div class="cols">${show.map((x,i)=>`<button data-f="month" data-v="${x.key}" class="${x.v?'has':''}${x.v&&x.v===mx?' top':''} ${F.month===x.key?'sel':F.month?'dim':''}" aria-label="${MON[x.m]} ${x.y}: ${money(x.v)}"><small>${x.v?num(x.v):''}</small><i style="height:${x.v/mx*100}%"></i><small>${x.m===0||i===0?MON[x.m]+' '+String(x.y).slice(2):MON[x.m][0]}</small></button>`).join('')}</div><p class="hint" style="margin:8px 0 0">Tap a month or store to filter the boxes below.</p></div>`,true):''}
+  ${st.length?fold('b:stores','Stores',`<div class="card bars" style="padding:8px 12px">${st.map(([k,v,p])=>`<button data-f="store" data-v="${esc(k)}" class="${F.store===k?'sel':F.store?'dim':''}"><span>${esc(k)}</span><div class="t" style="width:${v/smx*100}%"></div><span class="v">${money(v)}<small>${dec(ppc(p,v))} pts/CHF</small></span></button>`).join('')}</div>`,false):''}
+  ${bl.length?fold('b:hl','Highlights',`<div class="card hl">${bp?`<span>Most points per CHF<br><small>${esc(bp.p.box)}</small></span><b>${dec(bp.pts/bp.a)}</b>`:''}${bv?`<span>Cheapest per model<br><small>${esc(bv.p.box)}</small></span><b>${money(bv.a/bv.n)}</b>`:''}${top?`<span>Biggest spend<br><small>${esc(top.p.box)}</small></span><b>${money(top.a)}</b>`:''}</div>`,false):''}`}
+function salesList(){ensureSales();if(!S.sales.length)return'';const ss=S.sales.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  return fold('b:sold',`Sold · ${money(soldTotal())}`,`<div class="list">${ss.map(s=>`<div class="item" style="--c:var(--s0)"><button class="nm" data-sale="${s.id}">${esc(s.units.map(u=>u.name).join(', '))}</button><span class="sub">${fdate(s.d)} · ${esc(s.box)}${s.note?' · '+esc(s.note):''}</span><span class="side"><span class="amt">−${money(+s.price||0)}</span></span></div>`).join('')}</div>`,true)}
+
+/* ---------- units list grouped by army, folded ---------- */
+function unitGroups(us){const filt=!!(UI.q||UI.st||UI.fac),groups=new Map();us.forEach(u=>{const k=u.fac||'No faction';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(u)});
+  const one=groups.size===1;
+  return [...groups.entries()].map(([f,list])=>{const real=list.filter(u=>u.st!=='N/A'),n=real.reduce((t,u)=>t+(+u.n||0),0),p=real.filter(u=>STO[u.st]>=3).reduce((t,u)=>t+(+u.n||0),0);
+    const key='u:'+f,open=filt||one?true:foldOpen(key,false);
+    const items=list.map(u=>`<div class="item" style="--c:${SC[u.st]||SC['On Sprue']}"><button class="nm" data-edit-unit="${u.id}">${esc(u.name)}</button>
+    <span class="sub">${u.n} model${u.n==1?'':'s'} · ${u.pts==null||u.pts===''?'<b style="color:light-dark(#9a6200,#e0a83a)">no pts</b>':u.pts+' pts'} · ${esc(u.box)}${armies(u).length>1?' · <b>+'+esc(armies(u).slice(1).join(', '))+'</b>':''}${typeof recDots==='function'?recDots(u):''}</span>
+    <span class="side"><select data-u="${u.id}" data-k="st" aria-label="Stage of ${esc(u.name)}">${ST.map(s=>`<option${s===u.st?' selected':''}>${s}</option>`).join('')}</select></span></div>`).join('');
+    return `<details class="fold ufold" data-fold="${esc(key)}"${open?' open':''}${filt||one?' data-nostore':''}><summary>${femb(f,18)}<span class="ft">${esc(f)}<small>${list.length} unit${list.length==1?'':'s'} · ${n} models · ${n?Math.round(p/n*100):0}% painted</small></span><span class="fchev">${ic('chevron-right',14)}</span></summary><div class="list">${items}</div></details>`}).join('')}
+
+/* ---------- click wiring for the new bits ---------- */
+function decClick(t,d){
+  if(d.sale){saleSheet(S.sales.find(s=>s.id===d.sale));return true}
+  if('splitall' in d){let n=0;splittable().forEach(u=>n+=splitUnit(u));commit();toast(`Split into ${n} more squad${n==1?'':'s'}.`);return true}
+  if('splitno' in d){S.splitSeen=tkey();commit(true);render();return true}
+  return false}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-usplit],[data-usell]');if(!t||!t.closest('.modal'))return;const u=S.units.find(x=>x.id===(t.dataset.usplit||t.dataset.usell));if(!u)return;
+  const m=t.closest('.modal');if(t.dataset.usplit){const n=splitUnit(u);m.remove();commit();toast(n?`${u.name}: now ${n+1} squads.`:'Already the smallest size.');return}
+  m.remove();saleSheet(null,u.box,[u.id])});
+function splitBanner(){if(S.splitSeen||UI.q||UI.st)return'';const L=splittable();if(!L.length)return'';const extra=L.reduce((t,u)=>t+splitCount(u.ds||u.name,u.n).length-1,0);
+  return `<section class="card bfc"><b>${L.length} unit${L.length==1?' holds':'s hold'} more than one squad</b><p class="hint" style="margin:4px 0 10px">For example ${esc(L.slice(0,2).map(u=>`${u.n} ${u.name}`).join(' and '))}. Split them into the smallest legal squads (${extra} more) so each one can be painted, tracked and made a project on its own.</p><div class="lbtns" style="margin:0"><button class="link" data-splitno>Not now</button><button class="pri" data-splitall>Split them</button></div></section>`}
+function unitActions(u){const parts=splitCount(u.ds||u.name,u.n);return `<div class="w lbtns" style="margin:4px 0 0">${parts.length>1?`<button type="button" data-usplit="${u.id}">Split into ${parts.length} squads of ${parts[0]}</button>`:''}<button type="button" data-usell="${u.id}">Sell…</button></div>`}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
@@ -2506,11 +2704,11 @@ function modal(title,body,onSave,onDel,extra){
 function unitFrom(o,u){const n=+o.n||0,ds=o.ds.trim();const auto=ds&&S.cat[ds]&&!o.lock;
   Object.assign(u,{name:o.name.trim(),n,ds:S.cat[ds]?ds:'',lock:!!o.lock,pts:auto?ptsFor(ds,n):(o.pts===''?null:+o.pts),box:o.box.trim(),fac:o.fac.trim(),st:o.st,done:o.st==='Based'&&!o.done&&u.st!=='Based'?today():o.done,notes:o.notes});setAlso(u,o.also);if('base' in o){if(o.base)u.base=o.base;else delete u.base;if(o.shape)u.shape=o.shape;else delete u.shape}}
 function editUnit(u,copy){const isNew=!u||copy;const src=u||{n:1,name:'',pts:'',box:'',fac:UI.fac||'',st:'On Sprue',done:'',notes:'',ds:'',lock:false};
-  modal(isNew?(copy?'Duplicate unit':'Add unit'):'Edit unit',photoField(copy?null:u)+field('Unit name','name',src.name,'text','w')+field('Models','n',src.n,'number')+field('Points','pts',src.pts??'','number')+field('Datasheet (for automatic points)','ds',src.ds||'','text','w','m-ds')+`<label class="w" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="lock" ${src.lock?'checked':''} style="width:22px;min-height:22px"> Keep my own points (don't auto-update)</label>`+field('Box','box',src.box,'text','w','m-box')+field('Faction','fac',src.fac,'text','','m-fac')+sel('Stage','st',src.st,ST)+field('Also playable as (comma-separated)','also',armies(src).slice(1).join(', '),'text','w','m-fac')+field('Finished on','done',copy?'':src.done,'date')+field('Notes','notes',src.notes)+baseFields(src)+recPicker(src),
-  o=>{if(!o.name.trim())return false;if(isNew){const nu={id:uid('u'),st:'On Sprue'};unitFrom(o,nu);readRecPicker(nu);S.units.push(nu);if(NEWPH){S.photos=S.photos||{};S.photos[nu.id]=NEWPH;NEWPH=null}}else{unitFrom(o,u);readRecPicker(u)}},
+  modal(isNew?(copy==='add'?'Add unit':copy?'Duplicate unit':'Add unit'):'Edit unit',photoField(copy?null:u)+field('Unit name','name',src.name,'text','w')+field('Models','n',src.n,'number')+field('Points','pts',src.pts??'','number')+field('Datasheet (for automatic points)','ds',src.ds||'','text','w','m-ds')+(isNew?'':buildField(src))+`<label class="w" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="lock" ${src.lock?'checked':''} style="width:22px;min-height:22px"> Keep my own points (don't auto-update)</label>`+field('Box','box',src.box,'text','w','m-box')+field('Faction','fac',src.fac,'text','','m-fac')+sel('Stage','st',src.st,ST)+field('Also playable as (comma-separated)','also',armies(src).slice(1).join(', '),'text','w','m-fac')+field('Finished on','done',copy?'':src.done,'date')+field('Notes','notes',src.notes)+baseFields(src)+recPicker(src)+(isNew?'':unitActions(src)),
+  o=>{if(!o.name.trim())return false;if(isNew){const nu={id:uid('u'),st:'On Sprue'};unitFrom(o,nu);readRecPicker(nu);S.units.push(nu);if(NEWPH){S.photos=S.photos||{};S.photos[nu.id]=NEWPH;NEWPH=null}}else{unitFrom(o,u);readRecPicker(u);if(o.alt)switchBuild(u,o.alt)}},
   isNew?null:()=>S.units.splice(S.units.indexOf(u),1),isNew?null:{label:'Duplicate',run:()=>editUnit(u,true)});wirePhoto(isNew?null:u)}
 function renameBox(oldN,newN){if(oldN===newN||!oldN)return;if(S.buys.some(b=>b.box===oldN))return;S.units.forEach(u=>{if(u.box===oldN)u.box=newN})}
-function editBuy(b,fromWish){const isNew=!b||!b.id;b=b||{};const d={date:today(),box:'',store:'',list:'',disc:0,...b};
+function editBuy(b,fromWish){if(b&&b.id)return buySheet(b);const isNew=!b||!b.id;b=b||{};const d={date:today(),box:'',store:'',list:'',disc:0,...b};
   modal(isNew?'Add purchase':'Edit purchase',field('Box','box',d.box,'text','w','m-box')+field('Date','date',d.date,'date')+field('Store','store',d.store,'text','','m-store')+field('List price (CHF)','list',d.list,'number')+field('Discount %','disc',d.disc?Math.round(d.disc*1000)/10:'','number')+'<p class="w hint" style="margin:0">Then add the box’s units on the Units tab with the same box name, so minis, cost per mini and points per CHF add up.</p>',
   o=>{if(!o.box.trim())return false;const r={date:o.date,box:o.box.trim(),store:o.store.trim(),list:+o.list||0,disc:(+o.disc||0)/100};
     if(isNew){S.buys.push({id:uid('p'),...r});if(fromWish)S.wish=S.wish.filter(w=>w!==fromWish)}else{const old=b.box;Object.assign(b,r);renameBox(old,r.box)}},
@@ -2621,6 +2819,7 @@ function addBox(pre,fromWish){
   <datalist id="ab-un">${unitNames}</datalist><datalist id="ab-fac">${opts(S.units.map(x=>x.fac).concat(CATALOG.map(b=>b[1])))}</datalist><datalist id="ab-st">${opts(S.buys.map(b=>b.store))}</datalist>
   <div class="acts"><span class="sp"></span><button type="button" data-x>Cancel</button><button class="pri" id="ab-save" disabled>Save purchase</button></div></form>`;
   document.body.appendChild(m);
+  if(!FIDX)loadFeed().then(()=>{if(st.pick&&!st.touched&&document.body.contains(m))choose(st.pick)}).catch(()=>{});
   const q=m.querySelector('#ab-q'),sg=m.querySelector('#ab-s'),bd=m.querySelector('#ab-b'),sv=m.querySelector('#ab-save');
   const close=()=>{m.remove();if(dirty)schedule()};
   function sugg(){const v=q.value.trim();if(st.pick&&v===st.pick.n){sg.innerHTML='';return}
@@ -2635,28 +2834,29 @@ function addBox(pre,fromWish){
     <label>Faction<input data-s="fac" list="ab-fac" value="${esc(st.fac)}"></label><label>Date<input data-s="date" type="date" value="${esc(st.date)}"></label>
     <label>Store<input data-s="store" list="ab-st" value="${esc(st.store)}"></label><label>List price (CHF)<input data-s="list" type="number" step="any" inputmode="decimal" value="${esc(st.list)}"></label>
     <label>Discount %<input data-s="disc" type="number" step="any" inputmode="decimal" value="${esc(st.disc)}"></label></div>
-    <p class="hint" style="margin:12px 0 6px">Units in this box. They’re added as “On Sprue”. Change the count or remove anything you didn’t get.</p>
-    <div class="abrows">${st.rows.map((r,i)=>`<div class="abr"><input aria-label="Models" class="n" type="number" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}"><input aria-label="Unit" list="ab-un" data-r="${i}" data-k="name" value="${esc(r.name)}" placeholder="Unit name">${mixed?`<input aria-label="Faction" list="ab-fac" data-r="${i}" data-k="fac" value="${esc(r.fac)}" class="abf">`:''}<span class="abp" id="abp${i}">${r.pts==null?(r.name?'? pts':''):r.pts+' pts'}</span><button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>
+    <p class="hint" style="margin:12px 0 6px">Units in this box, split into the smallest squads. They’re added as “On Sprue”. Change counts, remove what you didn’t get, and use ⇄ for kits with another build.</p>
+    <div class="abrows">${st.rows.map((r,i)=>`<div class="abr"><input aria-label="Models" class="n" type="number" inputmode="numeric" data-r="${i}" data-k="n" value="${esc(r.n)}"><input aria-label="Unit" list="ab-un" data-r="${i}" data-k="name" value="${esc(r.name)}" placeholder="Unit name">${mixed?`<input aria-label="Faction" list="ab-fac" data-r="${i}" data-k="fac" value="${esc(r.fac)}" class="abf">`:''}<span class="abp" id="abp${i}">${r.pts==null?(r.name?'? pts':''):r.pts+' pts'}</span><button type="button" data-rm="${i}" aria-label="Remove">✕</button>${altsOf(r.name).length?`<button type="button" class="chip alt" data-alt="${i}">⇄ Build as ${esc(altsOf(r.name)[0])}</button>`:''}</div>`).join('')}</div>
     <button type="button" data-addrow style="margin-top:8px">+ Add unit</button>
     <p class="hint" id="ab-t" style="margin:10px 0 0">${totals()}</p>
     ${st.custom||st.pick&&st.pick.t==='My template'?'':''}<label style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" data-s="tpl" ${st.tpl?'checked':''} style="width:22px;min-height:22px"> Remember this box so it shows up next time</label>`}
   function choose(b){st.pick=b;st.custom=false;st.name=b.n;st.fac=b.f.includes(' / ')?'':b.f;st.tpl=false;
-    st.rows=b.u.map(x=>{const r={n:x.n,name:x.name,ds:x.ds||'',fac:x.fac||st.fac};r.pts=rowPts(r);return r});q.value=b.n;sugg();body()}
+    st.rows=b.u.flatMap(x=>{const fac=x.fac||st.fac;ensureCatFor(x.name,fac);return splitCount(x.ds||x.name,x.n).map(n=>{const r={n,name:x.name,ds:x.ds||(S.cat[x.name]?x.name:''),fac};r.pts=rowPts(r);return r})});q.value=b.n;sugg();body()}
   m.addEventListener('click',e=>{const t=e.target.closest('button');if(e.target===m||t&&'x' in t.dataset)return close();if(!t)return;
     if(t.dataset.pickBox){return choose(sg._res[+t.dataset.pickBox])}
     if('custom' in t.dataset){st.pick=null;st.custom=true;st.name=q.value.trim();st.fac=UI.fac||'';st.rows=[{n:1,name:'',ds:'',fac:st.fac,pts:null}];st.tpl=true;sg.innerHTML='';body();bd.querySelector('[data-k=name]').focus();return}
-    if(t.dataset.rm){st.rows.splice(+t.dataset.rm,1);return body()}
+    if(t.dataset.rm){st.touched=1;st.rows.splice(+t.dataset.rm,1);return body()}
+    if(t.dataset.alt){st.touched=1;const r=st.rows[+t.dataset.alt],a=altsOf(r.name);r.name=a[0];ensureCatFor(r.name,r.fac);r.ds=S.cat[r.name]?r.name:'';r.pts=rowPts(r);return body()}
     if('addrow' in t.dataset){st.rows.push({n:1,name:'',ds:'',fac:st.fac,pts:null});body();const ins=bd.querySelectorAll('[data-k=name]');ins[ins.length-1].focus();return}});
   m.addEventListener('input',e=>{const t=e.target;
     if(t===q){if(st.pick&&q.value!==st.pick.n){st.pick=null}sugg();return}
     if(t.dataset.s){if(t.dataset.s==='tpl')st.tpl=t.checked;else if(t.dataset.s==='fac'){const old=st.fac;st.fac=t.value;st.rows.forEach(r=>{if(!r.fac||r.fac===old)r.fac=t.value})}else st[t.dataset.s]=t.value;document.getElementById('ab-t').innerHTML=totals();return}
-    if(t.dataset.r){const r=st.rows[+t.dataset.r];if(t.dataset.k==='n')r.n=+t.value||0;else if(t.dataset.k==='name'){r.name=t.value;r.ds=S.cat[t.value.trim()]?t.value.trim():''}else r.fac=t.value;
+    if(t.dataset.r){st.touched=1;const r=st.rows[+t.dataset.r];if(t.dataset.k==='n')r.n=+t.value||0;else if(t.dataset.k==='name'){r.name=t.value;r.ds=S.cat[t.value.trim()]?t.value.trim():''}else r.fac=t.value;
       r.pts=rowPts(r);const p=document.getElementById('abp'+t.dataset.r);if(p)p.textContent=r.pts==null?(r.name?'? pts':''):r.pts+' pts';document.getElementById('ab-t').innerHTML=totals()}});
   m.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
     const name=(st.name||q.value).trim();if(!name){q.focus();return}
     const rows=st.rows.filter(r=>r.name.trim()&&(+r.n||0)>0);
     S.buys.push({id:uid('p'),date:st.date,box:name,store:st.store.trim(),list:+st.list||0,disc:(+st.disc||0)/100});
-    rows.forEach(r=>{const nm=r.name.trim(),ds=S.cat[nm]?nm:(r.ds&&S.cat[r.ds]?r.ds:'');S.units.push({id:uid('u'),n:+r.n,name:nm,pts:ds?ptsFor(ds,+r.n):(r.pts??null),box:name,fac:(r.fac||st.fac||'').trim(),st:'On Sprue',done:'',notes:'',ds,lock:false})});
+    rows.forEach(r=>{const nm=r.name.trim(),_c=ensureCatFor(nm,(r.fac||st.fac||'').trim()),ds=S.cat[nm]?nm:(r.ds&&S.cat[r.ds]?r.ds:'');S.units.push({id:uid('u'),n:+r.n,name:nm,pts:ds?ptsFor(ds,+r.n):(r.pts??null),box:name,fac:(r.fac||st.fac||'').trim(),st:'On Sprue',done:'',notes:'',ds,lock:false})});
     if(st.tpl){S.myBoxes=(S.myBoxes||[]).filter(b=>b.n.toLowerCase()!==name.toLowerCase());S.myBoxes.push({n:name,f:st.fac,u:rows.map(r=>({n:+r.n,name:r.name.trim(),ds:r.ds||'',fac:r.fac||st.fac}))})}
     if(fromWish)S.wish=S.wish.filter(w=>w!==fromWish);
     close();commit()});
@@ -2700,7 +2900,7 @@ function webFile(){const K='wh-file',g=k=>localStorage.getItem(K+k),s=(k,v)=>loc
     forget:async()=>{localStorage.removeItem(K+'-mode')},canFiles:!!window.showOpenFilePicker}}
 const serialize=()=>JSON.stringify(strip(S),null,1);
 function parseData(txt){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('This file is damaged or isn’t a Servo collection file.')}if(!o||!Array.isArray(o.units)||!Array.isArray(o.buys))throw new Error('This file isn’t a Servo collection file.');
-  o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.lists=o.lists||[];o.games=o.games||[];o.projects=o.projects||[];o.rev=o.rev||0;return o}
+  o.cat=o.cat||{};o.ptsLog=o.ptsLog||[];o.wish=o.wish||[];o.myBoxes=o.myBoxes||[];o.paints=o.paints||[];o.recipes=o.recipes||[];o.armyRec=o.armyRec||{};o.log=o.log||[];o.photos=o.photos||{};o.lists=o.lists||[];o.games=o.games||[];o.projects=o.projects||[];o.sales=o.sales||[];o.rev=o.rev||0;return o}
 function commit(quiet){S.units.forEach(u=>{if(u.st!=='Painted'&&u.st!=='Based'&&u.pd){delete u.pd;delete u.pdEst}const n=Math.round(+u.n);if(!(n>=1))u.n=1;else if(n!==u.n&&typeof u.n==='number')u.n=n});trackStages();S.rev=(S.rev||0)+1;try{const o=strip(S);delete o.photos;localStorage.setItem(LP,JSON.stringify({base:seen.rev,data:o}))}catch(e){}dirty=true;if(!quiet)render();else setSync();schedule()}
 function schedule(){clearTimeout(timer);timer=setTimeout(flush,900);setSync()}
 const busy=()=>document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&!/^(checkbox|radio|file|date|month)$/.test(document.activeElement.type)&&document.activeElement.closest('table,.bar,label,.modal');
@@ -2816,7 +3016,7 @@ async function linkUnit(id,url,btn,msg){const u=S.units.find(x=>x.id===id);if(!u
 function setF(k,v){F[k]=F[k]===v?'':v;keepUI();render()}
 root.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-pick],[data-pickall]');if(!t)return;const d=t.dataset;
-  if(d.ob)return obAction(d.ob);if(paintClick(t,d)||featClick(t,d))return;if('ptcheck' in d)return checkPoints(t);
+  if(d.ob)return obAction(d.ob);if(paintClick(t,d)||featClick(t,d)||decClick(t,d))return;if('ptcheck' in d)return checkPoints(t);
   if(d.wfind)return linkUnit(d.wfind,(document.getElementById('wu-'+d.wfind)||{}).value,t,document.getElementById('wm-'+d.wfind));
   if('share' in d){ShareP.share({title:'Servo backup',text:serialize()}).catch(()=>{});return}
   if(d.f)return setF(d.f,d.v);
