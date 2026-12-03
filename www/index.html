@@ -316,7 +316,7 @@ h2 .hcount{float:right;color:var(--acc-ink)}
 .frame{display:flex;flex-direction:column;align-items:stretch;padding:9px 9px 7px!important;min-height:0!important;background:color-mix(in srgb,var(--wood2) 80%,#000 4%)!important;box-shadow:inset 0 0 0 3px var(--wood3),inset 0 -6px 0 var(--wood3)!important}
 .frame img{width:100%;aspect-ratio:1;object-fit:cover;display:block;box-shadow:0 0 0 2px color-mix(in srgb,var(--wood3) 70%,#000)}
 .frame span{font:500 13px/1.2 var(--px);color:#3a2c1c;padding-top:7px;text-align:center}
-@media(prefers-color-scheme:dark){.frame span{color:#e9dcc6}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .frame span{color:#e9dcc6}}:root[data-theme=dark] .frame span{color:#e9dcc6}
 .photo img{width:100%;max-height:340px;object-fit:cover;display:block;clip-path:var(--ns);border-bottom:4px solid var(--edge)}
 .pacts{display:flex;gap:12px;align-items:center;margin-top:8px}
 .modal label.pbtn,.pbtn{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:7px;min-height:40px;padding:0 14px;background:var(--acc-bg);color:var(--acc-ink);font:500 15px var(--px);clip-path:var(--ns);cursor:pointer;margin:0}
@@ -329,7 +329,7 @@ h2 .hcount{float:right;color:var(--acc-ink)}
 /* widget preview */
 .wprev{display:flex;flex-wrap:wrap;gap:12px}
 .wimg{height:116px;border-radius:22px;box-shadow:0 3px 12px rgba(0,0,0,.18)}
-@media(prefers-color-scheme:dark){.cunit svg,.waiting svg,.ucfig svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.2)) drop-shadow(-1px 0 0 rgba(255,255,255,.2)) drop-shadow(0 -1px 0 rgba(255,255,255,.2))}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cunit svg,:root:not([data-theme=light]) .waiting svg,:root:not([data-theme=light]) .ucfig svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.2)) drop-shadow(-1px 0 0 rgba(255,255,255,.2)) drop-shadow(0 -1px 0 rgba(255,255,255,.2))}}:root[data-theme=dark] .cunit svg,:root[data-theme=dark] .waiting svg,:root[data-theme=dark] .ucfig svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.2)) drop-shadow(-1px 0 0 rgba(255,255,255,.2)) drop-shadow(0 -1px 0 rgba(255,255,255,.2))}
 /* v5: squads on plinths */
 .cshelf{gap:10px;padding-top:14px}
 .tray{display:flex;flex-direction:column;align-items:center;min-height:0!important;padding:0!important;background:none!important;clip-path:none!important;flex:none;gap:0}
@@ -344,7 +344,7 @@ h2 .hcount{float:right;color:var(--acc-ink)}
 .tlab{display:block;max-width:100%;padding-top:3px;font:500 10px/1.2 var(--px);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ucfig{padding:12px 12px 4px}
 .ucfig .tray{pointer-events:none}
-@media(prefers-color-scheme:dark){.tray svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.16)) drop-shadow(-1px 0 0 rgba(255,255,255,.16)) drop-shadow(0 -1px 0 rgba(255,255,255,.16))}.tfig .fig.back svg{filter:none}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tray svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.16)) drop-shadow(-1px 0 0 rgba(255,255,255,.16)) drop-shadow(0 -1px 0 rgba(255,255,255,.16))}:root:not([data-theme=light]) .tfig .fig.back svg{filter:none}}:root[data-theme=dark] .tray svg{filter:drop-shadow(1px 0 0 rgba(255,255,255,.16)) drop-shadow(-1px 0 0 rgba(255,255,255,.16)) drop-shadow(0 -1px 0 rgba(255,255,255,.16))}:root[data-theme=dark] .tfig .fig.back svg{filter:none}
 /* web: label styled as a button */
 .wbtn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;font-weight:600;color:var(--acc);background:color-mix(in srgb,var(--mute) 14%,transparent);clip-path:var(--ns);cursor:pointer}
 label.big-b.wbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:64px;color:var(--ink);background:var(--card);margin-top:10px}
@@ -374,7 +374,7 @@ button.heapwrap:active .heap{transform:translateY(1px)}
   --s0:light-dark(#b9b4a8,#5a5a60);--s1:light-dark(#d6b37a,#9c7a45);--s2:light-dark(#4b5560,#7d8894);--s3:light-dark(#6fb58a,#3e9d6c);--s4:var(--acc);
 }
 /* dark cards keep their pixel edge and get a faint top light */
-@media(prefers-color-scheme:dark){.card,.glist,.list,.dlist,.pbox{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .glist,:root:not([data-theme=light]) .list,:root:not([data-theme=light]) .dlist,:root:not([data-theme=light]) .pbox{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}:root[data-theme=dark] .card,:root[data-theme=dark] .glist,:root[data-theme=dark] .list,:root[data-theme=dark] .dlist,:root[data-theme=dark] .pbox{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 /* text on the accent colour stays readable in dark mode */
 button.pri,.pri,.big-b.pri,.fchip.on,.chip.on,.mins button.on,.cnt,.bulk{color:var(--on-acc)!important}
 .ucinfo .tag{color:var(--on-acc)!important}
@@ -414,14 +414,14 @@ nav a{position:relative}
 .seg{background:light-dark(#e4dfd3,#29292d)}
 .seg button.on{background:light-dark(#fffdf8,#3d3d44)!important;box-shadow:inset 0 -3px 0 light-dark(#dcd5c6,#1a1a1e)!important}
 /* cabinet: softer glass in dark, two-line centred labels */
-@media(prefers-color-scheme:dark){.cab{background:linear-gradient(118deg,transparent 0 22%,rgba(255,255,255,.06) 22% 25%,transparent 25% 27%,rgba(255,255,255,.04) 27% 28.5%,transparent 28.5% 70%,rgba(255,255,255,.05) 70% 72%,transparent 72%),#141c24!important}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cab{background:linear-gradient(118deg,transparent 0 22%,rgba(255,255,255,.06) 22% 25%,transparent 25% 27%,rgba(255,255,255,.04) 27% 28.5%,transparent 28.5% 70%,rgba(255,255,255,.05) 70% 72%,transparent 72%),#141c24!important}}:root[data-theme=dark] .cab{background:linear-gradient(118deg,transparent 0 22%,rgba(255,255,255,.06) 22% 25%,transparent 25% 27%,rgba(255,255,255,.04) 27% 28.5%,transparent 28.5% 70%,rgba(255,255,255,.05) 70% 72%,transparent 72%),#141c24!important}
 .tlab{font-size:11px!important;text-align:center;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;overflow:hidden}
 /* lists: names in ink, long names ellipsis */
 .bars button{color:var(--ink)}
 .bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* pile heap centred; primed minis visible in dark */
 .heapwrap{justify-content:center}
-@media(prefers-color-scheme:dark){.heap,.waiting svg{filter:drop-shadow(1px 0 0 #3a3a40) drop-shadow(-1px 0 0 #3a3a40) drop-shadow(0 -1px 0 #3a3a40)}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .heap,:root:not([data-theme=light]) .waiting svg{filter:drop-shadow(1px 0 0 #3a3a40) drop-shadow(-1px 0 0 #3a3a40) drop-shadow(0 -1px 0 #3a3a40)}}:root[data-theme=dark] .heap,:root[data-theme=dark] .waiting svg{filter:drop-shadow(1px 0 0 #3a3a40) drop-shadow(-1px 0 0 #3a3a40) drop-shadow(0 -1px 0 #3a3a40)}
 /* calendar: visible empty days in dark, first month label not clipped */
 .dc.l0{background:light-dark(#e4ded1,#2e2e34)!important}.dc.l1{background:light-dark(#b7d7bf,#24533a)!important}
 .calmon{padding-left:0}
@@ -500,10 +500,9 @@ h2,.grp{margin:28px 6px 8px!important}
 button:disabled,button[disabled]{opacity:.45!important;cursor:default!important;filter:saturate(.3)}
 .yrhint{line-height:1.5}.yrhint .link{display:inline;min-height:0!important;padding:0!important;vertical-align:baseline}
 /* round 2 */
-@media (prefers-color-scheme:dark){.modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea{background:#2a2a31!important;box-shadow:inset 0 0 0 1px #3a3a42,inset 0 -3px 0 #3a3a42!important;color:var(--ink)}
- .seg.res button.on{background:var(--acc)!important;color:var(--on-acc)!important}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .modal input:not([type=checkbox]):not([type=radio]),:root:not([data-theme=light]) .modal select,:root:not([data-theme=light]) .modal textarea{background:#2a2a31!important;box-shadow:inset 0 0 0 1px #3a3a42,inset 0 -3px 0 #3a3a42!important;color:var(--ink)}:root:not([data-theme=light]) .seg.res button.on{background:var(--acc)!important;color:var(--on-acc)!important}}:root[data-theme=dark] .modal input:not([type=checkbox]):not([type=radio]),:root[data-theme=dark] .modal select,:root[data-theme=dark] .modal textarea{background:#2a2a31!important;box-shadow:inset 0 0 0 1px #3a3a42,inset 0 -3px 0 #3a3a42!important;color:var(--ink)}:root[data-theme=dark] .seg.res button.on{background:var(--acc)!important;color:var(--on-acc)!important}
 .seg.res button.on{background:var(--acc);color:var(--on-acc)}
-.hero-top{gap:10px}.hero-top .streak{white-space:normal!important;min-width:0;flex-shrink:1;text-align:left}
+.hero-top{gap:10px}.hero-top>div:first-child{min-width:0;flex:1}.hero-top .streak{white-space:nowrap!important;flex:none}
 .tray.ghost .tlab{opacity:.85!important}
 body:has(.modal) .toast{bottom:auto;top:calc(var(--sa-top) + 14px);z-index:60}
 .proj.late .projh span{color:#c0392b;font-weight:600}
@@ -543,6 +542,18 @@ body:has(.modal){overflow:hidden}
 .danger{color:#c0392b!important}
 .bsheet .acts .danger{flex:0 0 auto!important;background:none!important;box-shadow:none!important;padding:0 6px!important}
 .bsheet .acts{flex-wrap:nowrap!important}.bsheet .acts .sp{display:none!important}
+/* settings */
+.chips:empty{display:none}
+.scard{padding:4px 16px!important}
+.srow{display:flex!important;align-items:center;gap:12px;padding:12px 0;flex-direction:row!important;margin:0!important}
+.srow+.srow{border-top:2px dotted var(--line)}
+.srow.col{flex-direction:column!important;align-items:stretch}
+.srow .tx{flex:1;display:flex;flex-direction:column;font-weight:600;color:var(--ink)}.srow small{font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.srow select{width:auto;min-width:96px;flex:none}
+.sset{display:flex}.sset button{flex:1}
+input.sw{appearance:none;-webkit-appearance:none;width:46px;height:28px;flex:none;background:var(--s0);position:relative;cursor:pointer;margin:0;clip-path:var(--ns,none);transition:background .15s}
+input.sw::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;background:#fff;transition:left .15s}
+input.sw:checked{background:var(--acc)}input.sw:checked::after{left:22px}
 </style>
 </head>
 <body>
@@ -564,7 +575,7 @@ const F=UI.F;let picked=new Set();
 let dirty=false,timer=null,saving=false;
 const root=document.getElementById('root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cf=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
+let cf=new Intl.NumberFormat('de-CH',{style:'currency',currency:'CHF'});
 const money=v=>cf.format(v||0).replace(/\.00$/,'.–');
 const num=v=>new Intl.NumberFormat('de-CH').format(Math.round(v||0));
 const dec=v=>(v||0).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -641,19 +652,19 @@ function pxPaths(n){if(PXC[n])return PXC[n];const g=PXI[n];if(!g)return '';let r
 const ic=(n,s=24)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="${pxPaths(n)}" fill="currentColor"/></svg>`;
 /* ---------- shell ---------- */
 const TABS=[['dashboard','Overview','chart-donut-3'],['units','Units','users-group'],['cabinet','Cabinet','cabinet'],['paints','Paints','palette'],['more','More','dots']];
-const SUB={projects:'Projects',lists:'Army lists',battles:'Battles',purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
-const TITLES={cabinet:'Display cabinet',dashboard:'Muster roll',units:'Units',purchases:'Bought',paints:'Paints',more:'More'};
+const SUB={settings:'Settings',projects:'Projects',lists:'Army lists',battles:'Battles',purchases:'Bought',wishlist:'Wishlist',points:'Points',data:'Collection file'};
+const TITLES={cabinet:'Display cabinet',dashboard:'Overview',units:'Units',purchases:'Bought',paints:'Paints',more:'More'};
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const GREET=['The Rock awaits its paint.','Thin your paints. Then thin them again.','Every painted model is a battle already won.','A steady hand serves the Emperor.','The pile of shame won’t paint itself.','Brushes ready, battle-brother?','Even a primarch started on the sprue.','Edge highlights win wars.'];
 function greeting(){const h=new Date().getHours(),t=h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening';return t+'. '+GREET[Math.floor(Date.now()/864e5)%GREET.length]}
 function view(){const h=location.hash.slice(1)||UI.tab||'dashboard';return TABS.some(t=>t[0]===h)||SUB[h]?h:'dashboard'}
 function render(){
-  allocate();const v=view();UI.tab=v;keepUI();
+  setCur();allocate();const v=view();UI.tab=v;keepUI();
   const ae=document.activeElement,aid=ae&&ae.id;
   const sub=SUB[v],tab=sub?'more':v,addK={dashboard:'buy',units:'unit',purchases:'buy',paints:'paint',wishlist:'wish'}[v];
-  const body=({dashboard:dash,cabinet:cabinetV,lists:listsV,battles:battlesV,projects:projectsV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
+  const body=({dashboard:dash,cabinet:cabinetV,lists:listsV,battles:battlesV,projects:projectsV,settings:settingsV,units:unitsV,purchases:buysV,paints:paintsV,more:moreV,wishlist:wishV,points:pointsV,data:dataV})[v]();
   root.innerHTML=`<header><div class="topbar">${sub?`<a class="back" href="#more">${ic('chevron-left',26)}More</a>`:''}<a id="sync" href="#data"></a>${addK?`<button class="addbtn" data-add="${addK}" aria-label="Add">${ic('plus',20)}</button>`:''}</div>
-  <div class="titlerow"><h1>${sub?SUB[v]:TITLES[v]}</h1></div>${v==='dashboard'&&S.units.length?skullHTML().replace('<button class="bubble"','<i class="tail"></i><button class="bubble"'):''}</header>
+  <div class="titlerow"><h1>${sub?SUB[v]:TITLES[v]}</h1></div>${v==='dashboard'&&S.units.length&&OV('skull')?skullHTML().replace('<button class="bubble"','<i class="tail"></i><button class="bubble"'):''}</header>
   <nav>${TABS.map(([k,l,i])=>`<a href="#${k}" class="${k===tab?'on':''}"${k===tab?' aria-current="page"':''}>${ic(i,25)}${l}</a>`).join('')}</nav>
   <main>${body}</main>`;
   setSync();if(aid){const e=document.getElementById(aid);if(e&&e.tagName==='INPUT'){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
@@ -672,7 +683,7 @@ function moreV(){
   ${row('#data','#5b6f94','cloud','Collection file',esc(where))}</div>
   ${NATIVE?'':'<!--'}<div class="glist" style="margin-top:14px"><button data-wprev><span class="ico" style="background:#6b5b94">${ic('widget',18)}</span><span class="tx">Home-screen widget<small>Painting progress and streak at a glance</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>${NATIVE?'':'-->'}
   <div class="glist" style="margin-top:14px"><button data-yreview="${new Date().getFullYear()}"><span class="ico" style="background:#1f6b45">${ic('cal',18)}</span><span class="tx">Year in review<small>A shareable card of your hobby year</small></span><span class="chev">${ic('chevron-right',18)}</span></button></div>
-  <h2>About</h2><div class="card hint">Paint names and colours come from the open miniature paints list by Rick Fleuren (MIT licence). Points come from Wahapedia. Your collection lives only in your own file.</div>`;
+  <div class="glist" style="margin-top:14px"><a href="#settings"><span class="ico" style="background:#55565c">${ic('e_cog',18)}</span><span class="tx">Settings<small>Theme, Overview, currency and more</small></span><span class="chev">${ic('chevron-right',18)}</span></a></div>`;
 }
 
 /* ---------- dashboard ---------- */
@@ -710,15 +721,15 @@ function dash(){
   const now=new Date(),mk=now.toISOString().slice(0,7);
   const painted=S.units.filter(u=>!u.pdEst&&(u.pd||'').startsWith(mk)).reduce((t,u)=>t+(+u.n||0),0);
   const next=pickNext(),nextRec=next&&typeof unitRecipes==='function'?unitRecipes(next):[];
-  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:'<span>Tap a stage or army to filter.</span>'}</div>
-  <section class="card"><div class="hero-top"><div><div class="big">${pct(c.prog)}</div><div class="hint" style="margin-top:6px">Progress, counting built and primed models partly · ${num(c.minis)} models</div></div>
+  return `<div class="chips">${filterOn()?`${chip('fac',F.fac)}${chip('st',F.st)}${chip('store',F.store)}${chip('month',mlabel)}<button class="link" data-clr="all">Clear</button>${F.store||F.month?'':'<button class="link" data-goto-units>See units →</button>'}`:''}</div>
+  <section class="card"><div class="hero-top"><div><div class="big">${pct(c.prog)}</div><div class="hint" style="margin-top:6px">${num(c.minis)} models · built and primed count partly</div></div>
   ${painted?`<span class="streak">${ic('flame',15)}${painted} painted in ${MONL[now.getMonth()]}</span>`:`<span class="streak" style="background:var(--card2);color:var(--mute)">${ic('brush',15)}${num(c.minis-c.painted)} to paint</span>`}</div>
   <div class="muster">${LIVE.map(s=>`<button data-f="st" data-v="${s}" style="flex-grow:${cS.byS[s].n};background:${SC[s]}" class="${F.st&&F.st!==s?'dim':''}" aria-label="Filter ${s}: ${cS.byS[s].n} models"></button>`).join('')}</div>
   <div class="legend">${LIVE.map(s=>`<button data-f="st" data-v="${s}" class="${F.st===s?'sel':F.st?'dim':''}"><i style="background:${SC[s]}"></i>${s}&nbsp;<b>${cS.byS[s].n}</b></button>`).join('')}</div></section>
-  ${timerCard()}${pointsNews()}${projectCards()}${backfillCard()}${yearTeaser()}${filterOn()?'':pileCard()+logCard()}${next&&!filterOn()?`<h2>Next up</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}
-  ${fold('o:glance','At a glance',`<div class="kpis">${[['Points',num(c.pts)],['Models',num(c.minis)],['Painted',num(c.painted)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Units on sprue',num(c.byS['On Sprue'].units)],['Armies',num(facs.length)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`,true)}
+  ${timerCard()}${OV('points')?pointsNews():''}${next&&!filterOn()&&OV('next')?`<h2>Next up</h2><div class="glist"><button data-edit-unit="${next.id}"><span class="ico" style="background:var(--acc)">${ic('brush',18)}</span><span class="tx">${esc(next.name)}<small>${next.st}${waitText(waitingSince(next))?' · '+waitText(waitingSince(next)):''} · ${next.n} model${next.n==1?'':'s'}${nextRec.length?' · '+esc(nextRec.map(r=>r.name).join(', ')):''}</small></span>${nextRec.length?`<span class="dots">${nextRec.flatMap(r=>r.steps).slice(0,5).map(s=>`<i style="background:#${esc(s.hex)}"></i>`).join('')}</span>`:''}<span class="chev">${ic('chevron-right',18)}</span></button></div>`:''}${OV('projects')?projectCards():''}${filterOn()?'':(OV('pile')?foldWrap('o:pile',pileCard()):'')+(OV('log')?foldWrap('o:log',logCard()):'')}${OV('tips')&&!filterOn()?backfillCard()+yearTeaser():''}
+  ${OV('glance')?fold('o:glance','At a glance',`<div class="kpis">${[['Points',num(c.pts)],['Models',num(c.minis)],['Painted',num(c.painted)],['Fully based',pct(c.minis?c.byS.Based.n/c.minis:0)],['Units on sprue',num(c.byS['On Sprue'].units)],['Armies',num(facs.length)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`,true):''}
   ${miss.length?`<div class="warn">${miss.length} unit${miss.length>1?'s have':' has'} no points (${esc(miss.map(u=>u.name).join(', '))}), so point totals are a little low.</div>`:''}
-  ${fold('o:armies','Armies',`<div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}">${femb(f,18)}<span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>`,true)}`;
+  ${!OV('armies')?'':fold('o:armies','Armies',`<div class="glist">${fc.map(({f,s,st,sec,from})=>`<button data-f="fac" data-v="${esc(f)}" class="${F.fac===f?'sel':F.fac?'dim':''}">${femb(f,18)}<span class="tx">${esc(f)}<small>${sec?`From your ${esc(from)} · `:''}${s.minis} models · ${num(s.pts)} pts</small><div class="mini">${LIVE.map(k=>`<div style="flex-grow:${st[k]};background:${SC[k]}"></div>`).join('')}</div></span><span class="vv">${pct(s.prog)}</span></button>`).join('')||'<p class="empty">No units yet.</p>'}</div>`,true)}`;
 }
 
 /* ---------- units ---------- */
@@ -2185,7 +2196,7 @@ async function loadFeed(){if(FEED)return FEED;const url=(NATIVE?'https://dzingar
   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);FEED=await r.json();FIDX={};Object.entries(FEED.sheets||{}).forEach(([k,v])=>{FIDX[nk(k)]=v});return FEED}
 function feedEntry(ds,fac){const E=FIDX&&FIDX[nk(ds)];if(!E||!E.length)return null;const slug=FSLUG[fac];return E.find(e=>e.f===slug)||E[0]}
 function feedChanges(){const ch=[];S.units.forEach(u=>{if(!u.ds||u.lock)return;const e=feedEntry(u.ds,u.fac);if(!e)return;const p=pickPts(e.t,u.n);if(p!=null&&p!==u.pts)ch.push({id:u.id,name:u.name,from:u.pts,to:p})});return ch}
-async function autoPoints(){if(feedTried||!S||!S.units||!S.units.length||!FI.mode||FI.mode==='none')return;feedTried=true;
+async function autoPoints(){if((S&&S.set&&S.set.autoPts===false)||feedTried||!S||!S.units||!S.units.length||!FI.mode||FI.mode==='none')return;feedTried=true;
   const day=tkey();if(localStorage.getItem('wh-feedday2')===day)return;
   try{await loadFeed()}catch(e){return}localStorage.setItem('wh-feedday2',day);
   const fv=FEED.ver||FEED.updated;if(!fv||S.feedVer===fv)return;
@@ -2202,7 +2213,7 @@ function pointsNews(){const n=UI.pnews;if(!n||!n.ch||!n.ch.length)return'';
 
 /* ---------- haptics: a light tap on stage changes and squad taps ---------- */
 let HapP=null;const hap=()=>{if(HapP===null)HapP=NATIVE?Cap.registerPlugin('Haptics'):false;return HapP};
-function buzz(kind){try{const H=hap();
+function buzz(kind){if(typeof PREF!=='undefined'&&PREF.haptics===false)return;try{const H=hap();
   if(H){if(kind==='done')H.notification({type:'SUCCESS'});else if(kind==='select')H.selectionChanged();else H.impact({style:'LIGHT'});return}
   if(navigator.vibrate)navigator.vibrate(kind==='done'?[12,40,18]:8)}catch(e){}}
 
@@ -2340,7 +2351,7 @@ function listDetail(L){const s=listStats(L);
   <div class="lbtns"><button class="pri" data-ladd>+ Add units</button><button data-lfill>Fill with painted</button><button data-lcopy>Copy as text</button><button data-lproj>Make a project</button><button data-lbattle>Log a battle</button><button data-ldup>Duplicate</button><button class="danger" data-ldel>Delete list</button></div>
   <p class="hint">Points follow Wahapedia: 1st and 2nd copies of a datasheet at the normal price, the 3rd and later at the higher one. Units you set to “keep my own points” use your number.</p>`}
 function uniqName(b){let n=b,i=2;while(S.lists.some(x=>x.name===n))n=`${b} (${i++})`;return n}
-function listSheet(L){const isNew=!L;L=L||{id:uid('L'),name:'',fac:(bestArmy()||{}).f||facNames()[0]||'',limit:2000,units:[],created:tkey()};
+function listSheet(L){const isNew=!L;L=L||{id:uid('L'),name:'',fac:(bestArmy()||{}).f||facNames()[0]||'',limit:listDefault(),units:[],created:tkey()};
   sheet(`<h3 class="w">${isNew?'New army list':'Edit list'}</h3>
   <label class="w">Name<input name="name" value="${esc(L.name)}" placeholder="Deathwing 2k"></label>
   <label>Army<select name="fac">${facNames().map(f=>`<option${f===L.fac?' selected':''}>${esc(f)}</option>`).join('')}</select></label>
@@ -2480,7 +2491,7 @@ function stopTimer(){const T=S.timer;if(!T)return;const mins=Math.max(1,Math.rou
 /* ---------- clicks ---------- */
 function playClick(t,d){
   if('lnew' in d){listSheet();return true}
-  if(d.lbuild){ensurePlay();const L={id:uid('L'),name:`${d.lbuild} 2k`,fac:d.lbuild,limit:2000,units:[],created:tkey()};S.lists.push(L);fillPainted(L);UI.li=L.id;keepUI();commit();location.hash='lists';return true}
+  if(d.lbuild){ensurePlay();const L={id:uid('L'),name:uniqName(`${d.lbuild} ${num(listDefault())}`),fac:d.lbuild,limit:listDefault(),units:[],created:tkey()};S.lists.push(L);fillPainted(L);UI.li=L.id;keepUI();commit();location.hash='lists';return true}
   if(d.li){UI.li=d.li;keepUI();render();scrollTo(0,0);return true}
   if('lback' in d){UI.li='';keepUI();render();return true}
   const L=(S.lists||[]).find(x=>x.id===UI.li);
@@ -2685,6 +2696,49 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-usplit],[d
 function splitBanner(){if(S.splitSeen||UI.q||UI.st)return'';const L=splittable();if(!L.length)return'';const extra=L.reduce((t,u)=>t+splitCount(u.ds||u.name,u.n).length-1,0);
   return `<section class="card bfc"><b>${L.length} unit${L.length==1?' holds':'s hold'} more than one squad</b><p class="hint" style="margin:4px 0 10px">For example ${esc(L.slice(0,2).map(u=>`${u.n} ${u.name}`).join(' and '))}. Split them into the smallest legal squads (${extra} more) so each one can be painted, tracked and made a project on its own.</p><div class="lbtns" style="margin:0"><button class="link" data-splitno>Not now</button><button class="pri" data-splitall>Split them</button></div></section>`}
 function unitActions(u){const parts=splitCount(u.ds||u.name,u.n);return `<div class="w lbtns" style="margin:4px 0 0">${parts.length>1?`<button type="button" data-usplit="${u.id}">Split into ${parts.length} squads of ${parts[0]}</button>`:''}<button type="button" data-usell="${u.id}">Sell…</button></div>`}
+/* ===== settings ===== */
+/* device preferences (this phone or browser only) */
+const PREF=(()=>{try{return JSON.parse(localStorage.getItem('servo-prefs')||'{}')||{}}catch(e){return{}}})();
+function savePref(){try{localStorage.setItem('servo-prefs',JSON.stringify(PREF))}catch(e){}}
+function applyTheme(){const t=PREF.theme||'system',r=document.documentElement;if(t==='system')delete r.dataset.theme;else r.dataset.theme=t;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{const dark=t==='dark'||(t==='system'&&/dark/.test(m.media||''));if(t==='system'){m.content=/dark/.test(m.media)?'#000000':'#f2f2f7'}else m.content=t==='dark'?'#000000':'#f2f2f7'})}
+applyTheme();
+/* collection settings (travel with the collection file) */
+const OVD={skull:1,points:1,projects:1,next:1,pile:1,log:1,armies:1,tips:1,glance:0};
+const OVL=[['skull','Servo skull','A line from your mascot at the top'],['next','Next up','The unit to paint next'],['projects','Painting projects','Open projects with deadlines'],['pile','Pile of shame','Boxes on sprue and models waiting for paint'],['log','Painting log','Calendar, streaks and the timer'],['armies','Armies','Progress per army'],['glance','At a glance','Totals: points, models, painted, based'],['points','Points news','When Wahapedia points change'],['tips','Tips and reminders','Finish dates, year in review and similar nudges']];
+function sset(){S.set=S.set&&typeof S.set==='object'?S.set:{};return S.set}
+function OV(k){const o=(S&&S.set&&S.set.ov)||{};return k in o?!!o[k]:!!OVD[k]}
+function listDefault(){return(S&&S.set&&+S.set.listPts)||2000}
+const CURS=['CHF','EUR','USD','GBP','CAD','AUD','NZD','SEK','NOK','DKK','PLN','JPY'];
+let curNow='CHF';function setCur(){const c=(S&&S.cur)||'CHF';if(c===curNow)return;try{cf=new Intl.NumberFormat('de-CH',{style:'currency',currency:c});curNow=c}catch(e){}}
+function curText(el){const c=(S&&S.cur)||'CHF';if(c==='CHF'||!el)return;if(el.nodeType===3){if(el.nodeValue.includes('CHF'))el.nodeValue=el.nodeValue.replace(/CHF/g,c);return}
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.includes('CHF'))n.nodeValue=n.nodeValue.replace(/CHF/g,c)}
+new MutationObserver(ms=>{if(!S||!S.cur||S.cur==='CHF')return;ms.forEach(m=>m.addedNodes.forEach(curText))}).observe(document.documentElement,{childList:true,subtree:true});
+
+function settingsV(){const st=sset(),seg=(name,val,opts)=>`<div class="seg sset" role="group">${opts.map(([v,l])=>`<button type="button" data-set="${name}" data-v="${v}" class="${String(val)===String(v)?'on':''}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join('')}</div>`;
+  const tog=(k,on,t,s,attr='data-ov')=>`<label class="srow"><span class="tx">${t}${s?`<small>${s}</small>`:''}</span><input type="checkbox" class="sw" ${attr}="${k}"${on?' checked':''}></label>`;
+  return `<h2>Appearance</h2><div class="card scard"><div class="srow col"><span class="tx">Theme<small>Only on this device</small></span>${seg('theme',PREF.theme||'system',[['system','System'],['light','Light'],['dark','Dark']])}</div>
+  ${NATIVE?tog('haptics',PREF.haptics!==false,'Haptic feedback','Small taps when you change a stage or finish a unit','data-pref'):''}</div>
+  <h2>Overview</h2><p class="hint" style="margin:-4px 0 8px">Choose what the Overview shows. Painting progress is always there.</p><div class="card scard">${OVL.map(([k,t,s])=>tog(k,OV(k),t,s)).join('')}</div>
+  <h2>Collection</h2><div class="card scard">
+   <label class="srow"><span class="tx">Currency<small>For prices and spending. Amounts are not converted.</small></span><select data-cur>${CURS.map(c=>`<option${c===(S.cur||'CHF')?' selected':''}>${c}</option>`).join('')}</select></label>
+   <label class="srow"><span class="tx">Army list size<small>Points limit for new lists</small></span><select data-lpts>${[500,1000,1500,2000,2500,3000].map(v=>`<option value="${v}"${v===listDefault()?' selected':''}>${num(v)}</option>`).join('')}</select></label>
+   ${tog('autoPts',st.autoPts!==false,'Check points every week','Look for new Wahapedia points when you open the app','data-sset')}
+  </div>
+  <h2>Tips</h2><div class="card scard"><div class="srow"><span class="tx">Dismissed tips<small>Bring back hints you closed with “Not now”</small></span><button type="button" data-tipsback>Show again</button></div></div>
+  <h2>Data</h2><div class="glist"><a href="#data"><span class="ico" style="background:#5b6f94">${ic('cloud',18)}</span><span class="tx">Collection file<small>Where your collection is saved, backups</small></span><span class="chev">${ic('chevron-right',18)}</span></a></div>
+  <h2>About</h2><div class="card hint">Servo is an unofficial fan project and is not affiliated with or endorsed by Games Workshop. Paint names and colours come from the open miniature paints list by Rick Fleuren (MIT licence). Points come from Wahapedia. Your collection lives only in your own file.</div>`}
+function settingsClick(t,d){
+  if(d.set==='theme'){PREF.theme=d.v;savePref();applyTheme();render();return true}
+  if('tipsback' in d){delete S.splitSeen;delete UI.bfoff;UI.fold={};keepUI();commit(true);toast('Tips are back.');render();return true}
+  return false}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('.scard'))return;
+  if(t.dataset.ov){const st=sset();st.ov=st.ov||{};st.ov[t.dataset.ov]=t.checked;commit(true);return}
+  if(t.dataset.pref){PREF[t.dataset.pref]=t.checked;savePref();if(t.checked&&t.dataset.pref==='haptics')buzz('light');return}
+  if(t.dataset.sset){sset()[t.dataset.sset]=t.checked;commit(true);return}
+  if('cur' in t.dataset){S.cur=t.value;setCur();commit(true);render();return}
+  if('lpts' in t.dataset){sset().listPts=+t.value;commit(true);return}});
+function foldWrap(key,html){const m=/^\s*<h2>([^<]*)<\/h2>/.exec(html||'');if(!m)return html||'';return fold(key,m[1],html.slice(m[0].length),true)}
 
 /* ---------- forms ---------- */
 function field(l,n,v,t='text',x='',list=''){return `<label class="${x}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${t==='number'?' step="any" inputmode="decimal"':''}${list?` list="${list}"`:''}></label>`}
@@ -3016,7 +3070,7 @@ async function linkUnit(id,url,btn,msg){const u=S.units.find(x=>x.id===id);if(!u
 function setF(k,v){F[k]=F[k]===v?'':v;keepUI();render()}
 root.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-pick],[data-pickall]');if(!t)return;const d=t.dataset;
-  if(d.ob)return obAction(d.ob);if(paintClick(t,d)||featClick(t,d)||decClick(t,d))return;if('ptcheck' in d)return checkPoints(t);
+  if(d.ob)return obAction(d.ob);if(paintClick(t,d)||featClick(t,d)||decClick(t,d)||settingsClick(t,d))return;if('ptcheck' in d)return checkPoints(t);
   if(d.wfind)return linkUnit(d.wfind,(document.getElementById('wu-'+d.wfind)||{}).value,t,document.getElementById('wm-'+d.wfind));
   if('share' in d){ShareP.share({title:'Servo backup',text:serialize()}).catch(()=>{});return}
   if(d.f)return setF(d.f,d.v);
